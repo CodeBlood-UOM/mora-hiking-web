@@ -34,10 +34,10 @@ const initialApplications: Application[] = [
 
 function StatusBadge({ status }: { status: string }) {
   const styles: Record<string, string> = {
-    Active: "bg-emerald-400/15 text-emerald-300",
-    Pending: "bg-amber-400/15 text-amber-300",
-    Approved: "bg-emerald-400/15 text-emerald-300",
-    Rejected: "bg-red-400/15 text-red-300",
+    Active: "bg-emerald-100 text-emerald-800",
+    Pending: "bg-amber-100 text-amber-800",
+    Approved: "bg-green-100 text-green-800",
+    Rejected: "bg-red-100 text-red-700",
   };
 
   return (
@@ -68,23 +68,25 @@ export default function AdminPage() {
   const pendingApplications = applications.filter((a) => a.status === "Pending").length;
 
   return (
-    <main className="min-h-screen bg-[#071b13] text-white">
+    <main className="min-h-screen bg-white text-gray-800">
       <div className="mx-auto max-w-7xl px-5 py-8 md:px-8">
 
         <header className="mb-10 flex flex-wrap items-center justify-between gap-4">
           <div>
-            <p className="text-sm font-semibold uppercase tracking-[0.3em] text-lime-400">
+            <p className="text-sm font-bold uppercase tracking-[0.3em] text-emerald-700">
               Mora Hiking Club
             </p>
-            <h1 className="mt-2 text-3xl font-bold md:text-4xl">Admin Dashboard</h1>
-            <p className="mt-2 text-sm text-gray-400">
+            <h1 className="mt-2 text-3xl font-bold text-gray-900 md:text-4xl">
+              Admin Dashboard
+            </h1>
+            <p className="mt-2 text-sm text-gray-500">
               Manage members and event applications
             </p>
           </div>
 
-          <div className="rounded-xl border border-emerald-800 bg-[#10291e] px-5 py-3">
-            <p className="text-xs text-gray-400">Administrator</p>
-            <p className="font-semibold text-lime-300">Admin Panel</p>
+          <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-5 py-3">
+            <p className="text-xs text-gray-500">Administrator</p>
+            <p className="font-semibold text-emerald-800">Admin Panel</p>
           </div>
         </header>
 
@@ -95,8 +97,8 @@ export default function AdminPage() {
               onClick={() => setActiveTab(tab)}
               className={`rounded-lg px-5 py-3 text-sm font-semibold transition ${
                 activeTab === tab
-                  ? "bg-lime-400 text-[#071b13]"
-                  : "border border-emerald-800 bg-[#10291e] text-gray-300 hover:border-lime-400"
+                  ? "bg-emerald-700 text-white shadow-md"
+                  : "border border-gray-200 bg-white text-gray-600 hover:border-emerald-500 hover:text-emerald-700"
               }`}
             >
               {tab}
@@ -108,27 +110,34 @@ export default function AdminPage() {
           <section className="mb-10">
             {activeTab === "Overview" && (
               <>
-                <h2 className="mb-5 text-xl font-bold">Overview</h2>
+                <h2 className="mb-5 text-xl font-bold text-gray-900">Overview</h2>
                 <div className="mb-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                   {[
                     { label: "Total Members", value: members.length, icon: "👥" },
                     { label: "Pending Members", value: pendingMembers, icon: "⏳" },
                     { label: "Pending Applications", value: pendingApplications, icon: "📋" },
                   ].map((item) => (
-                    <div key={item.label} className="rounded-2xl border border-emerald-800 bg-[#10291e] p-6">
+                    <div
+                      key={item.label}
+                      className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-md"
+                    >
                       <p className="text-2xl">{item.icon}</p>
-                      <p className="mt-4 text-sm text-gray-400">{item.label}</p>
-                      <p className="mt-1 text-3xl font-bold text-lime-300">{item.value}</p>
+                      <p className="mt-4 text-sm text-gray-500">{item.label}</p>
+                      <p className="mt-1 text-3xl font-bold text-emerald-700">
+                        {item.value}
+                      </p>
                     </div>
                   ))}
                 </div>
               </>
             )}
 
-            <h2 className="mb-5 text-xl font-bold">Members Management</h2>
-            <div className="overflow-x-auto rounded-2xl border border-emerald-800 bg-[#10291e]">
+            <h2 className="mb-5 text-xl font-bold text-gray-900">
+              Members Management
+            </h2>
+            <div className="overflow-x-auto rounded-2xl border border-gray-200 bg-white shadow-sm">
               <table className="w-full text-left text-sm">
-                <thead className="border-b border-emerald-800 bg-[#163728] text-gray-300">
+                <thead className="border-b border-gray-200 bg-emerald-50 text-gray-700">
                   <tr>
                     <th className="p-4">Member</th>
                     <th className="p-4">Index Number</th>
@@ -138,17 +147,24 @@ export default function AdminPage() {
                 </thead>
                 <tbody>
                   {members.map((member) => (
-                    <tr key={member.id} className="border-b border-emerald-900/70 last:border-0">
+                    <tr key={member.id} className="border-b border-gray-100 last:border-0 hover:bg-gray-50">
                       <td className="p-4">
-                        <p className="font-semibold">{member.name}</p>
-                        <p className="text-xs text-gray-400">{member.email}</p>
+                        <p className="font-semibold text-gray-800">{member.name}</p>
+                        <p className="text-xs text-gray-500">{member.email}</p>
                       </td>
-                      <td className="p-4 text-gray-300">{member.indexNo}</td>
-                      <td className="p-4"><StatusBadge status={member.status} /></td>
+                      <td className="p-4 text-gray-600">{member.indexNo}</td>
+                      <td className="p-4">
+                        <StatusBadge status={member.status} />
+                      </td>
                       <td className="p-4">
                         <button
-                          onClick={() => updateMember(member.id, member.status === "Active" ? "Pending" : "Active")}
-                          className="rounded-lg border border-lime-500/50 px-3 py-2 text-xs font-semibold text-lime-300 hover:bg-lime-400 hover:text-[#071b13]"
+                          onClick={() =>
+                            updateMember(
+                              member.id,
+                              member.status === "Active" ? "Pending" : "Active"
+                            )
+                          }
+                          className="rounded-lg border border-emerald-600 px-3 py-2 text-xs font-semibold text-emerald-700 transition hover:bg-emerald-700 hover:text-white"
                         >
                           {member.status === "Active" ? "Set Pending" : "Activate"}
                         </button>
@@ -163,10 +179,12 @@ export default function AdminPage() {
 
         {(activeTab === "Overview" || activeTab === "Applications") && (
           <section>
-            <h2 className="mb-5 text-xl font-bold">Event Applications</h2>
-            <div className="overflow-x-auto rounded-2xl border border-emerald-800 bg-[#10291e]">
+            <h2 className="mb-5 text-xl font-bold text-gray-900">
+              Event Applications
+            </h2>
+            <div className="overflow-x-auto rounded-2xl border border-gray-200 bg-white shadow-sm">
               <table className="w-full text-left text-sm">
-                <thead className="border-b border-emerald-800 bg-[#163728] text-gray-300">
+                <thead className="border-b border-gray-200 bg-emerald-50 text-gray-700">
                   <tr>
                     <th className="p-4">Applicant</th>
                     <th className="p-4">Event</th>
@@ -177,29 +195,31 @@ export default function AdminPage() {
                 </thead>
                 <tbody>
                   {applications.map((app) => (
-                    <tr key={app.id} className="border-b border-emerald-900/70 last:border-0">
-                      <td className="p-4 font-semibold">{app.name}</td>
-                      <td className="p-4 text-gray-300">{app.event}</td>
-                      <td className="p-4 text-gray-300">{app.date}</td>
-                      <td className="p-4"><StatusBadge status={app.status} /></td>
+                    <tr key={app.id} className="border-b border-gray-100 last:border-0 hover:bg-gray-50">
+                      <td className="p-4 font-semibold text-gray-800">{app.name}</td>
+                      <td className="p-4 text-gray-600">{app.event}</td>
+                      <td className="p-4 text-gray-600">{app.date}</td>
+                      <td className="p-4">
+                        <StatusBadge status={app.status} />
+                      </td>
                       <td className="p-4">
                         {app.status === "Pending" ? (
                           <div className="flex gap-2">
                             <button
                               onClick={() => updateApplication(app.id, "Approved")}
-                              className="rounded-lg bg-emerald-500/20 px-3 py-2 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/40"
+                              className="rounded-lg bg-emerald-100 px-3 py-2 text-xs font-semibold text-emerald-800 transition hover:bg-emerald-200"
                             >
                               Approve
                             </button>
                             <button
                               onClick={() => updateApplication(app.id, "Rejected")}
-                              className="rounded-lg bg-red-500/20 px-3 py-2 text-xs font-semibold text-red-300 hover:bg-red-500/40"
+                              className="rounded-lg bg-red-100 px-3 py-2 text-xs font-semibold text-red-700 transition hover:bg-red-200"
                             >
                               Reject
                             </button>
                           </div>
                         ) : (
-                          <span className="text-xs text-gray-500">No action needed</span>
+                          <span className="text-xs text-gray-400">No action needed</span>
                         )}
                       </td>
                     </tr>
@@ -210,7 +230,7 @@ export default function AdminPage() {
           </section>
         )}
 
-        <footer className="mt-12 border-t border-emerald-900 pt-6 text-center text-xs text-gray-500">
+        <footer className="mt-12 border-t border-gray-200 pt-6 text-center text-xs text-gray-400">
           Mora Hiking Club Admin Dashboard · Sample data for development
         </footer>
       </div>

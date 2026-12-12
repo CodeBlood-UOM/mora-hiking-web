@@ -9,6 +9,7 @@ export interface User {
   role: Role;
   status: MemberStatus;
   membership_type: "annual" | "life";
+  created_at: string;
 }
 
 export interface HikeEvent {

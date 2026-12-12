@@ -1,20 +1,44 @@
+"use client";
 
 import Link from "next/link";
-
-const member = {
-  id: "MHC-2026-001",
-  fullName: "Alex Morgan",
-  email: "alex.morgan@example.com",
-  phone: "+94 77 123 4567",
-  membershipType: "Annual",
-  status: "Pending",
-  joinedDate: "December 2026",
-};
+import { useEffect, useState } from "react";
+import { getMemberProfile } from "@/lib/membership-data";
+import type { User } from "@/types";
 
 export default function MembershipProfilePage() {
-  const isPending = member.status === "Pending";
+  const [profile, setProfile] = useState<User | null>(null);
+
+  useEffect(() => {
+    const savedProfile = getMemberProfile();
+    setProfile(savedProfile);
+  }, []);
+
+  if (!profile) {
+    return (
+      <main className="flex min-h-screen items-center justify-center bg-[#F7F8F6] text-[#24382E]">
+        <p>Loading your profile...</p>
+      </main>
+    );
+  }
+
+  const member = {
+    id: "MHC-2026-001",
+    fullName: profile.full_name,
+    email: profile.email,
+    phone: profile.phone ?? "Not provided",
+    membershipType:
+      profile.membership_type === "annual" ? "Annual" : "Lifetime",
+    status: profile.status === "pending" ? "Pending" : "Active",
+    joinedDate: new Date(profile.created_at).toLocaleDateString("en-US", {
+      month: "long",
+      year: "numeric",
+    }),
+  };
+
+  const isPending = profile.status === "pending";
 
   return (
+
     <main className="min-h-screen bg-[#F7F8F6] px-5 py-10 text-[#24382E] sm:px-8">
       <div className="mx-auto max-w-6xl">
 

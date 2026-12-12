@@ -15,6 +15,10 @@ export default function EditMembershipProfilePage() {
 
   useEffect(() => {
     const profile = getMemberProfile();
+
+    // Load browser-stored profile after hydration.
+    // This is intentional to avoid server/client hydration mismatches.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setMember(profile);
     setFullName(profile.full_name);
     setPhone(profile.phone ?? "");

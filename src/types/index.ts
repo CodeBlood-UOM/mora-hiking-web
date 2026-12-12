@@ -27,3 +27,10 @@ export interface GalleryItem {
   image_url: string;
   event_id: number | null;
 }
+
+export interface MyApplication {
+  id: number;
+  status: "applied";
+  created_at: string;
+  event: HikeEvent;
+}

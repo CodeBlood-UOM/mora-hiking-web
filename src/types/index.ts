@@ -9,6 +9,7 @@ export interface User {
   role: Role;
   status: MemberStatus;
   membership_type: "annual" | "life";
+  created_at: string;
 }
 
 export interface HikeEvent {
@@ -25,4 +26,11 @@ export interface GalleryItem {
   title: string;
   image_url: string;
   event_id: number | null;
+}
+
+export interface MyApplication {
+  id: number;
+  status: "applied";
+  created_at: string;
+  event: HikeEvent;
 }

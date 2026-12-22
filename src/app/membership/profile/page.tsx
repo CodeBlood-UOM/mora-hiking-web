@@ -1,20 +1,48 @@
+"use client";
 
 import Link from "next/link";
-
-const member = {
-  id: "MHC-2026-001",
-  fullName: "Alex Morgan",
-  email: "alex.morgan@example.com",
-  phone: "+94 77 123 4567",
-  membershipType: "Annual",
-  status: "Pending",
-  joinedDate: "December 2026",
-};
+import { useEffect, useState } from "react";
+import { getMemberProfile } from "@/lib/membership-data";
+import type { User } from "@/types";
 
 export default function MembershipProfilePage() {
-  const isPending = member.status === "Pending";
+  const [profile, setProfile] = useState<User | null>(null);
+
+  useEffect(() => {
+    const savedProfile = getMemberProfile();
+
+    // Load browser-stored profile after hydration.
+    // This is intentional to avoid server/client hydration mismatches.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setProfile(savedProfile);
+  }, []);
+
+  if (!profile) {
+    return (
+      <main className="flex min-h-screen items-center justify-center bg-[#F7F8F6] text-[#24382E]">
+        <p>Loading your profile...</p>
+      </main>
+    );
+  }
+
+  const member = {
+    id: "MHC-2026-001",
+    fullName: profile.full_name,
+    email: profile.email,
+    phone: profile.phone ?? "Not provided",
+    membershipType:
+      profile.membership_type === "annual" ? "Annual" : "Lifetime",
+    status: profile.status === "pending" ? "Pending" : "Active",
+    joinedDate: new Date(profile.created_at).toLocaleDateString("en-US", {
+      month: "long",
+      year: "numeric",
+    }),
+  };
+
+  const isPending = profile.status === "pending";
 
   return (
+
     <main className="min-h-screen bg-[#F7F8F6] px-5 py-10 text-[#24382E] sm:px-8">
       <div className="mx-auto max-w-6xl">
 
@@ -47,28 +75,56 @@ export default function MembershipProfilePage() {
               View your membership details and digital member identification.
             </p>
           </div>
+            <div className="flex flex-col gap-3 sm:flex-row">
+              <Link
+                href="/membership/applications"
+                className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border border-[#DCE4DD] bg-white px-5 py-3 text-sm font-semibold text-[#24382E] shadow-sm transition hover:border-[#0D6B43] hover:text-[#0D6B43]"
+              >
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M8 6h13" />
+                  <path d="M8 12h13" />
+                  <path d="M8 18h13" />
+                  <path d="M3 6h.01" />
+                  <path d="M3 12h.01" />
+                  <path d="M3 18h.01" />
+                </svg>
+                My Applications
+              </Link>
 
-          <Link
-            href="/membership/profile/edit"
-            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[#0D6B43] px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[#095536]"
-          >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M12 20h9" />
-              <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z" />
-            </svg>
-            Edit Profile
-          </Link>
+              <Link
+                href="/membership/profile/edit"
+                className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[#0D6B43] px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[#095536]"
+              >
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M12 20h9" />
+                  <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z" />
+                </svg>
+                Edit Profile
+              </Link>
+            </div>
+
         </div>
 
         {/* Pending approval banner */}

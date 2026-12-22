@@ -4,19 +4,52 @@ import Link from "next/link";
 const plans = [
   {
     type: "annual",
+    group: "student",
     number: "01",
-    name: "Annual Membership",
+    name: "Student Annual Membership",
     description:
-      "Choose the annual membership option and become part of the Mora Hiking Club community.",
-    duration: "One year",
+      "Join the Mora Hiking Club as a student member with an annual membership.",
+    duration: "12 months",
   },
   {
     type: "life",
+    group: "student",
     number: "02",
-    name: "Lifetime Membership",
+    name: "Student Lifetime Membership",
     description:
-      "Choose the lifetime membership option for a lasting connection with the club.",
+      "Build a lasting connection with the club through a student lifetime membership.",
     duration: "Lifetime",
+  },
+  {
+    type: "annual",
+    group: "alumni",
+    number: "03",
+    name: "Alumni Annual Membership",
+    description:
+      "Stay connected with the hiking community after graduation through an annual membership.",
+    duration: "12 months",
+  },
+  {
+    type: "life",
+    group: "alumni",
+    number: "04",
+    name: "Alumni Lifetime Membership",
+    description:
+      "Continue your journey with the Mora Hiking Club through a lifetime alumni membership.",
+    duration: "Lifetime",
+  },
+];
+
+const membershipGroups = [
+  {
+    id: "student",
+    title: "Student Memberships",
+    description: "Membership options for university students.",
+  },
+  {
+    id: "alumni",
+    title: "Alumni Memberships",
+    description: "Membership options for university alumni.",
   },
 ];
 
@@ -112,66 +145,106 @@ export default function MembershipPage() {
 
         {/* Membership plans */}
         <section>
-          <div className="mb-5 flex items-center justify-between">
+          <div className="mb-6 flex items-center justify-between">
             <div>
               <h2 className="text-lg font-bold">Available Plans</h2>
               <p className="mt-1 text-sm text-[#849087]">
-                Select an option to continue.
+                Find the membership that suits your journey.
               </p>
             </div>
 
             <span className="rounded-full bg-[#E8F2EA] px-3 py-1 text-xs font-semibold text-[#267148]">
-              2 Options
+              {plans.length} Options
             </span>
           </div>
 
-          <div className="grid gap-5 md:grid-cols-2">
-            {plans.map((plan) => (
-              <article
-                key={plan.type}
-                className="rounded-xl border border-[#E1E8E1] bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-md sm:p-7"
-              >
-                <div className="flex items-start justify-between">
-                  <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#EAF3EB] text-xl text-[#17623E]">
-                    {plan.type === "annual" ? "◷" : "∞"}
-                  </div>
+          <div className="space-y-8">
+            {membershipGroups.map((group) => (
+              <div key={group.id}>
+                <div className="mb-4 border-l-4 border-[#1F4D36] pl-4">
+                  <h3 className="text-xl font-bold text-[#1F4D36]">
+                    {group.title}
+                  </h3>
 
-                  <span className="rounded-md bg-[#F1F5F1] px-3 py-1.5 text-[10px] font-bold tracking-wider text-[#607568]">
-                    {plan.type.toUpperCase()}
-                  </span>
+                  <p className="mt-1 text-sm text-[#77847B]">
+                    {group.description}
+                  </p>
                 </div>
 
-                <p className="mt-6 text-xs font-semibold tracking-widest text-[#8A978D]">
-                  MEMBERSHIP OPTION {plan.number}
-                </p>
+                <div className="grid gap-5 md:grid-cols-2">
+                  {plans
+                    .filter((plan) => plan.group === group.id)
+                    .map((plan) => (
+                      <article
+                        key={plan.number}
+                        className="flex flex-col rounded-xl border border-[#E1E8E1] bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-md sm:p-7"
+                      >
+                        <div className="flex items-start justify-between">
+                          <div
+                            className={`flex h-12 w-12 items-center justify-center rounded-xl text-xl ${
+                              group.id === "student"
+                                ? "bg-[#EAF3EB] text-[#1F4D36]"
+                                : "bg-[#F5EDE5] text-[#A9744F]"
+                            }`}
+                            aria-hidden="true"
+                          >
+                            {plan.type === "annual" ? "◷" : "∞"}
+                          </div>
 
-                <h3 className="mt-2 text-xl font-bold text-[#234634]">
-                  {plan.name}
-                </h3>
+                          <span className="rounded-md bg-[#F1F5F1] px-3 py-1.5 text-[10px] font-bold tracking-wider text-[#607568]">
+                            {plan.type === "annual"
+                              ? "ANNUAL"
+                              : "LIFETIME"}
+                          </span>
+                        </div>
 
-                <p className="mt-3 min-h-14 text-sm leading-6 text-[#78847B]">
-                  {plan.description}
-                </p>
+                        <p className="mt-6 text-xs font-semibold tracking-widest text-[#8A978D]">
+                          MEMBERSHIP OPTION {plan.number}
+                        </p>
 
-                <div className="mt-6 flex items-center justify-between border-t border-[#EDF0EC] pt-5">
-                  <div>
-                    <p className="text-[10px] font-semibold tracking-wider text-[#929D94]">
-                      MEMBERSHIP PERIOD
-                    </p>
-                    <p className="mt-1 text-sm font-semibold text-[#365A43]">
-                      {plan.duration}
-                    </p>
-                  </div>
+                        <h4 className="mt-2 text-xl font-bold text-[#234634]">
+                          {plan.name}
+                        </h4>
 
-                  <Link
-                    href="/register"
-                    className="rounded-lg bg-[#087047] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#075638]"
-                  >
-                    Apply Now
-                    <span className="ml-2" aria-hidden="true">→</span>
-                  </Link>
+                        <p className="mt-3 flex-1 text-sm leading-6 text-[#78847B]">
+                          {plan.description}
+                        </p>
+
+                        <div className="mt-5 rounded-lg bg-[#FAF7F0] p-4">
+                          <p className="text-[10px] font-semibold tracking-wider text-[#887665]">
+                            MEMBERSHIP FEE
+                          </p>
+
+                          <p className="mt-1 text-sm font-semibold text-[#A9744F]">
+                            To be confirmed
+                          </p>
+                        </div>
+
+                        <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-[#EDF0EC] pt-5">
+                          <div>
+                            <p className="text-[10px] font-semibold tracking-wider text-[#929D94]">
+                              MEMBERSHIP PERIOD
+                            </p>
+
+                            <p className="mt-1 text-sm font-semibold text-[#365A43]">
+                              {plan.duration}
+                            </p>
+                          </div>
+
+                          <Link
+                            href="/register"
+                            className="rounded-lg bg-[#1F4D36] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#12301F]"
+                          >
+                            Apply Now
+                            <span className="ml-2" aria-hidden="true">
+                              →
+                            </span>
+                          </Link>
+                        </div>
+                      </article>
+                    ))}
                 </div>
-              </article>
+              </div>
             ))}
           </div>
         </section>
@@ -186,19 +259,19 @@ export default function MembershipPage() {
                 number: "01",
                 title: "Choose a plan",
                 description:
-                  "Review the available membership options and select one.",
+                  "Explore student and alumni membership options and choose your preferred category.",
               },
               {
                 number: "02",
-                title: "Submit your application",
+                title: "Register and pay",
                 description:
-                  "Provide the required information during registration.",
+                  "Complete your registration and submit the required membership payment.",
               },
               {
                 number: "03",
                 title: "Await approval",
                 description:
-                  "Your membership application will be reviewed by the club.",
+                  "The club will review your application and verify your membership payment.",
               },
             ].map((step) => (
               <div key={step.number} className="flex gap-3">

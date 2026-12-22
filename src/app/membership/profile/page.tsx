@@ -3,10 +3,12 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { getMemberProfile } from "@/lib/membership-data";
-import type { User } from "@/types";
+import type { MemberProfile } from "@/types/membership";
+import { MEMBERSHIP_STATUS_INFO } from "@/lib/membership-status";
+import { formatMembershipDate } from "@/lib/membership-dates";
 
 export default function MembershipProfilePage() {
-  const [profile, setProfile] = useState<User | null>(null);
+  const [profile, setProfile] = useState<MemberProfile | null>(null);
 
   useEffect(() => {
     const savedProfile = getMemberProfile();
@@ -25,21 +27,48 @@ export default function MembershipProfilePage() {
     );
   }
 
+  const membership = profile.membership;
+
+  const statusInfo = membership
+    ? MEMBERSHIP_STATUS_INFO[membership.membership_status]
+    : {
+        label: "Not registered",
+        description: "You do not currently have a membership record.",
+        badgeClass: "bg-gray-100 text-gray-600",
+        bannerClass: "border-gray-200 bg-gray-50 text-gray-700",
+      };
+
+  const isActive = membership?.membership_status === "ACTIVE";
+
   const member = {
-    id: "MHC-2026-001",
+    id: membership
+      ? String(membership.membership_id)
+      : "Not assigned",
+
     fullName: profile.full_name,
     email: profile.email,
     phone: profile.phone ?? "Not provided",
-    membershipType:
-      profile.membership_type === "annual" ? "Annual" : "Lifetime",
-    status: profile.status === "pending" ? "Pending" : "Active",
-    joinedDate: new Date(profile.created_at).toLocaleDateString("en-US", {
-      month: "long",
-      year: "numeric",
-    }),
-  };
 
-  const isPending = profile.status === "pending";
+    membershipType:
+      membership?.category.category_name ?? "Not selected",
+
+    status: statusInfo.label,
+
+    joinedDate: formatMembershipDate(
+      membership?.start_date ?? null,
+      membership?.membership_status === "PENDING"
+        ? "Awaiting approval"
+        : "Not assigned",
+    ),
+
+    expiryDate: formatMembershipDate(
+      membership?.end_date ?? null,
+      membership?.start_date &&
+        membership.category.duration_months === null
+        ? "No expiry"
+        : "Not assigned",
+    ),
+  };
 
   return (
 
@@ -127,41 +156,44 @@ export default function MembershipProfilePage() {
 
         </div>
 
-        {/* Pending approval banner */}
-        {isPending && (
-          <section className="mb-7 flex gap-4 rounded-xl border border-[#F0DDAF] bg-[#FFF9E9] p-5">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#F8EBC9] text-lg text-[#936A16]">
-              !
-            </div>
+        {/* Membership status banner */}
+        <section
+          className={`mb-7 flex gap-4 rounded-xl border p-5 ${statusInfo.bannerClass}`}
+        >
+          <div
+            aria-hidden="true"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-current/10 text-lg font-bold"
+          >
+            {isActive ? "✓" : "!"}
+          </div>
 
-            <div>
-              <h2 className="text-sm font-bold text-[#795A19]">
-                Your membership is awaiting approval
-              </h2>
+          <div>
+            <h2 className="text-sm font-bold">
+              Membership status: {statusInfo.label}
+            </h2>
 
-              <p className="mt-1 text-sm leading-6 text-[#8B774C]">
-                Your application has been received. The club committee
-                will review your details. Your membership will become
-                active once it has been approved.
-              </p>
-            </div>
-          </section>
-        )}
+            <p className="mt-1 text-sm leading-6">
+              {statusInfo.description}
+            </p>
+          </div>
+        </section>
 
         {/* Digital membership card */}
         <section className="mb-8">
           <div className="mb-4 flex items-center justify-between">
             <div>
               <h2 className="text-lg font-bold">
-                Digital Member ID
+                {isActive ? "Digital Member ID" : "Membership Card Preview"}
               </h2>
               <p className="mt-1 text-sm text-[#849087]">
-                Your membership identification card.
+                {isActive
+                  ? "Your membership identification card."
+                  : "This preview is not valid proof of active membership."}
               </p>
             </div>
 
             <span className="rounded-full bg-[#E8F2EA] px-3 py-1.5 text-xs font-semibold text-[#267148]">
-              {member.membershipType} Member
+              {member.membershipType}
             </span>
           </div>
 
@@ -190,9 +222,11 @@ export default function MembershipProfilePage() {
                   </div>
                 </div>
 
-                <span className="rounded-full border border-amber-200/30 bg-amber-200/15 px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-amber-100">
-                  {member.status}
-                </span>
+              <span
+                className={`rounded-full px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider ${statusInfo.badgeClass}`}
+              >
+                {member.status}
+              </span>
               </div>
 
 
@@ -210,7 +244,7 @@ export default function MembershipProfilePage() {
                 <div className="mt-8 grid grid-cols-2 gap-6 sm:grid-cols-3">
                 <div>
                     <p className="text-[10px] tracking-widest text-white/60">
-                    MEMBER ID
+                    MEMBERSHIP RECORD ID
                     </p>
                     <p className="mt-2 text-sm font-semibold">
                     {member.id}
@@ -277,7 +311,9 @@ export default function MembershipProfilePage() {
               {/* Card footer */}
               <div className="mt-9 flex items-center justify-between border-t border-white/15 pt-5">
                 <p className="text-[10px] tracking-widest text-white/65">
-                  MORA HIKING CLUB · MEMBER IDENTIFICATION
+                  {isActive
+                    ? "MORA HIKING CLUB · MEMBER IDENTIFICATION"
+                    : "MEMBERSHIP PREVIEW · NOT ACTIVE"}
                 </p>
                 <span className="text-xl text-white/70">∞</span>
               </div>
@@ -315,62 +351,71 @@ export default function MembershipProfilePage() {
         </section>
 
         {/* Membership information */}
-        <section className="grid gap-6 lg:grid-cols-[1.5fr_1fr]">
-
-          {/* Personal information */}
-          <div className="rounded-xl border border-[#E1E8E1] bg-white p-6 sm:p-7">
-            <div className="flex items-center justify-between gap-3">
-              <div>
+        <section className="grid items-start gap-6 lg:grid-cols-[1.5fr_1fr]">
+          <div className="space-y-6">
+            {[
+              {
+                title: "Personal Information",
+                description: "Your registered personal and contact details.",
+                fields: [
+                  ["Full Name", profile.full_name],
+                  ["Email Address", profile.email],
+                  ["Phone Number", profile.phone],
+                  [
+                    "Date of Birth",
+                    formatMembershipDate(
+                      profile.date_of_birth,
+                      "Not provided",
+                    ),
+                  ],
+                ],
+              },
+              {
+                title: "University Information",
+                description: "Your registered university details.",
+                fields: [
+                  ["University ID", profile.university_id],
+                  ["Faculty", profile.faculty],
+                  ["Department", profile.department],
+                  ["Batch", profile.batch],
+                ],
+              },
+              {
+                title: "Emergency Contact",
+                description: "Contact information for emergencies.",
+                fields: [
+                  ["Contact Name", profile.emergency_contact_name],
+                  ["Contact Phone", profile.emergency_contact_phone],
+                ],
+              },
+            ].map((section) => (
+              <div
+                key={section.title}
+                className="rounded-xl border border-[#E1E8E1] bg-white p-6 sm:p-7"
+              >
                 <h2 className="text-base font-bold">
-                  Personal Information
+                  {section.title}
                 </h2>
+
                 <p className="mt-1 text-sm text-[#849087]">
-                  Your registered contact details.
+                  {section.description}
                 </p>
-              </div>
 
-              <span className="rounded-lg bg-[#F1F5F1] px-3 py-2 text-xs font-semibold text-[#607568]">
-                Profile
-              </span>
-            </div>
+                <dl className="mt-6 grid gap-6 sm:grid-cols-2">
+                  {section.fields.map(([label, value]) => (
+                    <div key={label}>
+                      <dt className="text-xs font-medium text-[#849087]">
+                        {label}
+                      </dt>
 
-            <div className="mt-7 grid gap-6 sm:grid-cols-2">
-              <div>
-                <p className="text-xs font-medium text-[#929D94]">
-                  Full Name
-                </p>
-                <p className="mt-2 text-sm font-semibold text-[#31533F]">
-                  {member.fullName}
-                </p>
+                      <dd className="mt-2 break-words text-sm font-semibold text-[#31533F]">
+                        {value || "Not provided"}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
               </div>
-
-              <div>
-                <p className="text-xs font-medium text-[#929D94]">
-                  Email Address
-                </p>
-                <p className="mt-2 break-all text-sm font-semibold text-[#31533F]">
-                  {member.email}
-                </p>
-              </div>
-
-              <div>
-                <p className="text-xs font-medium text-[#929D94]">
-                  Phone Number
-                </p>
-                <p className="mt-2 text-sm font-semibold text-[#31533F]">
-                  {member.phone}
-                </p>
-              </div>
-
-              <div>
-                <p className="text-xs font-medium text-[#929D94]">
-                  Membership Category
-                </p>
-                <p className="mt-2 text-sm font-semibold text-[#31533F]">
-                  {member.membershipType}
-                </p>
-              </div>
-            </div>
+            ))}
           </div>
 
           {/* Membership overview */}
@@ -383,47 +428,43 @@ export default function MembershipProfilePage() {
               Your current membership record.
             </p>
 
-            <div className="mt-6 space-y-5">
+            <dl className="mt-6 space-y-5">
               <div className="flex items-center justify-between gap-3">
-                <span className="text-sm text-[#849087]">
+                <dt className="text-sm text-[#849087]">
                   Membership status
-                </span>
+                </dt>
 
-                <span
-                  className={`rounded-full px-3 py-1 text-xs font-semibold ${
-                    isPending
-                      ? "bg-[#FFF3D5] text-[#936A16]"
-                      : "bg-[#E5F3E9] text-[#267148]"
-                  }`}
+                <dd
+                  className={`rounded-full px-3 py-1 text-xs font-semibold ${statusInfo.badgeClass}`}
                 >
                   {member.status}
-                </span>
+                </dd>
               </div>
 
-              <div className="flex items-center justify-between gap-3">
-                <span className="text-sm text-[#849087]">
-                  Category
-                </span>
-                <span className="text-sm font-semibold text-[#31533F]">
-                  {member.membershipType}
-                </span>
-              </div>
+              {[
+                ["Category", member.membershipType],
+                ["Start date", member.joinedDate],
+                ["Expiry date", member.expiryDate],
+              ].map(([label, value]) => (
+                <div
+                  key={label}
+                  className="flex items-start justify-between gap-4"
+                >
+                  <dt className="shrink-0 text-sm text-[#849087]">
+                    {label}
+                  </dt>
 
-              <div className="flex items-center justify-between gap-3">
-                <span className="text-sm text-[#849087]">
-                  Member since
-                </span>
-                <span className="text-sm font-semibold text-[#31533F]">
-                  {member.joinedDate}
-                </span>
-              </div>
-            </div>
+                  <dd className="text-right text-sm font-semibold text-[#31533F]">
+                    {value}
+                  </dd>
+                </div>
+              ))}
+            </dl>
 
             <div className="mt-7 border-t border-[#EDF0EC] pt-5">
               <p className="text-xs leading-6 text-[#849087]">
-                Membership information is displayed here for your
-                reference. Contact the club committee if you need
-                assistance with your membership.
+                Membership category, approval status and validity
+                dates are managed by the club committee.
               </p>
             </div>
           </div>

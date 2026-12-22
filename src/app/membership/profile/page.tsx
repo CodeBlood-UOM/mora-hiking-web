@@ -1,30 +1,46 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import { getMemberProfile } from "@/lib/membership-data";
-import type { MemberProfile } from "@/types/membership";
+
+import { useMemberProfile } from "@/hooks/useMemberProfile";
+
+import MemberProfileSkeleton from "@/components/membership/MemberProfileSkeleton";
+import MemberProfileFeedback from "@/components/membership/MemberProfileFeedback";
+
 import { MEMBERSHIP_STATUS_INFO } from "@/lib/membership-status";
 import { formatMembershipDate } from "@/lib/membership-dates";
 
 export default function MembershipProfilePage() {
-  const [profile, setProfile] = useState<MemberProfile | null>(null);
+  // Replace with the shared authentication token
+  // when authentication integration is ready.
+  const token: string | null = null;
 
-  useEffect(() => {
-    const savedProfile = getMemberProfile();
+  const {
+    profile,
+    status,
+    error,
+    retry,
+    isPreview,
+  } = useMemberProfile(token);
 
-    // Load browser-stored profile after hydration.
-    // This is intentional to avoid server/client hydration mismatches.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setProfile(savedProfile);
-  }, []);
+  if (status === "unauthenticated") {
+    return (
+      <MemberProfileFeedback variant="unauthenticated" />
+    );
+  }
+
+  if (status === "error") {
+    return (
+      <MemberProfileFeedback
+        variant="error"
+        message={error}
+        onRetry={retry}
+      />
+    );
+  }
 
   if (!profile) {
-    return (
-      <main className="flex min-h-screen items-center justify-center bg-[#F7F8F6] text-[#24382E]">
-        <p>Loading your profile...</p>
-      </main>
-    );
+    return <MemberProfileSkeleton />;
   }
 
   const membership = profile.membership;
@@ -38,7 +54,9 @@ export default function MembershipProfilePage() {
         bannerClass: "border-gray-200 bg-gray-50 text-gray-700",
       };
 
-  const isActive = membership?.membership_status === "ACTIVE";
+  const isActive =
+    !isPreview &&
+    membership?.membership_status === "ACTIVE";
 
   const member = {
     id: membership
@@ -155,6 +173,13 @@ export default function MembershipProfilePage() {
             </div>
 
         </div>
+
+        {isPreview && (
+          <div className="mb-6 rounded-lg border border-[#E9DFC9] bg-[#FAF7F0] px-4 py-3 text-xs leading-5 text-[#887665]">
+            Development preview — this profile contains sample
+            information and is not connected to the live database.
+          </div>
+        )}
 
         {/* Membership status banner */}
         <section

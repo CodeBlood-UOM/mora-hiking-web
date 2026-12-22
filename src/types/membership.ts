@@ -41,3 +41,15 @@ export interface MemberProfile extends MemberProfileUpdate {
   created_at: string;
   membership: Membership | null;
 }
+
+export type MembershipGroup = "student" | "alumni" | "other";
+
+export interface MembershipPlan {
+  categoryId: number | null;
+  group: MembershipGroup;
+  number: string;
+  name: string;
+  description: string;
+  durationMonths: number | null;
+  fee: string | null;
+}

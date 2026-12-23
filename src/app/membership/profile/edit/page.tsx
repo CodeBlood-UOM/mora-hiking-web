@@ -1,14 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useRef, useState } from "react";
 
-import {
-  getMemberProfile,
-  saveMemberProfile,
-} from "@/lib/membership-data";
+import { useMemberProfile } from "@/hooks/useMemberProfile";
 
+import { persistMemberProfile } from "@/lib/member-profile-service";
 import { MEMBERSHIP_STATUS_INFO } from "@/lib/membership-status";
+
+import MemberProfileSkeleton from "@/components/membership/MemberProfileSkeleton";
+import MemberProfileFeedback from "@/components/membership/MemberProfileFeedback";
 
 import type {
   MemberProfile,
@@ -17,17 +18,6 @@ import type {
 
 type ProfileForm = {
   [Key in keyof MemberProfileUpdate]: string;
-};
-
-const INITIAL_FORM: ProfileForm = {
-  full_name: "",
-  phone: "",
-  faculty: "",
-  department: "",
-  batch: "",
-  date_of_birth: "",
-  emergency_contact_name: "",
-  emergency_contact_phone: "",
 };
 
 const INPUT_CLASS =
@@ -172,29 +162,80 @@ function getTodayDate(): string {
 }
 
 export default function EditMembershipProfilePage() {
+  // Replace with the shared authentication token
+  // when authentication integration is ready.
+  const token: string | null = null;
+
+  const {
+    profile,
+    status,
+    error,
+    retry,
+    isPreview,
+  } = useMemberProfile(token);
+
+  if (status === "unauthenticated") {
+    return (
+      <MemberProfileFeedback variant="unauthenticated" />
+    );
+  }
+
+  if (status === "error") {
+    return (
+      <MemberProfileFeedback
+        variant="error"
+        message={error}
+        onRetry={retry}
+      />
+    );
+  }
+
+  if (!profile) {
+    return <MemberProfileSkeleton />;
+  }
+
+  return (
+    <EditProfileForm
+      key={profile.user_id}
+      initialProfile={profile}
+      token={token}
+      isPreview={isPreview}
+    />
+  );
+}
+
+type EditProfileFormProps = {
+  initialProfile: MemberProfile;
+  token: string | null;
+  isPreview: boolean;
+};
+
+function EditProfileForm({
+  initialProfile,
+  token,
+  isPreview,
+}: EditProfileFormProps) {
   const [member, setMember] =
-    useState<MemberProfile | null>(null);
+    useState<MemberProfile>(initialProfile);
 
   const [form, setForm] =
-    useState<ProfileForm>(INITIAL_FORM);
+    useState<ProfileForm>(() =>
+      toProfileForm(initialProfile)
+    );
 
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
+  const [isSaving, setIsSaving] = useState(false);
 
-  useEffect(() => {
-    const profile = getMemberProfile();
+  const savingRef = useRef(false);
 
-    // Load browser-stored data after hydration.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setMember(profile);
-    setForm(toProfileForm(profile));
-  }, []);
+function handleChange(
+  name: keyof ProfileForm,
+  value: string,
+) {
+  if (savingRef.current) return;
 
-  function handleChange(
-    name: keyof ProfileForm,
-    value: string,
-  ) {
-    setForm((previous) => ({
+  setForm((previous) => ({
       ...previous,
       [name]: value,
     }));
@@ -203,15 +244,15 @@ export default function EditMembershipProfilePage() {
     setMessage("");
   }
 
-  function handleSubmit(
+  async function handleSubmit(
     event: React.FormEvent<HTMLFormElement>,
   ) {
     event.preventDefault();
 
+    if (savingRef.current) return;
+
     setError("");
     setMessage("");
-
-    if (!member) return;
 
     const fullName = form.full_name.trim();
 
@@ -257,33 +298,32 @@ export default function EditMembershipProfilePage() {
       ),
     };
 
-    const updatedMember: MemberProfile = {
-      ...member,
-      ...updates,
-    };
+    savingRef.current = true;
+    setIsSaving(true);
 
     try {
-      saveMemberProfile(updatedMember);
+      const updatedMember = await persistMemberProfile(
+        member,
+        updates,
+        token,
+      );
 
       setMember(updatedMember);
       setForm(toProfileForm(updatedMember));
 
       setMessage(
-        "Your profile changes have been saved successfully!",
+        isPreview
+          ? "Your sample profile changes have been saved in this browser."
+          : "Your profile changes have been saved successfully!",
       );
     } catch {
       setError(
-        "Unable to save your profile. Please try again.",
+        "Unable to save your profile. Please check your information and try again.",
       );
+    } finally {
+      savingRef.current = false;
+      setIsSaving(false);
     }
-  }
-
-  if (!member) {
-    return (
-      <main className="flex min-h-screen items-center justify-center bg-[#F7F8F6] text-[#24382E]">
-        <p>Loading your profile...</p>
-      </main>
-    );
   }
 
   const membership = member.membership;
@@ -339,10 +379,22 @@ export default function EditMembershipProfilePage() {
           </p>
         </div>
 
+        {isPreview && (
+          <div className="mb-6 rounded-lg border border-[#E9DFC9] bg-[#FAF7F0] px-4 py-3 text-xs leading-5 text-[#887665]">
+            Development preview — changes are saved in this browser
+            only and are not connected to the live database.
+          </div>
+        )}
+
         <form
           onSubmit={handleSubmit}
+          aria-busy={isSaving}
           className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm sm:p-8"
         >
+          <fieldset
+            disabled={isSaving}
+            className="min-w-0 disabled:opacity-70"
+          >
           {/* Personal information */}
           <section>
             <h2 className="text-lg font-semibold">
@@ -543,6 +595,7 @@ export default function EditMembershipProfilePage() {
               Save Changes
             </button>
           </div>
+          </fieldset>
         </form>
       </div>
     </main>

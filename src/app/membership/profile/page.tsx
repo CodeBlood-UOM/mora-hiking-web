@@ -10,6 +10,11 @@ import MemberProfileFeedback from "@/components/membership/MemberProfileFeedback
 import { MEMBERSHIP_STATUS_INFO } from "@/lib/membership-status";
 import { formatMembershipDate } from "@/lib/membership-dates";
 
+import {
+  getMembershipValidity,
+  getMembershipDateLabels,
+} from "@/lib/membership-validity";
+
 export default function MembershipProfilePage() {
   // Replace with the shared authentication token
   // when authentication integration is ready.
@@ -54,9 +59,24 @@ export default function MembershipProfilePage() {
         bannerClass: "border-gray-200 bg-gray-50 text-gray-700",
       };
 
-  const isActive =
-    !isPreview &&
-    membership?.membership_status === "ACTIVE";
+const validity = getMembershipValidity(membership);
+
+const isActive =
+  !isPreview && validity === "valid";
+
+const dateLabels = getMembershipDateLabels(membership);
+
+const isLifetime =
+  membership?.category.duration_months === null;
+
+const validityWarning =
+  validity === "past-expiry"
+    ? "Your recorded expiry date has passed. Contact the club to confirm your membership status."
+    : validity === "not-started"
+      ? "Your membership validity period has not started yet."
+      : validity === "invalid-dates"
+        ? "Your membership validity dates require verification by the club."
+        : null;
 
   const member = {
     id: membership
@@ -72,20 +92,8 @@ export default function MembershipProfilePage() {
 
     status: statusInfo.label,
 
-    joinedDate: formatMembershipDate(
-      membership?.start_date ?? null,
-      membership?.membership_status === "PENDING"
-        ? "Awaiting approval"
-        : "Not assigned",
-    ),
-
-    expiryDate: formatMembershipDate(
-      membership?.end_date ?? null,
-      membership?.start_date &&
-        membership.category.duration_months === null
-        ? "No expiry"
-        : "Not assigned",
-    ),
+    joinedDate: dateLabels.startDate,
+    expiryDate: dateLabels.expiryDate,
   };
 
   return (
@@ -183,7 +191,11 @@ export default function MembershipProfilePage() {
 
         {/* Membership status banner */}
         <section
-          className={`mb-7 flex gap-4 rounded-xl border p-5 ${statusInfo.bannerClass}`}
+          className={`mb-7 flex gap-4 rounded-xl border p-5 ${
+            validityWarning
+              ? "border-amber-200 bg-amber-50 text-amber-800"
+              : statusInfo.bannerClass
+          }`}
         >
           <div
             aria-hidden="true"
@@ -198,7 +210,7 @@ export default function MembershipProfilePage() {
             </h2>
 
             <p className="mt-1 text-sm leading-6">
-              {statusInfo.description}
+              {validityWarning ?? statusInfo.description}
             </p>
           </div>
         </section>
@@ -250,7 +262,11 @@ export default function MembershipProfilePage() {
               <span
                 className={`rounded-full px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider ${statusInfo.badgeClass}`}
               >
-                {member.status}
+                {isPreview
+                  ? "Sample"
+                  : validityWarning
+                    ? "Unverified"
+                    : member.status}
               </span>
               </div>
 
@@ -266,7 +282,7 @@ export default function MembershipProfilePage() {
                 {member.fullName}
                 </h3>
 
-                <div className="mt-8 grid grid-cols-2 gap-6 sm:grid-cols-3">
+                <div className="mt-8 grid grid-cols-2 gap-6">
                 <div>
                     <p className="text-[10px] tracking-widest text-white/60">
                     MEMBERSHIP RECORD ID
@@ -285,13 +301,22 @@ export default function MembershipProfilePage() {
                     </p>
                 </div>
 
-                <div className="col-span-2 sm:col-span-1">
-                    <p className="text-[10px] tracking-widest text-white/60">
+                <div>
+                  <p className="text-[10px] tracking-widest text-white/60">
                     MEMBER SINCE
-                    </p>
-                    <p className="mt-2 text-sm font-semibold">
+                  </p>
+                  <p className="mt-2 text-sm font-semibold">
                     {member.joinedDate}
-                    </p>
+                  </p>
+                </div>
+
+                <div>
+                  <p className="text-[10px] tracking-widest text-white/60">
+                    EXPIRY DATE
+                  </p>
+                  <p className="mt-2 text-sm font-semibold">
+                    {member.expiryDate}
+                  </p>
                 </div>
                 </div>
             </div>
@@ -336,11 +361,20 @@ export default function MembershipProfilePage() {
               {/* Card footer */}
               <div className="mt-9 flex items-center justify-between border-t border-white/15 pt-5">
                 <p className="text-[10px] tracking-widest text-white/65">
-                  {isActive
+                {isPreview
+                  ? "DEVELOPMENT PREVIEW · NOT VALID ID"
+                  : isActive
                     ? "MORA HIKING CLUB · MEMBER IDENTIFICATION"
-                    : "MEMBERSHIP PREVIEW · NOT ACTIVE"}
+                    : "MEMBERSHIP CARD · NOT VALID ID"}
                 </p>
-                <span className="text-xl text-white/70">∞</span>
+                {isLifetime && (
+                  <span
+                    aria-label="Lifetime membership"
+                    className="text-xl text-white/70"
+                  >
+                    ∞
+                  </span>
+                )}
               </div>
             </div>
           </div>

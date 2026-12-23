@@ -1,6 +1,6 @@
-
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 
 type Member = {
@@ -103,7 +103,14 @@ export default function AdminPage() {
             >
               {tab}
             </button>
-          ))}
+                    ))}
+
+          <Link
+            href="/admin/achievements"
+            className="rounded-lg border border-gray-200 bg-white px-5 py-3 text-sm font-semibold text-gray-600 transition hover:border-emerald-500 hover:text-emerald-700"
+          >
+            Achievements
+          </Link>
         </nav>
 
         {(activeTab === "Overview" || activeTab === "Members") && (

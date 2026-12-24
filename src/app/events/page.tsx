@@ -1,30 +1,49 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
-import type { HikeEvent } from "@/types";
+import { useEffect, useState } from "react";
+import { api } from "@/lib/api";
+import type { HikeEvent, User } from "@/types";
 import { EventRow, Icon, Load, useCurrentTime } from "./shared";
+import { useEventToken } from "./session";
 import styles from "./events.module.css";
 
 export default function EventsPage() {
+  const token = useEventToken();
   return (
     <>
       <header className={styles.hero}>
         <div className={styles.wrap}>
           <h1>Club events</h1>
           <p>Explore upcoming hikes, nature walks and training days.</p>
-          <div className={styles.actions}>
-            <Link className={styles.primary} href="/events/new">
-              <Icon name="plus" />Create event
-            </Link>
-            <Link className={styles.secondary} href="/events/applications">My applications</Link>
-          </div>
+          {token && <AccountLinks key={token} token={token} />}
         </div>
       </header>
       <div className={styles.wrap}>
         <Load<HikeEvent[]> path="/events">{events => <Calendar events={events} />}</Load>
       </div>
     </>
+  );
+}
+
+function AccountLinks({ token }: { token: string }) {
+  const [admin, setAdmin] = useState(false);
+  useEffect(() => {
+    const controller = new AbortController();
+    api<User>("/auth/me", { signal: controller.signal }, token)
+      .then(user => setAdmin(user.role === "admin" && user.status === "active"))
+      .catch(() => setAdmin(false));
+    return () => controller.abort();
+  }, [token]);
+  return (
+    <div className={styles.actions}>
+      {admin && (
+        <Link className={styles.primary} href="/events/new">
+          <Icon name="plus" />Create event
+        </Link>
+      )}
+      <Link className={styles.secondary} href="/events/applications">My applications</Link>
+    </div>
   );
 }
 

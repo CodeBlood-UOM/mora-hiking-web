@@ -7,10 +7,10 @@ export default function Navbar() {
   const logout = () => {};
 
   return (
-    <nav className="flex flex-wrap items-center justify-between gap-3 px-6 py-4 border-b">
+    <nav className="flex items-center justify-between px-6 py-4 border-b">
       <Link href="/" className="font-bold text-lg">Mora Hiking Club</Link>
 
-      <div className="flex flex-wrap items-center gap-3 text-sm sm:gap-4 sm:text-base">
+      <div className="flex items-center gap-4">
         {user ? (
           <>
             <Link href="/profile">Profile</Link>

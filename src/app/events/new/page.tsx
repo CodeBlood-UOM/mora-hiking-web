@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { api } from "@/lib/api";
 import type { HikeEvent } from "@/types";
-import { AccountRequired } from "../session";
+import { AdminRequired } from "../session";
 import { Back, errorMessage } from "../shared";
 import styles from "../events.module.css";
 
@@ -15,7 +15,7 @@ export default function NewEvent() {
       <Back />
       <h1>Create event</h1>
       <div className={styles.panel}>
-        <AccountRequired role="admin">{token => <EventForm token={token} />}</AccountRequired>
+        <AdminRequired>{token => <EventForm token={token} />}</AdminRequired>
       </div>
     </div>
   );

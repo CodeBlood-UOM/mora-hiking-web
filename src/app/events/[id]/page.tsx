@@ -1,0 +1,16 @@
+import { Suspense } from "react";
+import EventDetails from "@/components/events/Details";
+import EventShell from "@/components/events/EventShell";
+
+async function Detail({ params }: PageProps<"/events/[id]">) {
+  const { id } = await params;
+  return <EventDetails id={id} />;
+}
+
+export default function Page(props: PageProps<"/events/[id]">) {
+  return (
+    <EventShell>
+      <Suspense fallback={<p role="status">Loading event…</p>}><Detail {...props} /></Suspense>
+    </EventShell>
+  );
+}

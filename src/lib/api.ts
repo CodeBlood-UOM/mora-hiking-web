@@ -1,5 +1,11 @@
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 
+export class ApiError extends Error {
+  constructor(public readonly status: number, message: string) {
+    super(message);
+  }
+}
+
 export async function api<T>(
   path: string,
   options: RequestInit = {},
@@ -16,7 +22,12 @@ export async function api<T>(
 
   if (!res.ok) {
     const err = await res.json().catch(() => ({}));
-    throw new Error(err.detail ?? `Request failed (${res.status})`);
+    const issue = Array.isArray(err.detail) ? err.detail[0] : null;
+    const field = issue?.loc?.slice(1).join(" ").replaceAll("_", " ");
+    const message = issue
+      ? [field, issue.msg].filter(Boolean).join(" — ")
+      : err.detail;
+    throw new ApiError(res.status, message ?? `Request failed (${res.status})`);
   }
   return res.json() as Promise<T>;
 }

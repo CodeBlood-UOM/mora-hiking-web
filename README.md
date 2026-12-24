@@ -8,3 +8,5 @@ Next.js frontend for the Mora Hiking Club system.
 3. `npm.cmd run dev`
 
 Open http://localhost:3000. The backend (mora-hiking-server) should be running on port 8000.
+
+See the [events demo and code review](docs/events.md) for setup, screenshots, sign-in integration and test steps.

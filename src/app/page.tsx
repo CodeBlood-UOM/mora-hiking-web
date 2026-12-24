@@ -1,69 +1,35 @@
-import Image from "next/image";
+import Link from "next/link";
+import TrailMemories from "@/components/landing/TrailMemories";
+import "./mora-trail.css";
+
+export const metadata = {
+  title: "Mora Hiking Club | University of Moratuwa",
+  description: "Explore upcoming hikes and photos from the trails with Mora Hiking Club.",
+};
 
 export default function Home() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <div className="mh-home">
+      <section className="mh-hero" aria-labelledby="club">
+        <div className="mh-crest">
+          <svg viewBox="0 0 52 42" width="48" height="40" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
+            <path d="M2 35 18 10l6 10L33 5l17 30H2Zm13 0 9-15m3-5 6 5 5-5" />
+            <circle cx="9" cy="7" r="4" />
+          </svg>
+          University of Moratuwa
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+        <svg className="mh-birds" viewBox="0 0 145 60" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+          <path d="M5 34q13-3 20 5 5-10 18-10M62 12q10 0 16 6 4-9 14-9M104 42q9-2 15 4 5-7 13-7"/>
+        </svg>
+        <h1 id="club">Mora<br />Hiking Club<span>.</span></h1>
+        <p className="mh-intro">Find your next trail and the people to walk it with.</p>
+        <div className="mh-actions">
+          <Link href="/events">Explore events &#8599;</Link>
+          <Link href="/register">Join the club</Link>
         </div>
-      </main>
+        <a className="mh-scroll" href="#memories">Trail memories &#8595;</a>
+      </section>
+      <TrailMemories />
     </div>
   );
 }

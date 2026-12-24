@@ -1,0 +1,86 @@
+.mh-home {
+  --pine: var(--color-forest, #1F4D36);
+  --ink: var(--color-deep, #12301F);
+  --paper: var(--color-cream, #FAF7F0);
+  --earth: var(--color-earth, #A9744F);
+  color: var(--ink);
+  background: var(--paper);
+  font-family: var(--font-geist-sans), Arial, sans-serif;
+}
+.mh-hero, .mh-memories { padding: clamp(2rem, 8vw, 9rem); }
+.mh-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  min-height: 100svh;
+  position: relative;
+  padding-block: 6rem;
+  background: linear-gradient(90deg, #071f19ed, #09241d99 40%, transparent 78%), url('/mora-ridge.svg') center / cover;
+  color: var(--paper);
+}
+.mh-label, .mh-scroll {
+  text-transform: uppercase;
+  font-size: .75rem;
+  font-weight: 650;
+  letter-spacing: .16em;
+}
+.mh-label::before { content: ""; display: inline-block; width: 2rem; height: 3px; background: var(--earth); vertical-align: middle; margin-right: .85rem; }
+.mh-hero h1, .mh-memories h2 { font-weight: 700; letter-spacing: -.065em; line-height: .96; margin: 1.4rem 0; }
+.mh-hero h1 { font-size: clamp(2.65rem, 10.8vw, 9rem); }
+.mh-intro { font-size: clamp(1rem, 2vw, 1.3rem); max-width: 36ch; }
+.mh-actions, .mh-links { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 2rem; }
+.mh-actions a { padding: .9rem 1.5rem; border: 1px solid; border-radius: 3rem; font-weight: 600; }
+.mh-actions a:first-child, .mh-actions a:hover { background: var(--paper); color: var(--ink); border-color: var(--paper); }
+.mh-actions a:first-child:hover { background: var(--pine); color: white; }
+.mh-scroll { position: absolute; bottom: 2rem; }
+.mh-memories h2 { font-size: clamp(2.4rem, 6vw, 5rem); }
+.mh-memories button, .mh-links a { text-decoration: underline; text-underline-offset: .3em; cursor: pointer; padding-block: .75rem; font-weight: 600; }
+.mh-links { justify-content: space-between; border-top: 1px solid #12301f44; padding-top: .6rem; }
+.mh-grid { display: grid; gap: 1.5rem; }
+.mh-grid img { width: 100%; aspect-ratio: 4/3; object-fit: cover; border-radius: 1rem; }
+.mh-grid figcaption { padding-top: .75rem; overflow-wrap: anywhere; }
+@media (min-width: 720px) { .mh-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (prefers-reduced-motion: no-preference) {
+
+  .mh-hero h1 { animation: mora-rise .65s ease-out; }
+}
+@keyframes mora-rise { from { opacity: 0; transform: translateY(18px); } }
+
+.mh-home a { text-decoration: none; }
+.mh-hero { isolation: isolate; }
+.mh-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(transparent 70%, #071a15a8);
+}
+.mh-crest {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  font-size: clamp(.64rem, 1vw, .82rem);
+  font-weight: 650;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+}
+.mh-hero h1 span, .mh-crest svg { color: #ffd59c; }
+.mh-birds { position: absolute; width: 12%; right: 10%; top: 18%; color: #12301f; }
+.mh-links a { text-decoration: underline; }
+.mh-home :focus-visible { outline: 3px solid currentColor; outline-offset: 5px; }
+@media (max-width: 720px) {
+  .mh-hero {
+    background-position: 73% center;
+    background-image: linear-gradient(180deg, #12301f29, #071e18bf 38%, #071e18aa), url('/mora-ridge.svg');
+    padding: 12rem 6vw 6rem;
+    min-height: 100svh;
+  }
+  .mh-hero h1 { font-size: 15vw; }
+  .mh-actions { gap: .65rem; }
+  .mh-actions a { padding: .85rem 1rem; font-size: .9rem; }
+  .mh-birds { width: 22%; top: 9%; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:has(.mh-home) { scroll-behavior: smooth; }
+}

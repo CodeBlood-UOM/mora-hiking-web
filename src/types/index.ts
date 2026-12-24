@@ -19,6 +19,9 @@ export interface HikeEvent {
   location: string | null;
   event_date: string;
   category: string | null;
+  end_datetime: string | null;
+  max_participants: number | null;
+  event_status: string;
 }
 
 export interface GalleryItem {
@@ -30,7 +33,34 @@ export interface GalleryItem {
 
 export interface MyApplication {
   id: number;
-  status: "applied";
+  status: string;
   created_at: string;
   event: HikeEvent;
+}
+
+export interface EventAccess {
+  can_manage: boolean;
+}
+
+export interface EmergencyContact {
+  id: number;
+  kind: "hospital" | "team";
+  name: string;
+  phone: string | null;
+  role: string | null;
+  address: string | null;
+}
+
+export const SESSION = "SESSION";
+export const CAMPING = "CAMPING";
+export const PUBLISHED = "PUBLISHED";
+
+export interface EventSession {
+  session_id: number;
+  session_title: string;
+  session_type: typeof SESSION | typeof CAMPING;
+  location: string | null;
+  description: string | null;
+  start_datetime: string;
+  end_datetime: string | null;
 }

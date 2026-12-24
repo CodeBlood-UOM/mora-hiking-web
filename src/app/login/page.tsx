@@ -1,3 +1,18 @@
-export default function Page() {
-  return <main className="p-8"><h1>Login</h1></main>;
+import { Suspense } from "react";
+import LoginForm from "@/components/auth/LoginForm";
+
+export default function LoginPage() {
+  return (
+    <main className="flex min-h-[75vh] items-center justify-center bg-cream px-4 py-12">
+      <Suspense
+        fallback={
+          <p role="status" className="text-sm text-deep/70">
+            Loading sign-in form...
+          </p>
+        }
+      >
+        <LoginForm />
+      </Suspense>
+    </main>
+  );
 }

@@ -1,0 +1,41 @@
+import { api } from "@/lib/api";
+
+import type {
+  MembershipCategory,
+  MemberProfile,
+  MemberProfileUpdate,
+} from "@/types/membership";
+
+export async function fetchMembershipCategories(): Promise<
+  MembershipCategory[]
+> {
+  return api<MembershipCategory[]>(
+    "/membership/categories"
+  );
+}
+
+export async function fetchMemberProfile(
+  token: string
+): Promise<MemberProfile> {
+  return api<MemberProfile>(
+    "/members/me",
+    {
+      method: "GET",
+    },
+    token
+  );
+}
+
+export async function updateMemberProfile(
+  data: MemberProfileUpdate,
+  token: string
+): Promise<MemberProfile> {
+  return api<MemberProfile>(
+    "/members/me",
+    {
+      method: "PUT",
+      body: JSON.stringify(data),
+    },
+    token
+  );
+}

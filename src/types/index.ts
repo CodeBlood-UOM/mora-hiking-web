@@ -1,3 +1,37 @@
+export const ROLE_ADMIN = "ADMIN";
+export const ROLE_SUBADMIN = "SUBADMIN";
+export const ROLE_MEMBER = "MEMBER";
+
+export type AccountStatus = "PENDING" | "ACTIVE" | "SUSPENDED" | "INACTIVE";
+
+export interface AuthUser {
+  user_id: number;
+  full_name: string;
+  email: string;
+  phone: string | null;
+  account_status: AccountStatus;
+  is_confirmed: boolean;
+  roles: string[];
+  created_at: string;
+}
+
+export interface TokenResponse {
+  access_token: string;
+  token_type: string;
+}
+
+export interface LoginPayload {
+  email: string;
+  password: string;
+}
+
+export interface RegisterPayload {
+  full_name: string;
+  email: string;
+  password: string;
+  phone?: string | null;
+}
+
 export type Role = "member" | "admin";
 export type MemberStatus = "pending" | "active";
 

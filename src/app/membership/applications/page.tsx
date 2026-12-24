@@ -22,7 +22,7 @@ function formatDateTime(date: string) {
 
 export default function MyApplicationsPage() {
   return (
-    <main className="min-h-screen bg-[#F7F8F6] px-5 py-12 sm:px-8">
+    <div className="min-h-screen bg-[#F7F8F6] px-5 py-12 sm:px-8">
       <div className="mx-auto max-w-5xl">
 
         {/* Breadcrumb */}
@@ -204,6 +204,6 @@ export default function MyApplicationsPage() {
         </div>
 
       </div>
-    </main>
+    </div>
   );
 }

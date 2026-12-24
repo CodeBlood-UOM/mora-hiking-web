@@ -98,7 +98,7 @@ const validityWarning =
 
   return (
 
-    <main className="min-h-screen bg-[#F7F8F6] px-5 py-10 text-[#24382E] sm:px-8">
+    <div className="min-h-screen bg-[#F7F8F6] px-5 py-10 text-[#24382E] sm:px-8">
       <div className="mx-auto max-w-6xl">
 
         {/* Breadcrumb */}
@@ -541,6 +541,6 @@ const validityWarning =
         </div>
 
       </div>
-    </main>
+    </div>
   );
 }

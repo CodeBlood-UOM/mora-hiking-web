@@ -18,7 +18,7 @@ export default function MemberProfileFeedback(
   const isError = props.variant === "error";
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-[#F7F8F6] px-5 py-10 text-[#24382E]">
+    <div className="flex min-h-screen items-center justify-center bg-[#F7F8F6] px-5 py-10 text-[#24382E]">
       <div
         role={isError ? "alert" : "status"}
         className="w-full max-w-lg rounded-2xl border border-[#E1E8E1] bg-white p-8 text-center shadow-sm"
@@ -72,6 +72,6 @@ export default function MemberProfileFeedback(
           )}
         </div>
       </div>
-    </main>
+    </div>
   );
 }

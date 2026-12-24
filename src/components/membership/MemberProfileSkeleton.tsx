@@ -1,6 +1,6 @@
 export default function MemberProfileSkeleton() {
   return (
-    <main
+    <div
       aria-busy="true"
       className="min-h-screen bg-[#F7F8F6] px-5 py-10 text-[#24382E] sm:px-8"
     >
@@ -59,6 +59,6 @@ export default function MemberProfileSkeleton() {
           </div>
         </div>
       </div>
-    </main>
+    </div>
   );
 }

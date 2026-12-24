@@ -336,7 +336,7 @@ function handleChange(
       };
 
   return (
-    <main className="min-h-screen bg-[#F7F8F6] px-5 py-10 text-[#24382E] sm:px-8">
+    <div className="min-h-screen bg-[#F7F8F6] px-5 py-10 text-[#24382E] sm:px-8">
       <div className="mx-auto max-w-3xl">
         {/* Breadcrumb */}
         <div className="mb-6 flex flex-wrap items-center gap-2 text-sm text-gray-500">
@@ -581,23 +581,40 @@ function handleChange(
 
           {/* Form actions */}
           <div className="mt-8 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-            <Link
-              href="/membership/profile"
-              className="rounded-xl border border-gray-300 px-6 py-3 text-center text-sm font-semibold transition hover:bg-gray-50"
-            >
-              Cancel
-            </Link>
+            {isSaving ? (
+              <span
+                aria-disabled="true"
+                className="cursor-not-allowed rounded-xl border border-gray-200 px-6 py-3 text-center text-sm font-semibold text-gray-400"
+              >
+                Cancel
+              </span>
+            ) : (
+              <Link
+                href="/membership/profile"
+                className="rounded-xl border border-gray-300 px-6 py-3 text-center text-sm font-semibold transition hover:bg-gray-50"
+              >
+                Cancel
+              </Link>
+            )}
 
             <button
               type="submit"
-              className="rounded-xl bg-[#1F4D36] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#12301F]"
+              disabled={isSaving}
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#1F4D36] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#12301F] disabled:cursor-not-allowed disabled:opacity-70"
             >
-              Save Changes
+              {isSaving && (
+                <span
+                  aria-hidden="true"
+                  className="h-4 w-4 rounded-full border-2 border-white/40 border-t-white motion-safe:animate-spin"
+                />
+              )}
+
+              {isSaving ? "Saving Changes..." : "Save Changes"}
             </button>
           </div>
           </fieldset>
         </form>
       </div>
-    </main>
+    </div>
   );
 }

@@ -1,5 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 290" fill="none">
   <defs>
+    <!-- Fade the hills into the header background on the left, where the title appears. -->
     <linearGradient id="mist">
       <stop stop-color="#edf3e8"/>
       <stop offset=".39" stop-color="#edf3e8" stop-opacity="0"/>
@@ -9,6 +10,7 @@
       <stop offset="1" stop-color="#fae3b7"/>
     </linearGradient>
     <path id="pine" d="M0 0l-7 21 3-1-7 16 6-2-10 21 12-3v10h6V52l12 3-10-21 6 2-7-16 3 1Z"/>
+    <!-- Reuse the same pine at different sizes to draw a group of trees. -->
     <g id="grove">
       <use href="#pine" transform="translate(0 20) scale(.78)"/>
       <use href="#pine" transform="translate(13 8) scale(.95)"/>

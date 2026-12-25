@@ -1,10 +1,12 @@
-import Link from "next/link";
+import type { ReactNode } from "react";
+import { PageHero } from "./TrailUI";
 
-export default function EventShell({ children }: { children: React.ReactNode }) {
+// Keep the trip details, scheduling form and history near the same back link.
+export default function EventShell({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <main className="mx-auto w-full max-w-5xl px-5 py-10">
-      <Link className="mb-7 inline-block font-semibold text-forest hover:underline" href="/events">← All events</Link>
-      {children}
-    </main>
+    <>
+      <PageHero title={title} back />
+      <div className="trail-wrap event-content">{children}</div>
+    </>
   );
 }

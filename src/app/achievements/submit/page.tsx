@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
-
+import { api } from "@/lib/api";
+import { useAuth } from "@/hooks/useAuth";
 const initialForm = {
   title: "",
   achievement_type: "",
@@ -18,7 +19,8 @@ export default function SubmitAchievementPage() {
   const [form, setForm] = useState(initialForm);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState(false);
-
+  const { token, loading } = useAuth();
+  const [submitting, setSubmitting] = useState(false);
   const updateField = (
     field: keyof typeof initialForm,
     value: string
@@ -31,42 +33,75 @@ export default function SubmitAchievementPage() {
     setError("");
     setSuccess(false);
   };
+  const handleSubmit = async (
+  event: FormEvent<HTMLFormElement>
+) => {
+  event.preventDefault();
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
+  if (submitting || loading) return;
 
-    setError("");
-    setSuccess(false);
+  setError("");
+  setSuccess(false);
 
-    if (
-      !form.title.trim() ||
-      !form.achievement_type ||
-      !form.certificate_url.trim()
-    ) {
-      setError("Please complete all required fields.");
-      return;
+  if (!token) {
+    setError("Please log in before submitting an achievement.");
+    return;
+  }
+
+  if (
+    !form.title.trim() ||
+    !form.achievement_type ||
+    !form.certificate_url.trim()
+  ) {
+    setError("Please complete all required fields.");
+    return;
+  }
+
+  try {
+    const url = new URL(form.certificate_url.trim());
+
+    if (url.protocol !== "https:" && url.protocol !== "http:") {
+      throw new Error("Invalid URL");
     }
+  } catch {
+    setError("Please enter a valid certificate URL.");
+    return;
+  }
 
-    try {
-      const url = new URL(form.certificate_url.trim());
+  setSubmitting(true);
 
-      if (
-        url.protocol !== "https:" &&
-        url.protocol !== "http:"
-      ) {
-        throw new Error("Invalid URL");
-      }
-    } catch {
-      setError("Please enter a valid certificate URL.");
-      return;
-    }
-
-    // Temporary UI validation only.
-    // Backend API integration will be added later.
+  try {
+    await api(
+      "/achievements",
+      {
+        method: "POST",
+        body: JSON.stringify({
+          title: form.title.trim(),
+          achievement_type: form.achievement_type,
+          description: form.description.trim() || null,
+          achieved_at: form.achieved_at
+            ? new Date(
+                `${form.achieved_at}T00:00:00`
+              ).toISOString()
+            : null,
+          certificate_url: form.certificate_url.trim(),
+        }),
+      },
+      token
+    );
 
     setSuccess(true);
-  };
-
+    setForm(initialForm);
+  } catch (err) {
+    setError(
+      err instanceof Error
+        ? err.message
+        : "Failed to submit achievement."
+    );
+  } finally {
+    setSubmitting(false);
+  }
+};
   return (
     <main className="min-h-screen bg-white text-gray-800">
       <div className="mx-auto max-w-3xl px-5 py-8 md:px-8">
@@ -212,8 +247,7 @@ export default function SubmitAchievementPage() {
 
           <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4">
             <p className="text-sm text-emerald-800">
-              Once backend integration is complete, submitted
-              achievements will be reviewed by a club administrator.
+              Submitted achievements will be reviewed by a club administrator.
             </p>
           </div>
 
@@ -231,18 +265,18 @@ export default function SubmitAchievementPage() {
               role="status"
               className="rounded-lg border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800"
             >
-              Form validation successful. This is a development
-              preview. No achievement has been saved to the database.
+              Achievement submitted successfully. Your submission is pending administrator approval.
             </div>
           )}
 
           <div className="flex flex-wrap gap-3">
             <button
               type="submit"
-              className="rounded-lg bg-emerald-700 px-6 py-3 text-sm font-semibold text-white transition hover:bg-emerald-800"
+              disabled={submitting || loading}
+              className="rounded-lg bg-emerald-700 px-6 py-3 text-sm font-semibold text-white transition hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-50"
             >
-              Submit Achievement
-            </button>
+           {submitting ? "Submitting..." : "Submit Achievement"}
+           </button>
 
             <Link
               href="/achievements"
@@ -255,7 +289,7 @@ export default function SubmitAchievementPage() {
         </form>
 
         <footer className="mt-10 border-t border-gray-200 pt-6 text-center text-xs text-gray-500">
-          Mora Hiking Club | Development Preview
+          Mora Hiking Club | Achievement Submission
         </footer>
 
       </div>

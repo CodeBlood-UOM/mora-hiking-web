@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { api } from "@/lib/api";
 
 type LeaderboardMember = {
   user_id: number;
@@ -10,38 +11,6 @@ type LeaderboardMember = {
   rank: number;
 };
 
-const sampleLeaderboard: LeaderboardMember[] = [
-  {
-    user_id: 1,
-    full_name: "Kamal Perera",
-    total_points: 450,
-    rank: 1,
-  },
-  {
-    user_id: 2,
-    full_name: "Nimal Silva",
-    total_points: 350,
-    rank: 2,
-  },
-  {
-    user_id: 3,
-    full_name: "Sample Member",
-    total_points: 280,
-    rank: 3,
-  },
-  {
-    user_id: 4,
-    full_name: "Sahan Jayawardena",
-    total_points: 200,
-    rank: 4,
-  },
-  {
-    user_id: 5,
-    full_name: "Test Member",
-    total_points: 100,
-    rank: 5,
-  },
-];
 
 const medalStyles: Record<number, string> = {
   1: "border-amber-300 bg-amber-50",
@@ -56,11 +25,44 @@ const medals: Record<number, string> = {
 };
 
 export default function LeaderboardPage() {
-  const [search, setSearch] = useState("");
+const [search, setSearch] = useState("");
+const [members, setMembers] = useState<LeaderboardMember[]>([]);
+const [loading, setLoading] = useState(true);
+const [error, setError] = useState("");
 
-  const leaderboard = [...sampleLeaderboard].sort(
-    (a, b) => a.rank - b.rank || a.user_id - b.user_id
-  );
+useEffect(() => {
+  let active = true;
+
+  async function loadLeaderboard() {
+    try {
+      const data = await api<LeaderboardMember[]>("/leaderboard", {
+        cache: "no-store",
+      });
+
+      if (active) setMembers(data);
+    } catch (err) {
+      if (active) {
+        setError(
+          err instanceof Error
+            ? err.message
+            : "Failed to load leaderboard."
+        );
+      }
+    } finally {
+      if (active) setLoading(false);
+    }
+  }
+
+  void loadLeaderboard();
+
+  return () => {
+    active = false;
+  };
+}, []);
+
+const leaderboard = [...members].sort(
+  (a, b) => a.rank - b.rank || a.user_id - b.user_id
+);
 
   const topMembers = leaderboard.filter(
     (member) => member.rank <= 3
@@ -77,7 +79,27 @@ export default function LeaderboardPage() {
     (sum, member) => sum + member.total_points,
     0
   );
+  if (loading) {
+  return (
+    <main className="p-10 text-center">
+      Loading leaderboard...
+    </main>
+  );
+}
 
+if (error) {
+  return (
+    <main className="p-10 text-center text-red-600">
+      <p role="alert">{error}</p>
+      <button
+        onClick={() => window.location.reload()}
+        className="mt-4 rounded-lg bg-emerald-700 px-5 py-2 text-white"
+      >
+        Try Again
+      </button>
+    </main>
+  );
+}
   return (
     <main className="min-h-screen bg-white text-gray-800">
       <div className="mx-auto max-w-7xl px-5 py-8 md:px-8">
@@ -247,7 +269,7 @@ export default function LeaderboardPage() {
         </div>
 
         <footer className="mt-12 border-t border-gray-200 pt-6 text-center text-xs text-gray-500">
-          Mora Hiking Club | Sample rankings for development
+         Mora Hiking Club | Achievement Rankings
         </footer>
 
       </div>

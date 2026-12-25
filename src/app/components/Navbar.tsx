@@ -1,17 +1,24 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { useAuth } from "@/hooks/useAuth";
 
 export default function Navbar() {
+  const router = useRouter();
+  const { user, loading, isAdmin, logout } = useAuth();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-
-  // Temporary until the shared authentication is integrated.
-  const user = null as { name: string } | null;
-  const logout = () => {};
 
   function closeMenu() {
     setIsMenuOpen(false);
+  }
+
+  // Clear the saved session token and return to the home page.
+  function handleLogout() {
+    logout();
+    closeMenu();
+    router.push("/");
   }
 
   return (
@@ -29,22 +36,53 @@ export default function Navbar() {
         </Link>
 
         {/* Desktop navigation */}
-        <div className="hidden items-center gap-5 text-sm font-medium md:flex">
-          {user ? (
+        <div className="hidden items-center gap-5 text-sm font-medium text-deep md:flex">
+          <Link href="/gallery" className="hover:text-forest">
+            Gallery
+          </Link>
+          <Link href="/events" className="hover:text-forest">
+            Events
+          </Link>
+          <Link href="/membership" className="hover:text-forest">
+            Membership
+          </Link>
+
+          {loading ? (
+            <span className="text-xs text-deep/60">Checking...</span>
+          ) : user ? (
             <>
-              <Link href="/profile">Profile</Link>
-              <button onClick={logout}>Logout</button>
+              <Link href="/membership/profile" className="hover:text-forest">
+                Profile
+              </Link>
+              {isAdmin && (
+                <Link href="/admin" className="hover:text-forest">
+                  Admin
+                </Link>
+              )}
+              <span className="rounded-full bg-forest/10 px-3 py-1 text-xs font-semibold text-forest">
+                {user.full_name}
+              </span>
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="rounded-lg border border-forest/30 px-3 py-1.5 text-forest transition hover:bg-forest hover:text-white"
+              >
+                Logout
+              </button>
             </>
           ) : (
             <>
-              <Link href="/login">Login</Link>
-              <Link href="/register">Register</Link>
+              <Link href="/login" className="hover:text-forest">
+                Login
+              </Link>
+              <Link
+                href="/register"
+                className="rounded-lg bg-forest px-3.5 py-2 text-white transition hover:bg-deep"
+              >
+                Register
+              </Link>
             </>
           )}
-
-          <Link href="/gallery">Gallery</Link>
-          <Link href="/events">Events</Link>
-          <Link href="/membership">Membership</Link>
         </div>
 
         {/* Mobile menu toggle */}
@@ -94,46 +132,6 @@ export default function Navbar() {
         className="border-t border-forest/10 px-4 py-3 md:hidden"
       >
         <div className="flex flex-col gap-1 text-sm font-medium text-forest">
-          {user ? (
-            <>
-              <Link
-                href="/profile"
-                onClick={closeMenu}
-                className="rounded-lg px-3 py-3 hover:bg-forest/5"
-              >
-                Profile
-              </Link>
-
-              <button
-                onClick={() => {
-                  logout();
-                  closeMenu();
-                }}
-                className="rounded-lg px-3 py-3 text-left hover:bg-forest/5"
-              >
-                Logout
-              </button>
-            </>
-          ) : (
-            <>
-              <Link
-                href="/login"
-                onClick={closeMenu}
-                className="rounded-lg px-3 py-3 hover:bg-forest/5"
-              >
-                Login
-              </Link>
-
-              <Link
-                href="/register"
-                onClick={closeMenu}
-                className="rounded-lg px-3 py-3 hover:bg-forest/5"
-              >
-                Register
-              </Link>
-            </>
-          )}
-
           <Link
             href="/gallery"
             onClick={closeMenu}
@@ -157,6 +155,59 @@ export default function Navbar() {
           >
             Membership
           </Link>
+
+          <div className="my-1 border-t border-forest/10" />
+
+          {loading ? (
+            <span className="px-3 py-2 text-xs text-deep/60">Checking...</span>
+          ) : user ? (
+            <>
+              <span className="px-3 py-1 text-xs font-semibold text-earth">
+                Signed in as {user.full_name}
+              </span>
+              <Link
+                href="/membership/profile"
+                onClick={closeMenu}
+                className="rounded-lg px-3 py-3 hover:bg-forest/5"
+              >
+                Profile
+              </Link>
+              {isAdmin && (
+                <Link
+                  href="/admin"
+                  onClick={closeMenu}
+                  className="rounded-lg px-3 py-3 hover:bg-forest/5"
+                >
+                  Admin
+                </Link>
+              )}
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="rounded-lg px-3 py-3 text-left hover:bg-forest/5"
+              >
+                Logout
+              </button>
+            </>
+          ) : (
+            <>
+              <Link
+                href="/login"
+                onClick={closeMenu}
+                className="rounded-lg px-3 py-3 hover:bg-forest/5"
+              >
+                Login
+              </Link>
+
+              <Link
+                href="/register"
+                onClick={closeMenu}
+                className="rounded-lg bg-forest px-3 py-3 text-center text-white hover:bg-deep"
+              >
+                Register
+              </Link>
+            </>
+          )}
         </div>
       </div>
     </nav>

@@ -1,223 +1,291 @@
+﻿
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import AchievementHero from "@/components/achievements/AchievementHero";
+import { useEffect, useState } from "react";
+import { api } from "@/lib/api";
+import { useAuth } from "@/hooks/useAuth";
+import ProtectedRoute from "@/components/auth/ProtectedRoute";
 
-type AchievementStatus =
-  | "PENDING"
-  | "APPROVED"
-  | "REJECTED";
+type AchievementStatus = "PENDING" | "APPROVED" | "REJECTED";
 
 type Achievement = {
   achievement_id: number;
   title: string;
   achievement_type: string;
-  description: string;
+  description: string | null;
   achievement_status: AchievementStatus;
-  achieved_at: string;
+  achieved_at: string | null;
+  certificate_url: string | null;
+  review_notes: string | null;
+  points_awarded: number;
 };
 
-const sampleAchievements: Achievement[] = [
-  {
-    achievement_id: 1,
-    title: "Knuckles Mountain Hike",
-    achievement_type: "Hiking",
-    description: "Successfully completed the mountain hiking expedition.",
-    achievement_status: "APPROVED",
-    achieved_at: "2026-12-12",
-  },
-  {
-    achievement_id: 2,
-    title: "Ella Nature Trail",
-    achievement_type: "Hiking",
-    description: "Participated in the club nature trail.",
-    achievement_status: "PENDING",
-    achieved_at: "2026-12-19",
-  },
-  {
-    achievement_id: 3,
-    title: "Outdoor Training",
-    achievement_type: "Training",
-    description: "Completed an outdoor skills training programme.",
-    achievement_status: "REJECTED",
-    achieved_at: "2026-12-20",
-  },
-];
+const filters = ["ALL", "PENDING", "APPROVED", "REJECTED"] as const;
 
 const statusStyles: Record<AchievementStatus, string> = {
-  APPROVED: "bg-emerald-100 text-emerald-800",
   PENDING: "bg-amber-100 text-amber-800",
-  REJECTED: "bg-red-100 text-red-700",
+  APPROVED: "bg-emerald-100 text-emerald-800",
+  REJECTED: "bg-red-100 text-red-800",
 };
 
 export default function AchievementsPage() {
-  const [filter, setFilter] = useState("ALL");
+  return (
+    <ProtectedRoute>
+      <MyAchievements />
+    </ProtectedRoute>
+  );
+}
 
-  const achievements = sampleAchievements;
+function MyAchievements() {
+  const { token } = useAuth();
 
-  const approved = achievements.filter(
+  const [achievements, setAchievements] = useState<Achievement[]>([]);
+  const [filter, setFilter] = useState<string>("ALL");
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  // Retrieve achievements belonging to the signed-in member.
+  useEffect(() => {
+    if (!token) return;
+
+    const authToken = token;
+    let cancelled = false;
+
+    async function loadAchievements() {
+      try {
+        const data = await api<Achievement[]>(
+          "/achievements",
+          { cache: "no-store" },
+          authToken
+        );
+
+        if (!cancelled) {
+          setAchievements(data);
+          setError("");
+        }
+      } catch (err) {
+        if (!cancelled) {
+          setError(
+            err instanceof Error
+              ? err.message
+              : "Failed to load achievements."
+          );
+        }
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    }
+
+    void loadAchievements();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [token]);
+
+  const approvedCount = achievements.filter(
     (item) => item.achievement_status === "APPROVED"
   ).length;
 
-  const pending = achievements.filter(
+  const pendingCount = achievements.filter(
     (item) => item.achievement_status === "PENDING"
   ).length;
 
-  const rejected = achievements.filter(
-    (item) => item.achievement_status === "REJECTED"
-  ).length;
+  const totalPoints = achievements
+    .filter((item) => item.achievement_status === "APPROVED")
+    .reduce((total, item) => total + item.points_awarded, 0);
+
+  const statistics = [
+    { label: "Total Achievements", value: achievements.length },
+    { label: "Approved", value: approvedCount },
+    { label: "Pending", value: pendingCount },
+    { label: "Total Points", value: totalPoints },
+  ];
 
   const filteredAchievements = achievements.filter(
     (item) =>
-      filter === "ALL" ||
-      item.achievement_status === filter
+      filter === "ALL" || item.achievement_status === filter
   );
 
-  const statistics = [
-    {
-      label: "Total Achievements",
-      value: achievements.length,
-    },
-    {
-      label: "Approved",
-      value: approved,
-    },
-    {
-      label: "Pending",
-      value: pending,
-    },
-    {
-      label: "Rejected",
-      value: rejected,
-    },
-  ];
-
   return (
-    <main className="min-h-screen bg-white text-gray-800">
-      <div className="mx-auto max-w-7xl px-5 py-8 md:px-8">
+    <div className="min-h-screen bg-cream text-deep">
+      <AchievementHero
+  title="My Achievements"
+  description="Every adventure is another milestone in your journey."
+  variant="light"
+>
+  <Link
+    href="/achievements/submit"
+    className="rounded-xl bg-forest px-6 py-3 text-sm font-semibold text-white hover:bg-deep"
+  >
+    + Submit Achievement
+  </Link>
 
-        <header className="mb-10 flex flex-wrap items-center justify-between gap-5">
-          <div>
-            <p className="text-sm font-bold uppercase tracking-[0.3em] text-emerald-700">
-              Mora Hiking Club
-            </p>
+  <Link
+    href="/leaderboard"
+    className="rounded-xl border border-forest bg-white px-6 py-3 text-sm font-semibold text-forest"
+  >
+    View Leaderboard
+  </Link>
+</AchievementHero>
 
-            <h1 className="mt-2 text-3xl font-bold text-gray-900 md:text-4xl">
-              My Achievements
-            </h1>
+<div className="mx-auto max-w-7xl px-5 py-8 md:px-8">
 
-            <p className="mt-2 text-sm text-gray-500">
-              Track your adventures and accomplishments.
-            </p>
+        {loading && (
+          <p role="status" className="py-6">
+            Loading your achievements...
+          </p>
+        )}
+
+        {error && (
+          <div
+            role="alert"
+            className="mb-6 rounded-xl bg-red-100 p-4 text-sm text-red-800"
+          >
+            {error}
           </div>
+        )}
 
-          <div className="flex flex-wrap gap-3">
-            <Link
-              href="/achievements/submit"
-              className="rounded-lg bg-emerald-700 px-5 py-3 text-sm font-semibold text-white transition hover:bg-emerald-800"
-            >
-              + Submit Achievement
-            </Link>
+        {!loading && !error && (
+          <>
+            <section className="mb-8 grid grid-cols-2 gap-4 lg:grid-cols-4">
+              {statistics.map((item) => (
+                <div
+                  key={item.label}
+                  className="rounded-2xl border border-forest/10 bg-white p-5"
+                >
+                  <p className="text-sm">{item.label}</p>
 
-            <Link
-              href="/leaderboard"
-              className="rounded-lg border border-emerald-700 px-5 py-3 text-sm font-semibold text-emerald-700 transition hover:bg-emerald-50"
-            >
-              Leaderboard
-            </Link>
-          </div>
-        </header>
+                  <p className="mt-3 text-3xl font-bold text-forest">
+                    {item.value}
+                  </p>
+                </div>
+              ))}
+            </section>
 
-        <section className="mb-10 grid grid-cols-2 gap-4 lg:grid-cols-4">
-          {statistics.map((item) => (
-            <div
-              key={item.label}
-              className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-md"
-            >
-              <p className="text-sm text-gray-500">
-                {item.label}
-              </p>
+            <h2 className="mb-5 text-xl font-bold">
+              Achievement History
+            </h2>
 
-              <p className="mt-3 text-3xl font-bold text-emerald-700">
-                {item.value}
-              </p>
-            </div>
-          ))}
-        </section>
-
-        <section>
-          <h2 className="mb-5 text-xl font-bold text-gray-900">
-            Achievement History
-          </h2>
-
-          <div className="mb-6 flex flex-wrap gap-2">
-            {["ALL", "APPROVED", "PENDING", "REJECTED"].map(
-              (status) => (
+            <nav className="mb-6 flex flex-wrap gap-2">
+              {filters.map((status) => (
                 <button
                   key={status}
                   type="button"
-                  onClick={() => setFilter(status)}
                   aria-pressed={filter === status}
-                  className={`rounded-lg px-4 py-2 text-sm font-semibold transition ${
+                  onClick={() => setFilter(status)}
+                  className={`rounded-full px-5 py-2 text-sm font-semibold ${
                     filter === status
-                      ? "bg-emerald-700 text-white"
-                      : "border border-gray-200 bg-white text-gray-600 hover:border-emerald-500 hover:text-emerald-700"
+                      ? "bg-forest text-white"
+                      : "border border-forest/10 bg-white"
                   }`}
                 >
-                  {status.charAt(0) +
-                    status.slice(1).toLowerCase()}
+                  {status.charAt(0) + status.slice(1).toLowerCase()}
                 </button>
-              )
-            )}
-          </div>
+              ))}
+            </nav>
 
-          <div className="grid gap-4">
-            {filteredAchievements.map((item) => (
-              <article
-                key={item.achievement_id}
-                className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm transition hover:border-emerald-300 hover:shadow-md"
-              >
-                <div className="flex flex-wrap items-start justify-between gap-4">
-                  <div>
-                    <p className="text-xs font-bold uppercase tracking-wider text-emerald-700">
+            <section className="grid gap-5 md:grid-cols-2">
+              {filteredAchievements.map((item) => (
+                <article
+                  key={item.achievement_id}
+                  className="rounded-2xl border border-forest/10 bg-white p-6"
+                >
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <p className="text-xs font-bold uppercase tracking-wider text-forest">
                       {item.achievement_type}
                     </p>
 
-                    <h3 className="mt-2 text-lg font-bold text-gray-900">
-                      {item.title}
-                    </h3>
-
-                    <p className="mt-2 text-sm text-gray-500">
-                      {item.description}
-                    </p>
-
-                    <p className="mt-3 text-xs text-gray-500">
-                      Achievement Date: {item.achieved_at}
-                    </p>
+                    <span
+                      className={`rounded-full px-3 py-1 text-xs font-semibold ${statusStyles[item.achievement_status]}`}
+                    >
+                      {item.achievement_status}
+                    </span>
                   </div>
 
-                  <span
-                    className={`rounded-full px-3 py-1 text-xs font-semibold ${statusStyles[item.achievement_status]}`}
-                  >
-                    {item.achievement_status}
-                  </span>
-                </div>
-              </article>
-            ))}
+                  <h3 className="mt-4 text-xl font-bold">
+                    {item.title}
+                  </h3>
+
+                  <p className="mt-2 text-sm">
+                    {item.description || "No description provided."}
+                  </p>
+
+                  <p className="mt-3 text-sm">
+                    Date:{" "}
+                    {item.achieved_at
+                      ? new Date(item.achieved_at).toLocaleDateString()
+                      : "Not provided"}
+                  </p>
+
+                  {item.certificate_url &&
+                    /^https?:\/\//i.test(item.certificate_url) && (
+                      <a
+                        href={item.certificate_url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="mt-4 inline-block rounded-full border border-[var(--mhc-trail)] px-4 py-2 text-sm font-semibold text-forest"
+                      >
+                        View Certificate
+                      </a>
+                    )}
+
+                  {item.achievement_status === "APPROVED" && (
+                    <div className="mt-5 rounded-xl bg-cream p-4">
+                      <p className="text-sm">Points Earned</p>
+
+                      <p className="mt-1 text-2xl font-bold text-forest">
+                        +{item.points_awarded}
+                      </p>
+                    </div>
+                  )}
+
+                  {item.achievement_status === "PENDING" && (
+                    <p className="mt-5 rounded-xl bg-amber-50 p-4 text-sm text-amber-800">
+                      Your achievement is awaiting administrator review.
+                    </p>
+                  )}
+
+                  {item.review_notes && (
+                    <div className="mt-4 rounded-xl bg-cream p-4">
+                      <p className="text-sm font-bold">
+                        Administrator Feedback
+                      </p>
+
+                      <p className="mt-2 text-sm">
+                        {item.review_notes}
+                      </p>
+                    </div>
+                  )}
+                </article>
+              ))}
+            </section>
 
             {filteredAchievements.length === 0 && (
-              <div className="rounded-2xl border border-gray-200 p-10 text-center text-gray-500">
-                No achievements found.
+              <div className="rounded-2xl border border-forest/10 bg-white p-10 text-center">
+                <h3 className="text-xl font-bold">
+                  No achievements found
+                </h3>
+
+                <p className="mt-2 text-sm">
+                  Submit an achievement to start building your journey.
+                </p>
+
+                <Link
+                  href="/achievements/submit"
+                  className="mt-5 inline-block rounded-full bg-forest px-6 py-3 text-sm font-bold text-white"
+                >
+                  Submit Achievement
+                </Link>
               </div>
             )}
-          </div>
-        </section>
-
-        <footer className="mt-12 border-t border-gray-200 pt-6 text-center text-xs text-gray-500">
-          Mora Hiking Club | Sample data for development
-        </footer>
-
+          </>
+        )}
       </div>
-    </main>
+    </div>
   );
 }
+
+

@@ -1,8 +1,13 @@
+
 "use client";
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
+import AchievementHero from "@/components/achievements/AchievementHero";
+import Button from "@/components/ui/Button";
+import Card from "@/components/ui/Card";
+import Input from "@/components/ui/Input";
 
 type LeaderboardMember = {
   user_id: number;
@@ -11,58 +16,63 @@ type LeaderboardMember = {
   rank: number;
 };
 
-
-const medalStyles: Record<number, string> = {
-  1: "border-amber-300 bg-amber-50",
-  2: "border-gray-300 bg-gray-50",
-  3: "border-orange-300 bg-orange-50",
+const medals: Record<number, string> = {
+  1: "\u{1F947}",
+  2: "\u{1F948}",
+  3: "\u{1F949}",
 };
 
-const medals: Record<number, string> = {
-  1: "🥇",
-  2: "🥈",
-  3: "🥉",
+const rankLabels: Record<number, string> = {
+  1: "Summit Champion",
+  2: "Trail Explorer",
+  3: "Mountain Adventurer",
 };
 
 export default function LeaderboardPage() {
-const [search, setSearch] = useState("");
-const [members, setMembers] = useState<LeaderboardMember[]>([]);
-const [loading, setLoading] = useState(true);
-const [error, setError] = useState("");
+  const [search, setSearch] = useState("");
+  const [members, setMembers] = useState<LeaderboardMember[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [retryCount, setRetryCount] = useState(0);
 
-useEffect(() => {
-  let active = true;
+  // Retrieve live rankings from the backend.
+  useEffect(() => {
+    let active = true;
 
-  async function loadLeaderboard() {
-    try {
-      const data = await api<LeaderboardMember[]>("/leaderboard", {
-        cache: "no-store",
-      });
-
-      if (active) setMembers(data);
-    } catch (err) {
-      if (active) {
-        setError(
-          err instanceof Error
-            ? err.message
-            : "Failed to load leaderboard."
+    async function loadLeaderboard() {
+      try {
+        const data = await api<LeaderboardMember[]>(
+          "/leaderboard",
+          { cache: "no-store" }
         );
+
+        if (active) {
+          setMembers(data);
+          setError("");
+        }
+      } catch (err) {
+        if (active) {
+          setError(
+            err instanceof Error
+              ? err.message
+              : "Failed to load leaderboard."
+          );
+        }
+      } finally {
+        if (active) setLoading(false);
       }
-    } finally {
-      if (active) setLoading(false);
     }
-  }
 
-  void loadLeaderboard();
+    void loadLeaderboard();
 
-  return () => {
-    active = false;
-  };
-}, []);
+    return () => {
+      active = false;
+    };
+  }, [retryCount]);
 
-const leaderboard = [...members].sort(
-  (a, b) => a.rank - b.rank || a.user_id - b.user_id
-);
+  const leaderboard = [...members].sort(
+    (a, b) => a.rank - b.rank || a.user_id - b.user_id
+  );
 
   const topMembers = leaderboard.filter(
     (member) => member.rank <= 3
@@ -79,200 +89,316 @@ const leaderboard = [...members].sort(
     (sum, member) => sum + member.total_points,
     0
   );
-  if (loading) {
-  return (
-    <main className="p-10 text-center">
-      Loading leaderboard...
-    </main>
-  );
-}
 
-if (error) {
+  const statistics = [
+    {
+      label: "Ranked Members",
+      value: leaderboard.length,
+    },
+    {
+      label: "Total Points",
+      value: totalPoints,
+    },
+    {
+      label: "Highest Score",
+      value: leaderboard[0]?.total_points ?? 0,
+    },
+  ];
+
+  function retryLeaderboard() {
+    setError("");
+    setLoading(true);
+    setRetryCount((current) => current + 1);
+  }
+
   return (
-    <main className="p-10 text-center text-red-600">
-      <p role="alert">{error}</p>
-      <button
-        onClick={() => window.location.reload()}
-        className="mt-4 rounded-lg bg-emerald-700 px-5 py-2 text-white"
+    <div className="min-h-screen bg-cream text-deep">
+
+      <AchievementHero
+        title="Achievement Leaderboard"
+        description="Celebrating the milestones, dedication and adventurous spirit of our hiking community."
+        variant="dark"
       >
-        Try Again
-      </button>
-    </main>
-  );
-}
-  return (
-    <main className="min-h-screen bg-white text-gray-800">
-      <div className="mx-auto max-w-7xl px-5 py-8 md:px-8">
-
         <Link
           href="/achievements"
-          className="text-sm font-semibold text-emerald-700 hover:underline"
+          className="inline-flex min-h-11 items-center rounded-xl bg-white px-5 py-3 text-sm font-semibold text-forest transition-colors hover:bg-cream"
         >
-          &larr; Back to My Achievements
+          My Achievements
         </Link>
 
-        <header className="mb-10 mt-8">
-          <p className="text-sm font-bold uppercase tracking-[0.3em] text-emerald-700">
-            Mora Hiking Club
-          </p>
+        <Link
+          href="/achievements/submit"
+          className="inline-flex min-h-11 items-center rounded-xl border border-white/50 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-white/10"
+        >
+          Submit Achievement
+        </Link>
+      </AchievementHero>
 
-          <h1 className="mt-2 text-3xl font-bold text-gray-900 md:text-4xl">
-            Achievement Leaderboard
-          </h1>
+      <div className="relative mx-auto max-w-7xl px-5 pb-16 md:px-8">
 
-          <p className="mt-2 text-sm text-gray-500">
-            Celebrating our most accomplished adventurers.
-          </p>
-        </header>
-
-        <section className="mb-10 grid gap-4 sm:grid-cols-3">
-          {[
-            {
-              label: "Ranked Members",
-              value: leaderboard.length,
-            },
-            {
-              label: "Total Points",
-              value: totalPoints,
-            },
-            {
-              label: "Highest Score",
-              value: leaderboard[0]?.total_points ?? 0,
-            },
-          ].map((item) => (
-            <div
-              key={item.label}
-              className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm"
-            >
-              <p className="text-sm text-gray-500">
+        {/* Leaderboard statistics */}
+        <section className="relative -mt-5 mb-12 grid gap-4 sm:grid-cols-3">
+          {statistics.map((item) => (
+            <Card key={item.label}>
+              <p className="text-sm font-medium text-deep/70">
                 {item.label}
               </p>
 
-              <p className="mt-3 text-3xl font-bold text-emerald-700">
-                {item.value}
+              <p className="mt-3 text-3xl font-bold text-forest sm:text-4xl">
+                {loading || error
+                  ? "\u2014"
+                  : item.value.toLocaleString()}
               </p>
-            </div>
+            </Card>
           ))}
         </section>
 
-        <section className="mb-12">
-          <h2 className="mb-6 text-xl font-bold text-gray-900">
-            Top Adventurers
-          </h2>
+        {loading && (
+          <Card className="py-12 text-center">
+            <p role="status" className="text-sm text-deep/70">
+              Loading leaderboard...
+            </p>
+          </Card>
+        )}
 
-          <div className="grid gap-5 md:grid-cols-3">
-            {topMembers.map((member) => (
-              <article
-                key={member.user_id}
-                className={`rounded-2xl border p-8 text-center shadow-sm transition hover:-translate-y-1 hover:shadow-md ${
-                  medalStyles[member.rank]
-                }`}
-              >
-                <p className="text-5xl">
-                  {medals[member.rank]}
-                </p>
+        {error && (
+          <Card className="py-12 text-center">
+            <p role="alert" className="text-sm text-red-700">
+              {error}
+            </p>
 
-                <p className="mt-4 text-xs font-bold uppercase tracking-widest text-gray-500">
-                  Rank {member.rank}
-                </p>
+            <Button
+              onClick={retryLeaderboard}
+              className="mt-5"
+            >
+              Try Again
+            </Button>
+          </Card>
+        )}
 
-                <h3 className="mt-2 text-xl font-bold text-gray-900">
-                  {member.full_name}
-                </h3>
+        {!loading && !error && (
+          <>
+            {/* Highest-ranked members */}
+            <section className="mb-12">
 
-                <p className="mt-4 text-3xl font-bold text-emerald-700">
-                  {member.total_points}
-                </p>
+              <p className="text-xs font-semibold uppercase tracking-widest text-earth">
+                Hall of Fame
+              </p>
 
-                <p className="text-sm text-gray-500">
-                  Achievement Points
-                </p>
-              </article>
-            ))}
-          </div>
-        </section>
+              <h2 className="mt-2 text-2xl font-bold sm:text-3xl">
+                Top Adventurers
+              </h2>
 
-        <section>
-          <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
-            <h2 className="text-xl font-bold text-gray-900">
-              Overall Rankings
-            </h2>
+              <p className="mb-8 mt-2 text-sm text-deep/70">
+                Recognising the outstanding achievements
+                of our highest-ranked members.
+              </p>
 
-            <input
-              type="search"
-              aria-label="Search members"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search member..."
-              className="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-sm text-gray-900 outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100 sm:w-72"
-            />
-          </div>
+              {topMembers.length === 0 ? (
+                <Card className="py-12 text-center">
+                  <h3 className="font-semibold">
+                    No ranked members yet
+                  </h3>
 
-          <div className="overflow-x-auto rounded-2xl border border-gray-200 bg-white shadow-sm">
-            <table className="w-full text-left text-sm">
+                  <p className="mt-2 text-sm text-deep/70">
+                    Approved achievements will appear
+                    on the leaderboard.
+                  </p>
+                </Card>
+              ) : (
+                <div className="grid items-stretch gap-5 md:grid-cols-3">
 
-              <thead className="border-b border-gray-200 bg-emerald-50 text-gray-700">
-                <tr>
-                  <th className="p-4">Rank</th>
-                  <th className="p-4">Member</th>
-                  <th className="p-4 text-right">Total Points</th>
-                </tr>
-              </thead>
-
-              <tbody>
-                {filteredMembers.map((member) => (
-                  <tr
-                    key={member.user_id}
-                    className="border-b border-gray-100 last:border-0 hover:bg-gray-50"
-                  >
-                    <td className="p-4 font-bold text-emerald-700">
-                      {medals[member.rank] ||
-                        `#${member.rank}`}
-                    </td>
-
-                    <td className="p-4 font-semibold text-gray-800">
-                      {member.full_name}
-                    </td>
-
-                    <td className="p-4 text-right font-bold text-emerald-700">
-                      {member.total_points}
-                    </td>
-                  </tr>
-                ))}
-
-                {filteredMembers.length === 0 && (
-                  <tr>
-                    <td
-                      colSpan={3}
-                      className="p-10 text-center text-gray-500"
+                  {topMembers.map((member) => (
+                    <article
+                      key={member.user_id}
+                      className={`relative overflow-hidden rounded-2xl border p-8 text-center shadow-sm ${
+                        member.rank === 1
+                          ? "border-forest bg-forest text-white"
+                          : "border-forest/10 bg-white text-deep"
+                      }`}
                     >
-                      No members found.
-                    </td>
-                  </tr>
-                )}
-              </tbody>
 
-            </table>
-          </div>
-        </section>
+                      <p
+                        aria-hidden="true"
+                        className="text-5xl"
+                      >
+                        {medals[member.rank]}
+                      </p>
 
-        <div className="mt-8 rounded-xl border border-emerald-200 bg-emerald-50 p-5">
-          <h3 className="font-semibold text-emerald-800">
-            How are rankings calculated?
-          </h3>
+                      <p
+                        className={`mt-5 text-xs font-semibold uppercase tracking-widest ${
+                          member.rank === 1
+                            ? "text-white/80"
+                            : "text-earth"
+                        }`}
+                      >
+                        Rank {member.rank}
+                      </p>
 
-          <p className="mt-2 text-sm text-emerald-700">
-            Rankings are based on points awarded for approved
-            achievements. Pending and rejected achievements
-            do not contribute to leaderboard points.
-          </p>
-        </div>
+                      <p className="mt-2 text-sm font-medium">
+                        {rankLabels[member.rank]}
+                      </p>
 
-        <footer className="mt-12 border-t border-gray-200 pt-6 text-center text-xs text-gray-500">
-         Mora Hiking Club | Achievement Rankings
+                      <h3 className="mt-4 break-words text-xl font-bold">
+                        {member.full_name}
+                      </h3>
+
+                      <p
+                        className={`mt-5 text-4xl font-bold ${
+                          member.rank === 1
+                            ? "text-white"
+                            : "text-forest"
+                        }`}
+                      >
+                        {member.total_points.toLocaleString()}
+                      </p>
+
+                      <p
+                        className={`mt-1 text-sm ${
+                          member.rank === 1
+                            ? "text-white/80"
+                            : "text-deep/60"
+                        }`}
+                      >
+                        Achievement Points
+                      </p>
+
+                    </article>
+                  ))}
+
+                </div>
+              )}
+
+            </section>
+
+            {/* Full member rankings */}
+            <section>
+
+              <div className="mb-6 flex flex-wrap items-end justify-between gap-5">
+
+                <div>
+                  <p className="text-xs font-semibold uppercase tracking-widest text-earth">
+                    Community Rankings
+                  </p>
+
+                  <h2 className="mt-2 text-2xl font-bold">
+                    Overall Rankings
+                  </h2>
+
+                  <p className="mt-2 text-sm text-deep/70">
+                    Explore achievement points across
+                    our hiking community.
+                  </p>
+                </div>
+
+                <div className="w-full sm:w-72">
+                  <Input
+                    id="leaderboard-search"
+                    label="Search members"
+                    type="search"
+                    value={search}
+                    onChange={(e) => setSearch(e.target.value)}
+                    placeholder="Search by member name..."
+                  />
+                </div>
+
+              </div>
+
+              <div className="overflow-x-auto rounded-2xl border border-forest/10 bg-white shadow-sm">
+
+                <table className="w-full min-w-[320px] text-left text-sm">
+
+                  <thead className="border-b border-forest/10 bg-forest/5">
+                    <tr>
+                      <th scope="col" className="p-4">
+                        Rank
+                      </th>
+
+                      <th scope="col" className="p-4">
+                        Member
+                      </th>
+
+                      <th
+                        scope="col"
+                        className="p-4 text-right"
+                      >
+                        Total Points
+                      </th>
+                    </tr>
+                  </thead>
+
+                  <tbody>
+
+                    {filteredMembers.map((member) => (
+                      <tr
+                        key={member.user_id}
+                        className="border-b border-forest/10 transition-colors last:border-0 hover:bg-forest/5"
+                      >
+
+                        <td className="whitespace-nowrap p-4 font-bold text-forest">
+                          <span aria-hidden="true">
+                            {medals[member.rank] || ""}
+                          </span>{" "}
+                          #{member.rank}
+                        </td>
+
+                        <td className="p-4 font-semibold">
+                          {member.full_name}
+                        </td>
+
+                        <td className="p-4 text-right font-bold text-forest">
+                          {member.total_points.toLocaleString()}
+                        </td>
+
+                      </tr>
+                    ))}
+
+                    {filteredMembers.length === 0 && (
+                      <tr>
+                        <td
+                          colSpan={3}
+                          className="p-10 text-center text-deep/70"
+                        >
+                          {search.trim()
+                            ? "No matching members found."
+                            : "No ranked members yet."}
+                        </td>
+                      </tr>
+                    )}
+
+                  </tbody>
+
+                </table>
+
+              </div>
+
+            </section>
+
+            {/* Ranking information */}
+            <Card className="mt-8">
+
+              <h3 className="font-semibold text-forest">
+                How are rankings calculated?
+              </h3>
+
+              <p className="mt-2 text-sm leading-relaxed text-deep/70">
+                Rankings are based on points awarded for
+                approved achievements. Pending and rejected
+                achievements do not contribute to leaderboard
+                points. Members with equal points share the
+                same rank.
+              </p>
+
+            </Card>
+
+          </>
+        )}
+
+        <footer className="mt-12 text-center text-sm italic text-deep/60">
+          The Trail Never Ends
         </footer>
 
       </div>
-    </main>
+    </div>
   );
 }

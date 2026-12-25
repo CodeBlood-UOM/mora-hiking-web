@@ -46,6 +46,7 @@ export interface User {
   created_at: string;
 }
 
+// Both the calendar and event details use event_date as the trip's start time.
 export interface HikeEvent {
   id: number;
   title: string;
@@ -65,6 +66,7 @@ export interface GalleryItem {
   event_id: number | null;
 }
 
+// id identifies the application. Use event.id to open the trip.
 export interface MyApplication {
   id: number;
   status: string;
@@ -76,6 +78,7 @@ export interface EventAccess {
   can_manage: boolean;
 }
 
+// Team contacts have a role. Hospital contacts can have an address.
 export interface EmergencyContact {
   id: number;
   kind: "hospital" | "team";
@@ -89,6 +92,7 @@ export const SESSION = "SESSION";
 export const CAMPING = "CAMPING";
 export const PUBLISHED = "PUBLISHED";
 
+// The trip plan uses the same fields for camps and regular sessions.
 export interface EventSession {
   session_id: number;
   session_title: string;

@@ -1,4 +1,5 @@
 import Link from "next/link";
+// LandingEvents supplies both the Activities and Explore sections on the home page.
 import LandingEvents from "@/components/events/LandingEvents";
 import HeroSection from "@/components/landing/HeroSection";
 import AboutSection from "@/components/landing/AboutSection";

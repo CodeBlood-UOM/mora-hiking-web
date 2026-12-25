@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 
 type MemberProfileFeedbackProps =
   | {
@@ -15,7 +16,11 @@ type MemberProfileFeedbackProps =
 export default function MemberProfileFeedback(
   props: MemberProfileFeedbackProps
 ) {
+  const pathname = usePathname();
   const isError = props.variant === "error";
+
+  const loginHref =
+    `/login?next=${encodeURIComponent(pathname)}`;
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-[#F7F8F6] px-5 py-10 text-[#24382E]">
@@ -64,7 +69,7 @@ export default function MemberProfileFeedback(
             </button>
           ) : (
             <Link
-              href="/login"
+              href={loginHref}
               className="rounded-lg bg-[#1F4D36] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#12301F]"
             >
               Sign In

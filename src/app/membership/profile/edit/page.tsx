@@ -3,8 +3,10 @@
 import Link from "next/link";
 import { useRef, useState } from "react";
 
+import { useAuth } from "@/hooks/useAuth";
 import { useMemberProfile } from "@/hooks/useMemberProfile";
 
+import { ApiError } from "@/lib/api";
 import { persistMemberProfile } from "@/lib/member-profile-service";
 import { MEMBERSHIP_STATUS_INFO } from "@/lib/membership-status";
 
@@ -162,9 +164,7 @@ function getTodayDate(): string {
 }
 
 export default function EditMembershipProfilePage() {
-  // Replace with the shared authentication token
-  // when authentication integration is ready.
-  const token: string | null = null;
+  const { token, loading: authLoading } = useAuth();
 
   const {
     profile,
@@ -172,7 +172,7 @@ export default function EditMembershipProfilePage() {
     error,
     retry,
     isPreview,
-  } = useMemberProfile(token);
+  } = useMemberProfile(token, authLoading);
 
   if (status === "unauthenticated") {
     return (
@@ -196,7 +196,7 @@ export default function EditMembershipProfilePage() {
 
   return (
     <EditProfileForm
-      key={profile.user_id}
+      key={`${profile.user_id}:${isPreview ? "preview" : token}`}
       initialProfile={profile}
       token={token}
       isPreview={isPreview}
@@ -316,10 +316,43 @@ function handleChange(
           ? "Your sample profile changes have been saved in this browser."
           : "Your profile changes have been saved successfully!",
       );
-    } catch {
-      setError(
-        "Unable to save your profile. Please check your information and try again.",
-      );
+    } catch (error) {
+      if (error instanceof ApiError) {
+        if (error.status === 401) {
+          setError(
+            "Your session has expired. Please sign in again before updating your profile.",
+          );
+        } else if (error.status === 403) {
+          setError(
+            "Your account does not have permission to update this profile.",
+          );
+        } else if (error.status === 404) {
+          setError(
+            "Your member profile could not be found.",
+          );
+        } else if (error.status === 422) {
+          setError(
+            error.message ||
+              "Please check the information you entered.",
+          );
+        } else if (error.status >= 500) {
+          setError(
+            "The server is temporarily unable to save your profile. Please try again.",
+          );
+        } else {
+          setError(
+            "Unable to save your profile. Please try again.",
+          );
+        }
+      } else if (error instanceof TypeError) {
+        setError(
+          "Unable to connect to the server. Please check your connection and try again.",
+        );
+      } else {
+        setError(
+          "Unable to save your profile. Please check your information and try again.",
+        );
+      }
     } finally {
       savingRef.current = false;
       setIsSaving(false);

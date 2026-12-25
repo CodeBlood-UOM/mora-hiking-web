@@ -2,13 +2,12 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { useAuth } from "@/hooks/useAuth";
 
 export default function Navbar() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
-  // Temporary until the shared authentication is integrated.
-  const user = null as { name: string } | null;
-  const logout = () => {};
+  const { user, loading: authLoading, logout } = useAuth();
 
   function closeMenu() {
     setIsMenuOpen(false);
@@ -30,10 +29,25 @@ export default function Navbar() {
 
         {/* Desktop navigation */}
         <div className="hidden items-center gap-5 text-sm font-medium md:flex">
-          {user ? (
+          {authLoading ? (
+            <span
+              role="status"
+              className="text-xs text-forest/60"
+            >
+              Checking session...
+            </span>
+          ) : user ? (
             <>
-              <Link href="/profile">Profile</Link>
-              <button onClick={logout}>Logout</button>
+              <Link href="/membership/profile">
+                Profile
+              </Link>
+
+              <button
+                type="button"
+                onClick={logout}
+              >
+                Logout
+              </button>
             </>
           ) : (
             <>
@@ -94,10 +108,17 @@ export default function Navbar() {
         className="border-t border-forest/10 px-4 py-3 md:hidden"
       >
         <div className="flex flex-col gap-1 text-sm font-medium text-forest">
-          {user ? (
+          {authLoading ? (
+            <span
+              role="status"
+              className="px-3 py-3 text-xs text-forest/60"
+            >
+              Checking session...
+            </span>
+          ) : user ? (
             <>
               <Link
-                href="/profile"
+                href="/membership/profile"
                 onClick={closeMenu}
                 className="rounded-lg px-3 py-3 hover:bg-forest/5"
               >
@@ -105,6 +126,7 @@ export default function Navbar() {
               </Link>
 
               <button
+                type="button"
                 onClick={() => {
                   logout();
                   closeMenu();

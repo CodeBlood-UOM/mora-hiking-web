@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 
+import { useAuth } from "@/hooks/useAuth";
 import { useMemberProfile } from "@/hooks/useMemberProfile";
 
 import MemberProfileSkeleton from "@/components/membership/MemberProfileSkeleton";
@@ -16,9 +17,7 @@ import {
 } from "@/lib/membership-validity";
 
 export default function MembershipProfilePage() {
-  // Replace with the shared authentication token
-  // when authentication integration is ready.
-  const token: string | null = null;
+  const { token, loading: authLoading } = useAuth();
 
   const {
     profile,
@@ -26,7 +25,7 @@ export default function MembershipProfilePage() {
     error,
     retry,
     isPreview,
-  } = useMemberProfile(token);
+  } = useMemberProfile(token, authLoading);
 
   if (status === "unauthenticated") {
     return (

@@ -21,6 +21,7 @@ export async function fetchMemberProfile(
     "/members/me",
     {
       method: "GET",
+      cache: "no-store",
     },
     token
   );
@@ -34,6 +35,7 @@ export async function updateMemberProfile(
     "/members/me",
     {
       method: "PUT",
+      cache: "no-store",
       body: JSON.stringify(data),
     },
     token

@@ -12,12 +12,14 @@ import { useNow } from "./Calendar";
 import { isOpen, when } from "./time";
 
 function Apply({ id, token, applied }: { id: number; token: string; applied: boolean }) {
+  // We use applied for a saved application and sent for one just made on this page.
   const [sent, setSent] = useState(false);
   const [busy, setBusy] = useState(false);
   const [expired, setExpired] = useState(false);
   const [error, setError] = useState("");
 
   async function submit() {
+    // Ignore extra clicks while we wait for the server.
     if (busy) return;
     setBusy(true);
     setError("");
@@ -27,7 +29,8 @@ function Apply({ id, token, applied }: { id: number; token: string; applied: boo
     } catch (err) {
       if (err instanceof ApiError && err.status === 401) setExpired(true);
       else if (err instanceof ApiError && err.status === 409) {
-        // A second tab may have used this account to register while the page was open.
+        // A 409 can mean the trip is full, closed or already booked by this member.
+        // Check the saved applications in case the member applied in another tab.
         const rows = await api<MyApplication[]>("/applications/me", { cache: "no-store" }, token)
           .catch(() => []);
         if (rows.some(row => row.event.id === id)) setSent(true);
@@ -55,6 +58,7 @@ function Apply({ id, token, applied }: { id: number; token: string; applied: boo
 
 function Contacts({ id, token, admin }: { id: number; token: string; admin: boolean }) {
   const [editing, setEditing] = useState(false);
+  // Changing this key after a save reloads just the contact list.
   const [revision, setRevision] = useState(0);
   return (
     <div className="grid gap-5">
@@ -80,6 +84,7 @@ function Contacts({ id, token, admin }: { id: number; token: string; admin: bool
   );
 }
 
+// Everyone can see the trip plan. An admin can add a session while the trip is open.
 function Itinerary({ event, adminToken }: { event: HikeEvent; adminToken?: string }) {
   const [editing, setEditing] = useState(false);
   const [revision, setRevision] = useState(0);
@@ -113,6 +118,7 @@ function Itinerary({ event, adminToken }: { event: HikeEvent; adminToken?: strin
 
 function Details({ event, token, admin = false }: { event: HikeEvent; token?: string; admin?: boolean }) {
   const now = useNow();
+  // Only request personal application history for a signed-in user on an open trip.
   const open = isOpen(event, now);
   return (
     <article className="grid gap-6 wrap-anywhere">
@@ -147,7 +153,9 @@ function Details({ event, token, admin = false }: { event: HikeEvent; token?: st
 }
 
 export default function EventDetails({ id }: { id: string }) {
+  // A valid event link ends in a positive whole number.
   if (!/^[1-9]\d*$/.test(id)) return <p role="alert">Event not found.</p>;
+  // Guests can read the event and trip plan without requesting private phone numbers.
   return (
     <Request<HikeEvent> key={id} path={`/events/${id}`}>
       {event => (

@@ -4,6 +4,7 @@ import { EventRow } from "@/components/events/Calendar";
 import { textLink } from "@/components/events/Request";
 
 export default function ActivitiesSection({ events }: { events: HikeEvent[] }) {
+  // The list is already in date order, so the first three trips are the next to start.
   return (
     <section id="activities">
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">

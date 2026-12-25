@@ -12,6 +12,7 @@ import { localTime } from "./time";
 
 const selectStyle = "mt-2 min-h-12 w-full rounded-xl border border-forest/30 bg-white px-4 text-base font-normal";
 
+// Events and sessions share these fields. A camp also needs a departure time.
 function ScheduleFields({ camp = false }: { camp?: boolean }) {
   return (
     <>
@@ -28,6 +29,7 @@ function ScheduleFields({ camp = false }: { camp?: boolean }) {
   );
 }
 
+// All three forms use the same save steps. Each form chooses what happens after a save.
 function Editor({ token, path, submit, children, saved }: {
   token: string;
   path: string;
@@ -44,6 +46,7 @@ function Editor({ token, path, submit, children, saved }: {
     if (busy) return;
     const fields = new FormData(event.currentTarget);
     const values: Record<string, string | number> = {};
+    // Skip blank fields and turn the form text into the dates and numbers the API expects.
     for (const [key, value] of fields) {
       const text = String(value).trim();
       if (!text) continue;
@@ -51,6 +54,7 @@ function Editor({ token, path, submit, children, saved }: {
       else if (key === "user_id" || key === "max_participants") values[key] = Number(text);
       else values[key] = text;
     }
+    // Check the dates before sending the form. Contacts have no date fields.
     if (fields.has("start")) {
       const start = Date.parse(String(values.start_datetime));
       if (!(start > Date.now())) return setError("Choose a future start time in Sri Lanka.");
@@ -64,6 +68,7 @@ function Editor({ token, path, submit, children, saved }: {
       const result = await api<{ id: number } | { session_id: number }>(path, {
         method: "POST", body: JSON.stringify(values),
       }, token);
+      // Sessions return session_id. Events and contacts return id.
       saved("id" in result ? result.id : result.session_id);
     } catch (err) {
       if (err instanceof ApiError && err.status === 401) setExpired(true);
@@ -84,6 +89,7 @@ function Editor({ token, path, submit, children, saved }: {
 }
 
 export function ScheduleEvent() {
+  // Open the new event after saving so the admin can add contacts and sessions.
   const router = useRouter();
   return (
     <Card>
@@ -121,6 +127,7 @@ export function AddSession({ event, token, saved }: { event: HikeEvent; token: s
 }
 
 export function AddContact({ id, token, saved }: { id: number; token: string; saved: () => void }) {
+  // The selected contact type decides which fields the form sends.
   const [hospital, setHospital] = useState(false);
   return (
     <Editor token={token} path={`/events/${id}/emergency-contacts`} submit="Save contact" saved={saved}>

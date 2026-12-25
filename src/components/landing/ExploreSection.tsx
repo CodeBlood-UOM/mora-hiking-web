@@ -3,6 +3,7 @@ import Card from "@/components/ui/Card";
 import type { HikeEvent } from "@/types";
 
 export default function ExploreSection({ events }: { events: HikeEvent[] }) {
+  // Keep the first trip for each place so each destination links to its next event.
   const places = new Map<string, HikeEvent>();
   for (const event of events) {
     if (event.location && !places.has(event.location)) places.set(event.location, event);

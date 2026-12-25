@@ -9,6 +9,7 @@ import ExploreSection from "@/components/landing/ExploreSection";
 
 function Sections({ events }: { events: HikeEvent[] }) {
   const now = useNow();
+  // Activities and Explore share one request and the same list of upcoming trips.
   const upcoming = events.filter(event => isOpen(event, now));
   return (
     <>

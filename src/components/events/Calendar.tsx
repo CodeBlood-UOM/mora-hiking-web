@@ -11,6 +11,7 @@ import { isOpen, when } from "./time";
 
 const date = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Colombo", day: "2-digit", month: "short" });
 
+// The My applications page adds the member's status to the usual event card.
 export function EventRow({ event, status }: { event: HikeEvent; status?: string }) {
   const [number, month] = date.format(new Date(event.event_date)).split(" ");
   return (
@@ -33,6 +34,7 @@ export function EventRow({ event, status }: { event: HikeEvent; status?: string 
 }
 
 export function useNow() {
+  // Check the time every 30 seconds so a trip can move to Past events without a page reload.
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     const timer = setInterval(() => setNow(Date.now()), 30000);
@@ -46,12 +48,15 @@ function Results({ events }: { events: HikeEvent[] }) {
   const [query, setQuery] = useState("");
   const [past, setPast] = useState(false);
   const [category, setCategory] = useState("");
+  // Build the menu from the event list so each category appears once.
   const choices = [...new Set(events.map(event => event.category).filter(Boolean))].sort();
+  // Apply the selected tab, category and search text to the list we already loaded.
   const matches = events.filter(event =>
     isOpen(event, now) !== past &&
     (!category || event.category === category) &&
     [event.title, event.location].some(text => text?.toLowerCase().includes(query.trim().toLowerCase()))
   );
+  // The API sends the earliest trip first. For past trips, show the most recent first.
   if (past) matches.reverse();
   return (
     <>

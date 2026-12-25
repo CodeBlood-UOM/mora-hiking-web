@@ -3,6 +3,7 @@ import EventDetails from "@/components/events/Details";
 import EventShell from "@/components/events/EventShell";
 
 async function Detail({ params }: PageProps<"/events/[id]">) {
+  // For /events/12, the [id] part of the URL gives us "12".
   const { id } = await params;
   return <EventDetails id={id} />;
 }

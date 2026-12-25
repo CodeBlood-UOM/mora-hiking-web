@@ -15,11 +15,12 @@ export function message(err: unknown) {
 }
 
 export function Login({ children }: { children: ReactNode }) {
+  // Send the current path to the login page so the member can return here.
   const next = usePathname();
   return <Link className={action} href={{ pathname: "/login", query: { next } }}>{children}</Link>;
 }
 
-// Read-only bridge until the shared useAuth hook is available on dev.
+// Read the login token saved by the club's sign-in page.
 function readToken() {
   try {
     return sessionStorage.getItem("access_token") || localStorage.getItem("access_token");
@@ -29,6 +30,7 @@ function readToken() {
 }
 
 function subscribe(update: () => void) {
+  // Check for login changes in another tab or when this tab gets focus again.
   window.addEventListener("storage", update);
   window.addEventListener("focus", update);
   return () => {
@@ -38,9 +40,11 @@ function subscribe(update: () => void) {
 }
 
 export function useEventToken() {
+  // We return undefined while checking and null when we find no token.
   return useSyncExternalStore(subscribe, readToken, () => undefined);
 }
 
+// Ask the server which buttons to show. It checks permission again on each write.
 export function Account({ guest, children }: {
   guest: ReactNode;
   children: (token: string, admin: boolean) => ReactNode;
@@ -55,6 +59,7 @@ export function Account({ guest, children }: {
   );
 }
 
+// This component handles loading and errors. Each page decides how to show the data.
 export function Request<T>({ path, token, children, signedOut }: {
   path: string;
   token?: string;
@@ -62,9 +67,11 @@ export function Request<T>({ path, token, children, signedOut }: {
   children: (value: T) => ReactNode;
 }) {
   const [result, setResult] = useState<{ data: T } | { error: unknown } | null>(null);
+  // Clicking Try again changes this number and runs the request again.
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
+    // Cancel the old request when the user leaves or switches to another event.
     const controller = new AbortController();
     api<T>(path, { signal: controller.signal, cache: "no-store" }, token)
       .then(data => { if (!controller.signal.aborted) setResult({ data }); })

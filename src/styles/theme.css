@@ -1,0 +1,33 @@
+/* Load Lato from the project so the browser can display it without calling Google Fonts. */
+@import "@fontsource/lato/latin-300.css";
+@import "@fontsource/lato/latin-400.css";
+@import "@fontsource/lato/latin-400-italic.css";
+@import "@fontsource/lato/latin-700.css";
+@import "@fontsource/lato/latin-900.css";
+
+/* Give each club color a name. In events.css, var(--mhc-snow) means white. */
+:root {
+  --mhc-night: #031A15;
+  --mhc-forest: #06382D;
+  --mhc-forest-2: #0B4A3C;
+  --mhc-trail: #2E641B;
+  --mhc-summit: #45AC32;
+  --mhc-neon: #48FD05;
+  --mhc-snow: #FFFFFF;
+  --mhc-mist: #F2F7F3;
+  --mhc-stone: #A9BDB4;
+  --mhc-ink: #0D1F1A;
+  --mhc-warning: #ffd4ca;
+  --mhc-font: "Lato", system-ui, sans-serif;
+  /* The first blend colors the mountain header. The second colors the main buttons. */
+  --mhc-gradient-hero: linear-gradient(160deg, var(--mhc-night), var(--mhc-forest) 55%, var(--mhc-forest-2));
+  --mhc-gradient-cta: linear-gradient(135deg, var(--mhc-summit), var(--mhc-trail));
+  --mhc-glow: 0 0 24px rgb(72 253 5 / 35%);
+  --mhc-radius: 16px;
+  --mhc-radius-sm: 10px;
+  --mhc-shadow: 0 10px 30px rgb(0 0 0 / 35%);
+  --mhc-line: color-mix(in srgb, var(--mhc-summit) 25%, transparent);
+  --mhc-glass: color-mix(in srgb, var(--mhc-snow) 6%, transparent);
+  /* Leave 20 to 40 pixels on each side, depending on the screen width. */
+  --mhc-gutter: clamp(20px, 4vw, 40px);
+}

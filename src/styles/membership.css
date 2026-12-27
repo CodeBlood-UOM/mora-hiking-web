@@ -2516,3 +2516,689 @@
   color: var(--mhc-neon);
   border-color: var(--mhc-neon);
 }
+
+/* =========================================================
+   MULTI-STEP MEMBERSHIP APPLICATION FORM
+   ========================================================= */
+
+.membership-pages .membership-application-form {
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+  min-width: 0;
+  padding: clamp(24px, 3.5vw, 40px);
+  background: var(--mhc-forest);
+  color: var(--mhc-snow);
+  border: 1px solid rgba(169, 189, 180, 0.18);
+  border-radius: 16px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.15);
+}
+
+.membership-pages .membership-application-form * {
+  box-sizing: border-box;
+}
+
+.membership-pages .membership-application-form .membership-kicker {
+  color: var(--mhc-neon);
+}
+
+/* =========================================================
+   APPLICATION PROGRESS
+   ========================================================= */
+
+.membership-pages .membership-application-step-indicator {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.membership-pages .membership-application-progress-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.membership-pages .membership-application-progress-header p {
+  color: var(--mhc-snow);
+  font-size: 14px;
+  font-weight: 700;
+  margin: 0;
+}
+
+.membership-pages .membership-application-progress-header > span {
+  color: var(--mhc-stone);
+  font-size: 13px;
+}
+
+.membership-pages .membership-application-steps {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.membership-pages .membership-application-step {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  text-align: center;
+}
+
+.membership-pages .membership-application-step:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: 18px;
+  left: calc(50% + 23px);
+  width: calc(100% - 38px);
+  height: 1px;
+  background: rgba(169, 189, 180, 0.22);
+}
+
+.membership-pages .membership-application-step-completed:not(:last-child)::after {
+  background: var(--mhc-summit);
+}
+
+.membership-pages .membership-application-step-number {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: rgba(169, 189, 180, 0.09);
+  border: 1px solid rgba(169, 189, 180, 0.2);
+  color: var(--mhc-stone);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.membership-pages .membership-application-step-current
+.membership-application-step-number {
+  background: var(--mhc-neon);
+  border-color: var(--mhc-neon);
+  color: var(--mhc-night);
+  box-shadow: 0 0 18px rgba(72, 253, 5, 0.12);
+}
+
+.membership-pages .membership-application-step-completed
+.membership-application-step-number {
+  background: rgba(72, 253, 5, 0.1);
+  border-color: var(--mhc-summit);
+  color: var(--mhc-neon);
+}
+
+.membership-pages .membership-application-step-label {
+  color: var(--mhc-stone);
+  font-size: 12px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.membership-pages .membership-application-step-current
+.membership-application-step-label,
+.membership-pages .membership-application-step-completed
+.membership-application-step-label {
+  color: var(--mhc-snow);
+}
+
+.membership-pages .membership-application-progress-track {
+  height: 5px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(169, 189, 180, 0.15);
+}
+
+.membership-pages .membership-application-progress-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--mhc-neon);
+  transition: width 250ms ease;
+}
+
+/* =========================================================
+   FORM BODY AND STEP HEADINGS
+   ========================================================= */
+
+.membership-pages .membership-application-form-body {
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+  min-width: 0;
+  margin: 0;
+}
+
+.membership-pages .membership-application-step-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.membership-pages .membership-application-step-heading h2 {
+  color: var(--mhc-snow);
+  font-size: clamp(24px, 3vw, 32px);
+  font-weight: 900;
+  line-height: 1.25;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.membership-pages .membership-application-step-heading h2:focus {
+  outline: none;
+}
+
+.membership-pages .membership-application-step-heading > p:not(.membership-kicker) {
+  color: var(--mhc-stone);
+  font-size: 15px;
+  line-height: 1.7;
+  margin: 0;
+}
+
+.membership-pages .membership-application-step-content {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  min-width: 0;
+}
+
+/* =========================================================
+   INFORMATION NOTICES
+   ========================================================= */
+
+.membership-pages .membership-application-account-notice,
+.membership-pages .membership-application-validation-success {
+  display: flex;
+  align-items: flex-start;
+  gap: 13px;
+  padding: 18px;
+  background: rgba(72, 253, 5, 0.06);
+  border: 1px solid rgba(72, 253, 5, 0.16);
+  border-radius: 12px;
+}
+
+.membership-pages .membership-application-account-notice > svg,
+.membership-pages .membership-application-validation-success > svg {
+  flex-shrink: 0;
+  color: var(--mhc-neon);
+}
+
+.membership-pages .membership-application-account-notice strong,
+.membership-pages .membership-application-validation-success strong {
+  display: block;
+  color: var(--mhc-snow);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.membership-pages .membership-application-account-notice p,
+.membership-pages .membership-application-validation-success p {
+  color: var(--mhc-stone);
+  font-size: 14px;
+  line-height: 1.65;
+  margin: 6px 0 0;
+}
+
+/* =========================================================
+   FORM FIELD GRID
+   ========================================================= */
+
+.membership-pages .membership-application-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px 18px;
+}
+
+.membership-pages .membership-application-field-full {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+
+.membership-pages .membership-application-field {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  min-width: 0;
+}
+
+.membership-pages .membership-application-label {
+  display: block;
+  color: var(--mhc-snow);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.membership-pages .membership-application-required {
+  color: var(--mhc-neon);
+}
+
+.membership-pages .membership-application-optional {
+  color: var(--mhc-stone);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+/* =========================================================
+   FORM INPUTS
+   ========================================================= */
+
+.membership-pages .membership-application-input-wrapper {
+  position: relative;
+  min-width: 0;
+}
+
+.membership-pages .membership-application-input {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  padding: 13px 14px;
+  background: var(--mhc-night);
+  border: 1px solid rgba(169, 189, 180, 0.35);
+  border-radius: 10px;
+  color: var(--mhc-snow);
+  font: inherit;
+  font-size: 16px;
+  line-height: 1.4;
+  color-scheme: dark;
+  transition:
+    border-color 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.membership-pages .membership-application-input::placeholder {
+  color: var(--mhc-stone);
+  opacity: 0.85;
+}
+
+.membership-pages .membership-application-input:hover:not(:disabled):not(:read-only) {
+  border-color: rgba(169, 189, 180, 0.65);
+}
+
+.membership-pages .membership-application-input:focus {
+  outline: none;
+  border-color: var(--mhc-neon);
+  box-shadow: 0 0 0 3px rgba(72, 253, 5, 0.1);
+}
+
+.membership-pages .membership-application-input-readonly {
+  padding-right: 44px;
+  background: rgba(169, 189, 180, 0.06);
+  color: var(--mhc-stone);
+  cursor: default;
+}
+
+.membership-pages .membership-application-lock {
+  position: absolute;
+  top: 50%;
+  right: 14px;
+  transform: translateY(-50%);
+  color: var(--mhc-stone);
+  pointer-events: none;
+}
+
+.membership-pages .membership-application-input:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.membership-pages .membership-application-field-help {
+  color: var(--mhc-stone);
+  font-size: 12px;
+  line-height: 1.6;
+  margin: 0;
+}
+
+/* =========================================================
+   VALIDATION ERRORS
+   ========================================================= */
+
+.membership-pages .membership-application-input-invalid,
+.membership-pages .membership-application-input-invalid:focus {
+  border-color: #ff9b8c;
+}
+
+.membership-pages .membership-application-input-invalid:focus {
+  box-shadow: 0 0 0 3px rgba(255, 155, 140, 0.12);
+}
+
+.membership-pages .membership-application-field-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  color: #ffd4ca;
+  font-size: 13px;
+  line-height: 1.5;
+  margin: 0;
+}
+
+.membership-pages .membership-application-field-error > svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.membership-pages .membership-application-validation-message {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 14px 16px;
+  background: rgba(255, 155, 140, 0.07);
+  border: 1px solid rgba(255, 155, 140, 0.3);
+  border-radius: 10px;
+  color: #ffd4ca;
+}
+
+.membership-pages .membership-application-validation-message > svg {
+  flex-shrink: 0;
+}
+
+.membership-pages .membership-application-validation-message p {
+  color: inherit;
+  font-size: 14px;
+  line-height: 1.5;
+  margin: 0;
+}
+
+/* =========================================================
+   APPLICATION REVIEW SECTIONS
+   ========================================================= */
+
+.membership-pages .membership-application-review-sections {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.membership-pages .membership-application-review-section,
+.membership-pages .membership-application-review-plan {
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid rgba(169, 189, 180, 0.18);
+  border-radius: 12px;
+  background: rgba(3, 26, 21, 0.35);
+}
+
+.membership-pages .membership-application-review-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid rgba(169, 189, 180, 0.15);
+}
+
+.membership-pages .membership-application-review-header h3 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--mhc-snow);
+  font-size: 16px;
+  font-weight: 700;
+  margin: 0;
+}
+
+.membership-pages .membership-application-review-header h3 > svg {
+  flex-shrink: 0;
+  color: var(--mhc-neon);
+}
+
+.membership-pages .membership-application-review-edit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  flex-shrink: 0;
+  min-height: 36px;
+  padding: 7px 12px;
+  border: 1px solid rgba(169, 189, 180, 0.25);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--mhc-snow);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.membership-pages .membership-application-review-edit:hover:not(:disabled) {
+  color: var(--mhc-neon);
+  border-color: var(--mhc-neon);
+}
+
+.membership-pages .membership-application-review-edit:focus-visible {
+  outline: 2px solid var(--mhc-neon);
+  outline-offset: 3px;
+}
+
+.membership-pages .membership-application-review-edit:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.membership-pages .membership-application-review-details {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 18px 0 0;
+}
+
+.membership-pages .membership-application-review-item {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  align-items: start;
+  gap: 14px;
+}
+
+.membership-pages .membership-application-review-item dt {
+  color: var(--mhc-stone);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.membership-pages .membership-application-review-item dd {
+  color: var(--mhc-snow);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.6;
+  text-align: right;
+  overflow-wrap: anywhere;
+  margin: 0;
+}
+
+/* Selected membership in review step */
+
+.membership-pages .membership-application-review-plan {
+  background: rgba(72, 253, 5, 0.04);
+  border-color: rgba(72, 253, 5, 0.18);
+}
+
+.membership-pages .membership-application-review-plan-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.membership-pages .membership-application-review-plan-heading > svg {
+  color: var(--mhc-neon);
+  flex-shrink: 0;
+}
+
+.membership-pages .membership-application-review-plan-heading p {
+  color: var(--mhc-stone);
+  font-size: 13px;
+  margin: 0 0 5px;
+}
+
+.membership-pages .membership-application-review-plan-heading h3 {
+  color: var(--mhc-snow);
+  font-size: 19px;
+  font-weight: 900;
+  overflow-wrap: anywhere;
+  margin: 0;
+}
+
+.membership-pages .membership-application-review-plan
+.membership-application-review-item:first-child dd {
+  color: var(--mhc-neon);
+  font-size: 19px;
+  font-weight: 900;
+}
+
+/* =========================================================
+   FORM NAVIGATION
+   ========================================================= */
+
+.membership-pages .membership-application-form-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding-top: 24px;
+  border-top: 1px solid rgba(169, 189, 180, 0.18);
+}
+
+.membership-pages .membership-application-form-footer-left {
+  display: flex;
+  align-items: center;
+}
+
+.membership-pages .membership-application-required-note {
+  color: var(--mhc-stone);
+  font-size: 13px;
+  margin: 0;
+}
+
+.membership-pages .membership-application-form-footer .membership-button {
+  min-height: 46px;
+  cursor: pointer;
+}
+
+.membership-pages .membership-application-form-footer
+.membership-button-secondary {
+  background: transparent;
+  color: var(--mhc-snow);
+  border: 1px solid rgba(169, 189, 180, 0.4);
+}
+
+.membership-pages .membership-application-form-footer
+.membership-button-secondary:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--mhc-neon);
+  border-color: var(--mhc-neon);
+}
+
+.membership-pages .membership-application-form-footer
+.membership-button-primary {
+  background: var(--mhc-trail);
+  color: var(--mhc-snow);
+}
+
+.membership-pages .membership-application-form-footer
+.membership-button-primary:hover {
+  background: var(--mhc-neon);
+  color: var(--mhc-night);
+}
+
+.membership-pages .membership-application-form-footer
+.membership-button:focus-visible {
+  outline: 2px solid var(--mhc-neon);
+  outline-offset: 4px;
+}
+
+.membership-pages .membership-application-form-footer
+.membership-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* =========================================================
+   RESPONSIVE FORM
+   ========================================================= */
+
+@media (max-width: 640px) {
+  .membership-pages .membership-application-fields {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+
+  .membership-pages .membership-application-step-label {
+    font-size: 11px;
+  }
+}
+
+@media (max-width: 480px) {
+  .membership-pages .membership-application-form {
+    padding: 24px 18px;
+    gap: 24px;
+  }
+
+  .membership-pages .membership-application-form-body {
+    gap: 22px;
+  }
+
+  .membership-pages .membership-application-steps {
+    gap: 4px;
+  }
+
+  .membership-pages .membership-application-step-number {
+    width: 30px;
+    height: 30px;
+    font-size: 13px;
+  }
+
+  .membership-pages .membership-application-step:not(:last-child)::after {
+    top: 15px;
+    left: calc(50% + 19px);
+    width: calc(100% - 34px);
+  }
+
+  .membership-pages .membership-application-account-notice,
+  .membership-pages .membership-application-validation-success {
+    padding: 14px;
+  }
+
+  .membership-pages .membership-application-review-section,
+  .membership-pages .membership-application-review-plan {
+    padding: 15px;
+  }
+
+  .membership-pages .membership-application-review-item {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 3px;
+  }
+
+  .membership-pages .membership-application-review-item dd {
+    text-align: left;
+  }
+
+  .membership-pages .membership-application-form-footer {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .membership-pages .membership-application-form-footer-left,
+  .membership-pages .membership-application-form-footer
+  .membership-button {
+    width: 100%;
+  }
+
+  .membership-pages .membership-application-form-footer
+  .membership-button {
+    justify-content: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .membership-pages .membership-application-progress-fill,
+  .membership-pages .membership-application-input {
+    transition: none;
+  }
+}

@@ -42,6 +42,90 @@ export interface MemberProfile extends MemberProfileUpdate {
   membership: Membership | null;
 }
 
+// ============================================================
+// MEMBERSHIP APPLICATION
+// ============================================================
+
+export interface MembershipApplicationCreate
+  extends MemberProfileUpdate {
+  category_id: number;
+  university_id: string | null;
+}
+
+export type MembershipFeeStatus =
+  | "PENDING"
+  | "PAID"
+  | "OVERDUE"
+  | "WAIVED";
+
+export type MembershipPaymentStatus =
+  | "SUBMITTED"
+  | "VERIFIED"
+  | "REJECTED";
+
+export interface MembershipPayment {
+  payment_id: number;
+  amount_paid: string;
+  payment_method: string;
+  payment_reference: string | null;
+  payment_status: MembershipPaymentStatus;
+  paid_at: string | null;
+  verified_at: string | null;
+}
+
+export interface MembershipFee {
+  fee_id: number;
+  amount_due: string;
+  due_date: string | null;
+  fee_status: MembershipFeeStatus;
+  payments: MembershipPayment[];
+}
+
+export interface MembershipApplicationResponse {
+  membership: Membership;
+  fee: MembershipFee;
+}
+
+// ============================================================
+// APPLICATION FORM STATE
+// ============================================================
+
+export interface MembershipApplicationFormValues {
+  full_name: string;
+  phone: string;
+  date_of_birth: string;
+  university_id: string;
+  faculty: string;
+  department: string;
+  batch: string;
+  emergency_contact_name: string;
+  emergency_contact_phone: string;
+}
+
+export type MembershipApplicationField =
+  keyof MembershipApplicationFormValues;
+
+export type MembershipApplicationFormErrors =
+  Partial<Record<MembershipApplicationField, string>>;
+
+export type MembershipApplicationStep = 1 | 2 | 3 | 4;
+
+export interface MembershipApplicationStepProps {
+  values: MembershipApplicationFormValues;
+  errors: MembershipApplicationFormErrors;
+
+  onChange: (
+    field: MembershipApplicationField,
+    value: string
+  ) => void;
+
+  onBlur: (
+    field: MembershipApplicationField
+  ) => void;
+
+  disabled?: boolean;
+}
+
 export type MembershipGroup = "student" | "alumni" | "other";
 
 export interface MembershipPlan {

@@ -22,6 +22,8 @@ import type { ReactNode } from "react";
 
 import MembershipHero from "./MembershipHero";
 
+import MembershipApplicationForm from "./application/MembershipApplicationForm";
+
 import { useAuth } from "@/hooks/useAuth";
 
 import {
@@ -36,6 +38,7 @@ import {
 import {
   formatMembershipFee,
   formatMembershipDuration,
+  toMembershipPlans,
 } from "@/lib/membership-plans";
 
 import type {
@@ -427,56 +430,53 @@ export default function MembershipApplicationPage() {
 
       break;
 
-    case "ready":
-      content = (
-        <div className="membership-application-grid">
-          <div className="membership-application-ready membership-surface">
-            <p className="membership-kicker">
-              Your next adventure
-            </p>
+    case "ready": {
+    const plan = toMembershipPlans([
+        state.category,
+    ])[0];
 
-            <h2>
-              Welcome, {user?.full_name}.
-            </h2>
-
-            <p>
-              Your selected membership option is
-              available and your account is ready
-              to begin the application process.
-            </p>
-
-            <div className="membership-application-ready-notice">
-              <CheckCircle2
-                size={22}
+    if (!user || !token || !plan) {
+        content = (
+        <ApplicationFeedback
+            title="Unable to prepare your application"
+            description="We couldn't retrieve the information required to start your application. Please try again."
+            icon={<AlertCircle size={30} />}
+            isError
+        >
+            <button
+            type="button"
+            onClick={retry}
+            className="membership-button membership-button-primary"
+            >
+            <RefreshCw
+                size={17}
                 aria-hidden="true"
-              />
+            />
 
-              <div>
-                <strong>
-                  Application ready
-                </strong>
+            Try Again
+            </button>
+        </ApplicationFeedback>
+        );
 
-                <p>
-                  Your membership application form
-                  will appear here.
-                </p>
-              </div>
-            </div>
+        break;
+    }
 
-            <div className="membership-application-account">
-              <span>Applying with</span>
+    content = (
+        <div className="membership-application-grid">
+        <MembershipApplicationForm
+            key={`${user.user_id}:${state.category.category_id}`}
+            user={user}
+            plan={plan}
+        />
 
-              <strong>{user?.email}</strong>
-            </div>
-          </div>
-
-          <SelectedMembershipSummary
+        <SelectedMembershipSummary
             category={state.category}
-          />
+        />
         </div>
-      );
+    );
 
-      break;
+    break;
+    }
   }
 
   return (

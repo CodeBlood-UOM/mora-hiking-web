@@ -13,6 +13,10 @@ import {
   formatMembershipDuration,
 } from "@/lib/membership-plans";
 
+import {
+  getMembershipApplicationHref,
+} from "@/lib/membership-application";
+
 interface MembershipPlanCardProps {
   plan: MembershipPlan;
 }
@@ -21,6 +25,9 @@ export default function MembershipPlanCard({
   plan,
 }: MembershipPlanCardProps) {
   const isLifetime = plan.durationMonths === null;
+
+  const applicationHref =
+    getMembershipApplicationHref(plan.categoryId);
 
   const durationLabel = isLifetime
     ? "LIFETIME"
@@ -86,14 +93,26 @@ export default function MembershipPlanCard({
           </div>
         </div>
 
-        <Link
-          href="/register"
-          className="membership-button membership-button-primary"
-          aria-label={`Apply now for ${plan.name}`}
-        >
-          Apply Now
-          <ArrowRight size={17} aria-hidden="true" />
-        </Link>
+        {applicationHref !== null ? (
+          <Link
+            href={applicationHref}
+            className="membership-button membership-button-primary"
+            aria-label={`Apply now for ${plan.name}`}
+          >
+            Apply Now
+            <ArrowRight size={17} aria-hidden="true" />
+          </Link>
+        ) : (
+          <button
+            type="button"
+            disabled
+            className="membership-button membership-button-primary membership-apply-disabled"
+            aria-label={`Application unavailable for ${plan.name}`}
+          >
+            Unavailable
+            <ArrowRight size={17} aria-hidden="true" />
+          </button>
+        )}
       </div>
     </article>
   );

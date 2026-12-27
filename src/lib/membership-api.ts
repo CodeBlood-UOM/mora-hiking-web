@@ -10,7 +10,11 @@ export async function fetchMembershipCategories(): Promise<
   MembershipCategory[]
 > {
   return api<MembershipCategory[]>(
-    "/membership/categories"
+    "/membership/categories",
+    {
+      method: "GET",
+      cache: "no-store",
+    }
   );
 }
 

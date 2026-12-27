@@ -2176,3 +2176,343 @@
     transition: none;
   }
 }
+
+/* =========================================================
+   MEMBERSHIP APPLICATION NAVIGATION
+   ========================================================= */
+
+.membership-pages .membership-apply-disabled,
+.membership-pages .membership-apply-disabled:hover,
+.membership-pages .membership-apply-disabled:active {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+/* =========================================================
+   MEMBERSHIP APPLICATION PAGE
+   ========================================================= */
+
+.membership-pages .membership-application-section {
+  padding: clamp(36px, 6vw, 80px) 0;
+  background: var(--mhc-night);
+  color: var(--mhc-snow);
+  min-height: 420px;
+}
+
+.membership-pages .membership-application-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+}
+
+/* Application feedback */
+
+.membership-pages .membership-application-feedback {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: clamp(28px, 5vw, 56px);
+  text-align: center;
+  min-height: 300px;
+  border-radius: 16px;
+}
+
+.membership-pages
+.membership-application-section
+> .membership-container
+> .membership-application-feedback {
+  max-width: 760px;
+  margin-inline: auto;
+}
+
+.membership-pages .membership-application-feedback-icon {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  border-radius: 18px;
+  color: var(--mhc-neon);
+  background: rgba(72, 253, 5, 0.08);
+  border: 1px solid rgba(72, 253, 5, 0.18);
+}
+
+.membership-pages .membership-application-feedback h2,
+.membership-pages .membership-application-ready h2 {
+  font-size: clamp(24px, 3vw, 34px);
+  font-weight: 900;
+  line-height: 1.2;
+  color: var(--mhc-snow);
+  margin: 0;
+}
+
+.membership-pages .membership-application-feedback > p,
+.membership-pages .membership-application-ready > p:not(.membership-kicker) {
+  color: var(--mhc-stone);
+  font-size: 16px;
+  line-height: 1.7;
+  max-width: 540px;
+  margin: 0;
+}
+
+.membership-pages .membership-application-feedback-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+/* Loading indicator */
+
+.membership-pages .membership-application-spinner {
+  color: var(--mhc-neon);
+  animation: membership-application-spin 1s linear infinite;
+}
+
+@keyframes membership-application-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Selected membership summary */
+
+.membership-pages .membership-application-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: clamp(24px, 3vw, 32px);
+  border-radius: 16px;
+  min-width: 0;
+}
+
+.membership-pages .membership-application-summary-icon {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
+  background: rgba(72, 253, 5, 0.08);
+  color: var(--mhc-neon);
+}
+
+.membership-pages .membership-application-summary h2 {
+  font-size: clamp(22px, 2.4vw, 28px);
+  font-weight: 900;
+  line-height: 1.3;
+  color: var(--mhc-snow);
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.membership-pages .membership-application-summary-description {
+  color: var(--mhc-stone);
+  font-size: 15px;
+  line-height: 1.7;
+  margin: 0;
+}
+
+.membership-pages .membership-application-summary-fee {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 20px;
+  border: 1px solid rgba(72, 253, 5, 0.16);
+  border-radius: 12px;
+  background: rgba(72, 253, 5, 0.04);
+}
+
+.membership-pages .membership-application-summary-fee span,
+.membership-pages .membership-application-summary-detail span,
+.membership-pages .membership-application-account span {
+  display: block;
+  color: var(--mhc-stone);
+  font-size: 13px;
+}
+
+.membership-pages .membership-application-summary-fee strong {
+  color: var(--mhc-neon);
+  font-size: clamp(24px, 3vw, 32px);
+  font-weight: 900;
+  overflow-wrap: anywhere;
+}
+
+.membership-pages .membership-application-summary-detail {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.membership-pages .membership-application-summary-detail > svg {
+  flex-shrink: 0;
+  color: var(--mhc-summit);
+}
+
+.membership-pages .membership-application-summary-detail strong {
+  display: block;
+  color: var(--mhc-snow);
+  font-size: 16px;
+  margin-top: 4px;
+}
+
+.membership-pages .membership-application-summary-notes {
+  display: grid;
+  gap: 14px;
+  padding-block: 20px;
+  border-top: 1px solid rgba(169, 189, 180, 0.15);
+  border-bottom: 1px solid rgba(169, 189, 180, 0.15);
+}
+
+.membership-pages .membership-application-summary-notes > div {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  color: var(--mhc-stone);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.membership-pages .membership-application-summary-notes svg {
+  color: var(--mhc-summit);
+  flex-shrink: 0;
+}
+
+.membership-pages .membership-application-change-plan {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--mhc-stone);
+  font-size: 14px;
+  text-decoration: none;
+  width: fit-content;
+}
+
+.membership-pages .membership-application-change-plan:hover {
+  color: var(--mhc-neon);
+}
+
+.membership-pages .membership-application-change-plan:focus-visible {
+  outline: 2px solid var(--mhc-neon);
+  outline-offset: 5px;
+}
+
+/* Temporary application ready state */
+
+.membership-pages .membership-application-ready {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  padding: clamp(28px, 4vw, 44px);
+  border-radius: 16px;
+  min-width: 0;
+}
+
+.membership-pages .membership-application-ready-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 20px;
+  border-radius: 12px;
+  background: rgba(72, 253, 5, 0.06);
+  border: 1px solid rgba(72, 253, 5, 0.15);
+}
+
+.membership-pages .membership-application-ready-notice > svg {
+  flex-shrink: 0;
+  color: var(--mhc-neon);
+}
+
+.membership-pages .membership-application-ready-notice strong {
+  color: var(--mhc-snow);
+  font-size: 16px;
+}
+
+.membership-pages .membership-application-ready-notice p {
+  color: var(--mhc-stone);
+  font-size: 14px;
+  line-height: 1.6;
+  margin: 6px 0 0;
+}
+
+.membership-pages .membership-application-account {
+  padding-top: 20px;
+  border-top: 1px solid rgba(169, 189, 180, 0.15);
+}
+
+.membership-pages .membership-application-account strong {
+  display: block;
+  color: var(--mhc-snow);
+  margin-top: 6px;
+  overflow-wrap: anywhere;
+}
+
+/* Responsive application layout */
+
+@media (max-width: 900px) {
+  .membership-pages .membership-application-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+}
+
+@media (max-width: 480px) {
+  .membership-pages .membership-application-feedback-actions {
+    flex-direction: column;
+    width: 100%;
+  }
+
+  .membership-pages .membership-application-feedback-actions
+  .membership-button {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .membership-pages .membership-application-summary,
+  .membership-pages .membership-application-ready,
+  .membership-pages .membership-application-feedback {
+    padding: 24px 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .membership-pages .membership-application-spinner {
+    animation: none;
+  }
+}
+
+/* =========================================================
+   APPLICATION SURFACE COLOR CORRECTION
+   ========================================================= */
+
+.membership-pages .membership-application-feedback,
+.membership-pages .membership-application-summary,
+.membership-pages .membership-application-ready {
+  background: var(--mhc-forest);
+  color: var(--mhc-snow);
+  border: 1px solid rgba(169, 189, 180, 0.18);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.15);
+}
+
+.membership-pages .membership-application-summary .membership-kicker,
+.membership-pages .membership-application-ready .membership-kicker {
+  color: var(--mhc-neon);
+}
+
+.membership-pages .membership-application-feedback-actions
+.membership-button-secondary {
+  background: transparent;
+  color: var(--mhc-snow);
+  border: 1px solid rgba(169, 189, 180, 0.4);
+}
+
+.membership-pages .membership-application-feedback-actions
+.membership-button-secondary:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--mhc-neon);
+  border-color: var(--mhc-neon);
+}

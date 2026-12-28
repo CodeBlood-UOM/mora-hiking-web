@@ -6,6 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import Button from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
 import { useAuth } from "@/hooks/useAuth";
+import { buildAuthHref } from "@/lib/auth-redirect";
 
 interface ProtectedRouteProps {
   children: ReactNode;
@@ -24,11 +25,12 @@ export default function ProtectedRoute({
   const pathname = usePathname();
   const { user, loading, isAdmin } = useAuth();
 
-  // Redirect signed-out visitors to /login and preserve the page they wanted.
+  // Redirect signed-out visitors to /login and preserve both pathname and query string.
   useEffect(() => {
     if (!loading && !user) {
-      const next = pathname ? `?next=${encodeURIComponent(pathname)}` : "";
-      router.replace(`/login${next}`);
+      const search = typeof window !== "undefined" ? window.location.search : "";
+      const target = pathname ? `${pathname}${search}` : null;
+      router.replace(buildAuthHref("/login", { next: target }));
     }
   }, [loading, user, pathname, router]);
 

@@ -87,6 +87,79 @@ export interface MembershipApplicationResponse {
 }
 
 // ============================================================
+// APPLICATION SUBMISSION ERRORS
+// ============================================================
+
+export type MembershipApplicationErrorKind =
+  | "session-expired"
+  | "forbidden"
+  | "category-unavailable"
+  | "duplicate-university-id"
+  | "registration-conflict"
+  | "validation"
+  | "uncertain"
+  | "unexpected";
+
+export type MembershipApplicationErrorAction =
+  | "sign-in"
+  | "change-category"
+  | "edit-university"
+  | "view-membership"
+  | "check-status"
+  | "none";
+
+export interface MembershipApplicationSubmissionError {
+  kind: MembershipApplicationErrorKind;
+  title: string;
+  message: string;
+  action: MembershipApplicationErrorAction;
+  status: number | null;
+}
+
+// ============================================================
+// APPLICATION SUBMISSION STATE
+// ============================================================
+
+export type MembershipApplicationSubmissionState =
+  | {
+      status: "idle";
+    }
+  | {
+      status: "submitting";
+    }
+  | {
+      status: "success";
+      response: MembershipApplicationResponse;
+    }
+  | {
+      status: "error";
+      error: MembershipApplicationSubmissionError;
+    }
+  | {
+      status: "checking";
+    }
+  | {
+      status: "existing-profile";
+      profile: MemberProfile;
+    }
+  | {
+      status: "retry-ready";
+    };
+
+export type MembershipApplicationSubmitResult =
+  | {
+      status: "success";
+      response: MembershipApplicationResponse;
+    }
+  | {
+      status: "error";
+      error: MembershipApplicationSubmissionError;
+    }
+  | {
+      status: "ignored";
+    };
+
+// ============================================================
 // APPLICATION FORM STATE
 // ============================================================
 

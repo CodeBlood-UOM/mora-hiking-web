@@ -467,6 +467,9 @@ export default function MembershipApplicationPage() {
             key={`${user.user_id}:${state.category.category_id}`}
             user={user}
             plan={plan}
+            token={token}
+            loginHref={loginHref}
+            onSignIn={logout}
         />
 
         <SelectedMembershipSummary

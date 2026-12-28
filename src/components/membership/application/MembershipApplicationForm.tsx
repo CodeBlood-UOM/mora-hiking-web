@@ -10,7 +10,7 @@ import {
   ArrowLeft,
   ArrowRight,
   CircleAlert,
-  CircleCheck,
+  LoaderCircle,
 } from "lucide-react";
 
 import type { AuthUser } from "@/types";
@@ -26,6 +26,7 @@ import {
   MEMBERSHIP_APPLICATION_STEPS,
   MEMBERSHIP_APPLICATION_STEP_FIELDS,
   createMembershipApplicationValues,
+  buildMembershipApplicationPayload,
 } from "@/lib/membership-application-form";
 
 import {
@@ -36,24 +37,48 @@ import {
   getFirstInvalidApplicationStep,
 } from "@/lib/membership-application-validation";
 
+import {
+  isValidMembershipCategoryId,
+} from "@/lib/membership-application";
+
+import {
+  useMembershipApplicationSubmission,
+} from "@/hooks/useMembershipApplicationSubmission";
+
 import ApplicationStepIndicator from "./ApplicationStepIndicator";
 import PersonalInformationStep from "./PersonalInformationStep";
 import UniversityInformationStep from "./UniversityInformationStep";
 import EmergencyContactStep from "./EmergencyContactStep";
 import ApplicationReviewStep from "./ApplicationReviewStep";
+import ApplicationSuccess from "./ApplicationSuccess";
+import ApplicationSubmissionFeedback from "./ApplicationSubmissionFeedback";
+
+// ============================================================
+// COMPONENT PROPS
+// ============================================================
 
 interface MembershipApplicationFormProps {
   user: AuthUser;
   plan: MembershipPlan;
+  token: string;
+  loginHref: string | null;
+  onSignIn: () => void;
 }
+
+// ============================================================
+// APPLICATION FORM CONTROLLER
+// ============================================================
 
 export default function MembershipApplicationForm({
   user,
   plan,
+  token,
+  loginHref,
+  onSignIn,
 }: MembershipApplicationFormProps) {
-  // ==========================================================
+  // ----------------------------------------------------------
   // FORM STATE
-  // ==========================================================
+  // ----------------------------------------------------------
 
   const [values, setValues] = useState(() =>
     createMembershipApplicationValues(user)
@@ -65,10 +90,30 @@ export default function MembershipApplicationForm({
   const [currentStep, setCurrentStep] =
     useState<MembershipApplicationStep>(1);
 
-  const [validationComplete, setValidationComplete] =
-    useState(false);
+  const headingRef =
+    useRef<HTMLHeadingElement>(null);
 
-  const headingRef = useRef<HTMLHeadingElement>(null);
+  // ----------------------------------------------------------
+  // SUBMISSION STATE
+  // ----------------------------------------------------------
+
+  const {
+    state: submissionState,
+    isBusy,
+    canSubmit,
+    submit,
+    checkApplicationStatus,
+    clearCorrectableError,
+  } = useMembershipApplicationSubmission(token);
+
+  // Retain a rejected university ID until the
+  // applicant actually changes its value.
+  const [rejectedUniversityId, setRejectedUniversityId] =
+    useState<string | null>(null);
+
+  // ----------------------------------------------------------
+  // DERIVED STATE
+  // ----------------------------------------------------------
 
   const currentStepInfo =
     MEMBERSHIP_APPLICATION_STEPS[currentStep - 1];
@@ -77,50 +122,103 @@ export default function MembershipApplicationForm({
     MEMBERSHIP_APPLICATION_STEP_FIELDS[currentStep]
       .some((field) => Boolean(errors[field]));
 
-  // ==========================================================
+  const categoryId = plan.categoryId;
+
+  const hasValidCategory =
+    isValidMembershipCategoryId(categoryId);
+
+  const isFormLocked =
+    isBusy || !canSubmit;
+
+  // ----------------------------------------------------------
+  // FIELD VALIDATION
+  // ----------------------------------------------------------
+
+  function getFieldError(
+    field: MembershipApplicationField,
+    value: string
+  ): string | undefined {
+    const validationError =
+      validateMembershipApplicationField(
+        field,
+        value
+      );
+
+    if (validationError) {
+      return validationError;
+    }
+
+    if (
+      field === "university_id" &&
+      rejectedUniversityId !== null &&
+      value.trim() === rejectedUniversityId
+    ) {
+      return "This university ID is already registered.";
+    }
+
+    return undefined;
+  }
+
+  // ----------------------------------------------------------
   // STEP NAVIGATION
-  // ==========================================================
+  // ----------------------------------------------------------
 
   function navigateToStep(
     step: MembershipApplicationStep
-  ) {
+  ): void {
     setCurrentStep(step);
-    setValidationComplete(false);
 
     requestAnimationFrame(() => {
       headingRef.current?.focus();
     });
   }
 
-  // ==========================================================
-  // FIELD CHANGES
-  // ==========================================================
+  // ----------------------------------------------------------
+  // FIELD CHANGE
+  // ----------------------------------------------------------
 
   function handleFieldChange(
     field: MembershipApplicationField,
     value: string
-  ) {
+  ): void {
+    if (isFormLocked) {
+      return;
+    }
+
     setValues((previous) => ({
       ...previous,
       [field]: value,
     }));
 
-    setValidationComplete(false);
+    if (
+      field === "university_id" &&
+      rejectedUniversityId !== null &&
+      value.trim() !== rejectedUniversityId
+    ) {
+      clearCorrectableError();
+    } else if (
+      submissionState.status === "error" &&
+      submissionState.error.kind === "validation"
+    ) {
+      clearCorrectableError();
+    }
 
-    // Revalidate immediately if the field already
-    // has a visible validation error.
     setErrors((previous) => {
-      if (!previous[field]) {
+      if (
+        !previous[field] &&
+        field !== "university_id"
+      ) {
         return previous;
       }
 
-      const nextErrors = { ...previous };
+      const nextErrors = {
+        ...previous,
+      };
 
-      const error =
-        validateMembershipApplicationField(
-          field,
-          value
-        );
+      const error = getFieldError(
+        field,
+        value
+      );
 
       if (error) {
         nextErrors[field] = error;
@@ -132,21 +230,26 @@ export default function MembershipApplicationForm({
     });
   }
 
-  // ==========================================================
-  // FIELD BLUR VALIDATION
-  // ==========================================================
+  // ----------------------------------------------------------
+  // FIELD BLUR
+  // ----------------------------------------------------------
 
   function handleFieldBlur(
     field: MembershipApplicationField
-  ) {
-    const error =
-      validateMembershipApplicationField(
-        field,
-        values[field]
-      );
+  ): void {
+    if (isFormLocked) {
+      return;
+    }
+
+    const error = getFieldError(
+      field,
+      values[field]
+    );
 
     setErrors((previous) => {
-      const nextErrors = { ...previous };
+      const nextErrors = {
+        ...previous,
+      };
 
       if (error) {
         nextErrors[field] = error;
@@ -158,9 +261,9 @@ export default function MembershipApplicationForm({
     });
   }
 
-  // ==========================================================
+  // ----------------------------------------------------------
   // CURRENT STEP VALIDATION
-  // ==========================================================
+  // ----------------------------------------------------------
 
   function validateCurrentStep(): boolean {
     const stepErrors =
@@ -169,8 +272,20 @@ export default function MembershipApplicationForm({
         values
       );
 
+    if (
+      currentStep === 2 &&
+      rejectedUniversityId !== null &&
+      values.university_id.trim() ===
+        rejectedUniversityId
+    ) {
+      stepErrors.university_id =
+        "This university ID is already registered.";
+    }
+
     setErrors((previous) => {
-      const nextErrors = { ...previous };
+      const nextErrors = {
+        ...previous,
+      };
 
       for (
         const field of
@@ -190,12 +305,15 @@ export default function MembershipApplicationForm({
     );
   }
 
-  // ==========================================================
-  // CONTINUE / BACK / EDIT
-  // ==========================================================
+  // ----------------------------------------------------------
+  // CONTINUE
+  // ----------------------------------------------------------
 
-  function handleContinue() {
-    if (currentStep === 4) {
+  function handleContinue(): void {
+    if (
+      isFormLocked ||
+      currentStep === 4
+    ) {
       return;
     }
 
@@ -209,8 +327,15 @@ export default function MembershipApplicationForm({
     navigateToStep(nextStep);
   }
 
-  function handleBack() {
-    if (currentStep === 1) {
+  // ----------------------------------------------------------
+  // BACK
+  // ----------------------------------------------------------
+
+  function handleBack(): void {
+    if (
+      isFormLocked ||
+      currentStep === 1
+    ) {
       return;
     }
 
@@ -220,30 +345,52 @@ export default function MembershipApplicationForm({
     navigateToStep(previousStep);
   }
 
+  // ----------------------------------------------------------
+  // EDIT FROM REVIEW
+  // ----------------------------------------------------------
+
   function handleEdit(
     step: MembershipApplicationStep
-  ) {
+  ): void {
+    if (isFormLocked) {
+      return;
+    }
+
     navigateToStep(step);
   }
 
-  // ==========================================================
-  // FINAL APPLICATION VALIDATION
-  // ==========================================================
+  // ----------------------------------------------------------
+  // FINAL APPLICATION SUBMISSION
+  // ----------------------------------------------------------
 
-  function handleSubmit(
+  async function handleSubmit(
     event: FormEvent<HTMLFormElement>
-  ) {
+  ): Promise<void> {
     event.preventDefault();
 
+    if (isFormLocked) {
+      return;
+    }
+
     // Pressing Enter on an earlier step should
-    // behave like clicking Continue.
+    // continue the form, not submit the application.
     if (currentStep !== 4) {
       handleContinue();
       return;
     }
 
+    // Validate every field before sending the request.
     const applicationErrors =
       validateMembershipApplication(values);
+
+    if (
+      rejectedUniversityId !== null &&
+      values.university_id.trim() ===
+        rejectedUniversityId
+    ) {
+      applicationErrors.university_id =
+        "This university ID is already registered.";
+    }
 
     setErrors(applicationErrors);
 
@@ -264,28 +411,77 @@ export default function MembershipApplicationForm({
       return;
     }
 
-    // Temporary validation-only state.
-    // The real API request will be added in Phase 7H.8.
-    setValidationComplete(true);
+    // Never submit an application without a
+    // valid backend membership category ID.
+    if (
+      !isValidMembershipCategoryId(categoryId)
+    ) {
+      return;
+    }
+
+    // Build the normalized backend request.
+    const payload =
+      buildMembershipApplicationPayload(
+        categoryId,
+        values
+      );
+
+    // The submission hook owns the API request,
+    // request protection and submission state.
+    const result = await submit(payload);
+
+    if (
+      result.status === "error" &&
+      result.error.kind ===
+        "duplicate-university-id"
+    ) {
+      setRejectedUniversityId(
+        payload.university_id
+      );
+
+      setErrors((previous) => ({
+        ...previous,
+        university_id:
+          "This university ID is already registered.",
+      }));
+
+      navigateToStep(2);
+    }
   }
 
-  // ==========================================================
+  // ----------------------------------------------------------
+  // SUCCESSFUL APPLICATION
+  // ----------------------------------------------------------
+
+  if (submissionState.status === "success") {
+    return (
+      <ApplicationSuccess
+        response={submissionState.response}
+      />
+    );
+  }
+
+  // ----------------------------------------------------------
   // SHARED STEP PROPS
-  // ==========================================================
+  // ----------------------------------------------------------
 
   const stepProps = {
     values,
     errors,
     onChange: handleFieldChange,
     onBlur: handleFieldBlur,
+    disabled: isFormLocked,
   };
 
-  // ==========================================================
-  // RENDER
-  // ==========================================================
+  // ----------------------------------------------------------
+  // FORM INTERFACE
+  // ----------------------------------------------------------
 
   return (
-    <section className="membership-application-form membership-surface">
+    <section
+      className="membership-application-form membership-surface"
+      aria-busy={isBusy}
+    >
       <ApplicationStepIndicator
         currentStep={currentStep}
       />
@@ -295,6 +491,8 @@ export default function MembershipApplicationForm({
         onSubmit={handleSubmit}
         className="membership-application-form-body"
       >
+        {/* STEP HEADING */}
+
         <div className="membership-application-step-heading">
           <p className="membership-kicker">
             Step {currentStep} of 4
@@ -312,12 +510,48 @@ export default function MembershipApplicationForm({
           </p>
         </div>
 
+        {/* SUBMISSION FEEDBACK */}
+
+        <ApplicationSubmissionFeedback
+          state={submissionState}
+          loginHref={loginHref}
+          onSignIn={onSignIn}
+          onCheckStatus={() => {
+            void checkApplicationStatus();
+          }}
+        />
+
+        {/* INVALID CATEGORY PROTECTION */}
+
+        {!hasValidCategory && (
+          <div
+            role="alert"
+            className="membership-application-validation-message"
+          >
+            <CircleAlert
+              size={19}
+              aria-hidden="true"
+            />
+
+            <p>
+              Your selected membership option
+              is invalid. Please return to the
+              membership page and select another
+              option.
+            </p>
+          </div>
+        )}
+
+        {/* STEP 1 */}
+
         {currentStep === 1 && (
           <PersonalInformationStep
             {...stepProps}
             email={user.email}
           />
         )}
+
+        {/* STEP 2 */}
 
         {currentStep === 2 && (
           <UniversityInformationStep
@@ -326,11 +560,15 @@ export default function MembershipApplicationForm({
           />
         )}
 
+        {/* STEP 3 */}
+
         {currentStep === 3 && (
           <EmergencyContactStep
             {...stepProps}
           />
         )}
+
+        {/* STEP 4 */}
 
         {currentStep === 4 && (
           <ApplicationReviewStep
@@ -338,8 +576,11 @@ export default function MembershipApplicationForm({
             email={user.email}
             plan={plan}
             onEdit={handleEdit}
+            disabled={isFormLocked}
           />
         )}
+
+        {/* FIELD VALIDATION FEEDBACK */}
 
         {currentStepHasErrors && (
           <div
@@ -352,35 +593,13 @@ export default function MembershipApplicationForm({
             />
 
             <p>
-              Please correct the highlighted fields
-              before continuing.
+              Please correct the highlighted
+              fields before continuing.
             </p>
           </div>
         )}
 
-        {validationComplete && (
-          <div
-            role="status"
-            className="membership-application-validation-success"
-          >
-            <CircleCheck
-              size={22}
-              aria-hidden="true"
-            />
-
-            <div>
-              <strong>
-                Application validation successful
-              </strong>
-
-              <p>
-                Your information is ready for submission.
-                Submission is not connected yet, and no
-                information has been saved.
-              </p>
-            </div>
-          </div>
-        )}
+        {/* FORM FOOTER */}
 
         <div className="membership-application-form-footer">
           <div className="membership-application-form-footer-left">
@@ -388,6 +607,7 @@ export default function MembershipApplicationForm({
               <button
                 type="button"
                 onClick={handleBack}
+                disabled={isFormLocked}
                 className="membership-button membership-button-secondary"
               >
                 <ArrowLeft
@@ -406,18 +626,37 @@ export default function MembershipApplicationForm({
 
           <button
             type="submit"
+            disabled={
+              isFormLocked ||
+              !hasValidCategory
+            }
             className="membership-button membership-button-primary"
           >
-            {currentStep === 4
-              ? "Validate Application"
-              : currentStep === 3
-                ? "Review Application"
-                : "Continue"}
+            {submissionState.status ===
+            "submitting" ? (
+              <>
+                <LoaderCircle
+                  size={18}
+                  className="membership-application-submission-spinner"
+                  aria-hidden="true"
+                />
 
-            <ArrowRight
-              size={17}
-              aria-hidden="true"
-            />
+                Submitting...
+              </>
+            ) : (
+              <>
+                {currentStep === 4
+                  ? "Submit Application"
+                  : currentStep === 3
+                    ? "Review Application"
+                    : "Continue"}
+
+                <ArrowRight
+                  size={17}
+                  aria-hidden="true"
+                />
+              </>
+            )}
           </button>
         </div>
       </form>

@@ -1,6 +1,16 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
+import {
+  ArrowLeft,
+  ArrowRight,
+  CircleAlert,
+  RefreshCw,
+  ShieldCheck,
+} from "lucide-react";
+
+import MembershipHero from "@/components/membership/MembershipHero";
 
 type MemberProfileFeedbackProps =
   | {
@@ -13,65 +23,133 @@ type MemberProfileFeedbackProps =
     };
 
 export default function MemberProfileFeedback(
-  props: MemberProfileFeedbackProps
+  props: MemberProfileFeedbackProps,
 ) {
+  const pathname = usePathname();
   const isError = props.variant === "error";
 
+  const loginHref =
+    `/login?next=${encodeURIComponent(pathname)}`;
+
+  const isEditPage =
+    pathname === "/membership/profile/edit";
+
+  const FeedbackIcon = isError
+    ? CircleAlert
+    : ShieldCheck;
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[#F7F8F6] px-5 py-10 text-[#24382E]">
-      <div
-        role={isError ? "alert" : "status"}
-        className="w-full max-w-lg rounded-2xl border border-[#E1E8E1] bg-white p-8 text-center shadow-sm"
-      >
-        <div
-          aria-hidden="true"
-          className={`mx-auto flex h-14 w-14 items-center justify-center rounded-full text-2xl font-bold ${
-            isError
-              ? "bg-red-50 text-red-600"
-              : "bg-[#EAF3EB] text-[#1F4D36]"
-          }`}
+    <>
+      <MembershipHero
+        compact
+        title={
+          isEditPage
+            ? "Edit Profile"
+            : "My Membership"
+        }
+        description="Manage your membership and prepare for your next adventure."
+        breadcrumbs={[
+          {
+            label: "Membership",
+            href: "/membership",
+          },
+          ...(isEditPage
+            ? [
+                {
+                  label: "My Profile",
+                  href: "/membership/profile",
+                },
+                {
+                  label: "Edit Profile",
+                },
+              ]
+            : [
+                {
+                  label: "My Profile",
+                },
+              ]),
+        ]}
+      />
+
+      <div className="membership-container membership-profile-feedback-content">
+        <section
+          aria-labelledby="member-profile-feedback-title"
+          className="membership-surface membership-profile-feedback-card"
         >
-          {isError ? "!" : "i"}
-        </div>
-
-        <h1 className="mt-5 text-xl font-bold">
-          {isError
-            ? "Unable to load your profile"
-            : "Sign in required"}
-        </h1>
-
-        <p className="mt-3 text-sm leading-6 text-gray-500">
-          {props.variant === "error"
-            ? props.message
-            : "Please sign in to access your membership profile and personal information."}
-        </p>
-
-        <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-center">
-          <Link
-            href="/membership"
-            className="rounded-lg border border-gray-300 px-5 py-3 text-sm font-semibold transition hover:bg-gray-50"
+          <div
+            className={`membership-profile-feedback-icon ${
+              isError
+                ? "membership-profile-feedback-icon-error"
+                : "membership-profile-feedback-icon-auth"
+            }`}
+            aria-hidden="true"
           >
-            Back to Membership
-          </Link>
+            <FeedbackIcon size={32} />
+          </div>
 
-          {props.variant === "error" ? (
-            <button
-              type="button"
-              onClick={props.onRetry}
-              className="rounded-lg bg-[#1F4D36] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#12301F]"
-            >
-              Try Again
-            </button>
-          ) : (
+          <p className="membership-kicker">
+            {isError
+              ? "Something went wrong"
+              : "Member access"}
+          </p>
+
+          <h2 id="member-profile-feedback-title">
+            {isError
+              ? "Unable to load your profile"
+              : "Sign in required"}
+          </h2>
+
+          <p
+            role={isError ? "alert" : "status"}
+            className="membership-profile-feedback-message"
+          >
+            {props.variant === "error"
+              ? props.message
+              : "Please sign in to access your membership profile and personal information."}
+          </p>
+
+          <div className="membership-profile-feedback-actions">
             <Link
-              href="/login"
-              className="rounded-lg bg-[#1F4D36] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#12301F]"
+              href="/membership"
+              className="membership-button membership-button-outline"
             >
-              Sign In
+              <ArrowLeft
+                size={17}
+                aria-hidden="true"
+              />
+
+              Back to Membership
             </Link>
-          )}
-        </div>
+
+            {props.variant === "error" ? (
+              <button
+                type="button"
+                onClick={props.onRetry}
+                className="membership-button membership-button-primary"
+              >
+                <RefreshCw
+                  size={17}
+                  aria-hidden="true"
+                />
+
+                Try Again
+              </button>
+            ) : (
+              <Link
+                href={loginHref}
+                className="membership-button membership-button-primary"
+              >
+                Sign In
+
+                <ArrowRight
+                  size={17}
+                  aria-hidden="true"
+                />
+              </Link>
+            )}
+          </div>
+        </section>
       </div>
-    </div>
+    </>
   );
 }

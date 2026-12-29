@@ -1,0 +1,324 @@
+﻿@import "./theme.css";
+
+.mhc-about-section {
+  padding-block: clamp(64px, 9vw, 120px);
+  background: var(--mhc-mist, #f2f7f3);
+  color: var(--mhc-ink, #0d1f1a);
+  font-family: var(--mhc-font, "Lato", sans-serif);
+  scroll-margin-top: 100px;
+}
+
+.mhc-about-container {
+  width: min(
+    1200px,
+    calc(100% - 2 * var(--mhc-gutter, 20px))
+  );
+  margin-inline: auto;
+}
+
+.mhc-about-mainGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(32px, 6vw, 80px);
+}
+
+/* Introduction */
+
+.mhc-about-content {
+  min-width: 0;
+}
+
+.mhc-about-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+  color: var(--mhc-trail, #2e641b);
+  font-size: 0.75rem;
+  font-weight: 900;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+}
+
+.mhc-about-eyebrowLine {
+  width: 30px;
+  height: 2px;
+  background: var(--mhc-summit, #45ac32);
+}
+
+.mhc-about-title {
+  margin: 0;
+  color: var(--mhc-forest, #06382d);
+  font-size: clamp(2.25rem, 4.5vw, 3.75rem);
+  font-weight: 900;
+  letter-spacing: -0.035em;
+  line-height: 1.15;
+}
+
+.mhc-about-title span {
+  display: block;
+  margin-top: 4px;
+  color: var(--mhc-trail, #2e641b);
+}
+
+.mhc-about-lead {
+  margin-top: 26px;
+  color: var(--mhc-forest, #06382d);
+  font-size: clamp(1.05rem, 2vw, 1.2rem);
+  font-weight: 700;
+  line-height: 1.75;
+}
+
+.mhc-about-description {
+  margin-top: 16px;
+  color: #52685d;
+  font-size: 1rem;
+  line-height: 1.85;
+}
+
+.mhc-about-exploreLink {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 12px;
+  margin-top: 26px;
+  color: var(--mhc-trail, #2e641b);
+  font-size: 0.9375rem;
+  font-weight: 900;
+  text-decoration: none;
+  transition: color 180ms ease;
+}
+
+.mhc-about-exploreLink svg {
+  flex-shrink: 0;
+  transition: transform 180ms ease;
+}
+
+.mhc-about-exploreLink:hover {
+  color: var(--mhc-forest, #06382d);
+}
+
+.mhc-about-exploreLink:hover svg {
+  transform: translate(3px, 3px);
+}
+
+.mhc-about-exploreLink:focus-visible {
+  outline: 2px solid var(--mhc-trail, #2e641b);
+  outline-offset: 5px;
+  border-radius: 4px;
+}
+
+/* Branded illustration */
+
+.mhc-about-visual {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  min-width: 0;
+  min-height: clamp(340px, 42vw, 510px);
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+  padding: clamp(24px, 4vw, 40px);
+  border: 1px solid rgb(69 172 50 / 20%);
+  border-radius: var(--mhc-radius, 16px);
+  background: var(
+    --mhc-gradient-hero,
+    linear-gradient(160deg, #031a15, #06382d)
+  );
+  color: var(--mhc-snow, #ffffff);
+  box-shadow: 0 18px 45px rgb(3 26 21 / 15%);
+}
+
+.mhc-about-visualGrain {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background-image: url("/brand/grain.svg");
+  opacity: 0.1;
+  pointer-events: none;
+}
+
+.mhc-about-mountainArt {
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.mhc-about-visualBrand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.mhc-about-clubIcon {
+  width: 58px;
+  height: 58px;
+  flex-shrink: 0;
+  object-fit: contain;
+}
+
+.mhc-about-visualBrand p {
+  margin: 0;
+  color: var(--mhc-snow, #ffffff);
+  font-size: 1rem;
+  font-weight: 900;
+}
+
+.mhc-about-visualBrand span {
+  display: block;
+  margin-top: 4px;
+  color: var(--mhc-stone, #a9bdb4);
+  font-size: 0.75rem;
+}
+
+.mhc-about-visualCaption {
+  padding-top: 100px;
+}
+
+.mhc-about-captionLine {
+  display: block;
+  width: 48px;
+  height: 3px;
+  margin-bottom: 18px;
+  border-radius: 2px;
+  background: var(--mhc-neon, #48fd05);
+}
+
+.mhc-about-visualCaption p {
+  max-width: 380px;
+  margin: 0;
+  color: var(--mhc-snow, #ffffff);
+  font-size: clamp(2rem, 4vw, 3rem);
+  font-weight: 900;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+}
+
+.mhc-about-captionSubtitle {
+  display: block;
+  margin-top: 14px;
+  color: var(--mhc-stone, #a9bdb4);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+/* Club highlights */
+
+.mhc-about-highlights {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  margin-top: clamp(32px, 6vw, 64px);
+  padding-top: 32px;
+  border-top: 1px solid #dce5df;
+}
+
+.mhc-about-highlight {
+  display: flex;
+  min-width: 0;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 24px;
+  border: 1px solid #dce5df;
+  border-radius: var(--mhc-radius, 16px);
+  background: var(--mhc-snow, #ffffff);
+  transition:
+    border-color 180ms ease,
+    transform 180ms ease;
+}
+
+.mhc-about-highlight:hover {
+  transform: translateY(-3px);
+  border-color: var(--mhc-summit, #45ac32);
+}
+
+.mhc-about-highlightIcon {
+  display: flex;
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--mhc-radius-sm, 10px);
+  background: #e5efe6;
+  color: var(--mhc-trail, #2e641b);
+}
+
+.mhc-about-highlight h3 {
+  margin: 0;
+  color: var(--mhc-forest, #06382d);
+  font-size: 1rem;
+  font-weight: 900;
+  line-height: 1.5;
+}
+
+.mhc-about-highlight p {
+  margin-top: 8px;
+  color: #52685d;
+  font-size: 0.875rem;
+  line-height: 1.7;
+}
+
+/* Responsive layouts */
+
+@media (min-width: 768px) {
+  .mhc-about-highlights {
+    grid-template-columns:
+      repeat(3, minmax(0, 1fr));
+  }
+
+  .mhc-about-highlight {
+    flex-direction: column;
+  }
+}
+
+@media (min-width: 1024px) {
+  .mhc-about-mainGrid {
+    grid-template-columns:
+      minmax(0, 1fr)
+      minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 479px) {
+  .mhc-about-highlight {
+    padding: 20px;
+  }
+
+  .mhc-about-clubIcon {
+    width: 46px;
+    height: 46px;
+  }
+
+  .mhc-about-visualBrand {
+    gap: 10px;
+  }
+
+  .mhc-about-visualBrand p {
+    font-size: 0.875rem;
+  }
+
+  .mhc-about-visualBrand span {
+    font-size: 0.6875rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mhc-about-highlight,
+  .mhc-about-exploreLink,
+  .mhc-about-exploreLink svg {
+    transition: none;
+  }
+
+  .mhc-about-highlight:hover,
+  .mhc-about-exploreLink:hover svg {
+    transform: none;
+  }
+}

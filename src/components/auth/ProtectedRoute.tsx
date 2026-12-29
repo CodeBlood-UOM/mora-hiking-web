@@ -1,9 +1,18 @@
+/* ============================================================================
+ * MORA HIKING CLUB â€” ROUTE GUARD (PROTECTED ROUTE)
+ * ----------------------------------------------------------------------------
+ *
+ * Redirects signed-out visitors to /login?next=<currentPath> and displays a
+ * glassy permission screen if a non-admin visits an admin-only route.
+ * ============================================================================ */
+
 "use client";
 
 import { useEffect, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import Button from "@/components/ui/Button";
+import { Loader2, ShieldAlert } from "lucide-react";
+import { buttonClasses } from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
 import { useAuth } from "@/hooks/useAuth";
 import { buildAuthHref } from "@/lib/auth-redirect";
@@ -28,19 +37,29 @@ export default function ProtectedRoute({
   // Redirect signed-out visitors to /login and preserve both pathname and query string.
   useEffect(() => {
     if (!loading && !user) {
-      const search = typeof window !== "undefined" ? window.location.search : "";
+      const search =
+        typeof window !== "undefined" ? window.location.search : "";
       const target = pathname ? `${pathname}${search}` : null;
       router.replace(buildAuthHref("/login", { next: target }));
     }
   }, [loading, user, pathname, router]);
 
-  // Show a loading card while checking the saved session token.
+  // Show a frosted glass loading card while checking the saved session token.
   if (loading || !user) {
     return (
-      <div className="flex min-h-[60vh] items-center justify-center bg-cream px-4 py-12">
-        <Card className="w-full max-w-md text-center">
-          <p role="status" className="text-sm text-deep/70">
-            {loading ? "Checking your session..." : "Redirecting to sign in..."}
+      <div className="flex min-h-[65vh] items-center justify-center px-4 py-12">
+        <Card
+          variant="strong"
+          className="flex w-full max-w-md flex-col items-center gap-3 py-10 text-center"
+        >
+          <Loader2
+            className="h-6 w-6 animate-spin text-[#45AC32]"
+            aria-hidden="true"
+          />
+          <p role="status" className="text-sm font-medium text-[var(--text-secondary)]">
+            {loading
+              ? "Checking your session..."
+              : "Redirecting to sign in..."}
           </p>
         </Card>
       </div>
@@ -57,23 +76,41 @@ export default function ProtectedRoute({
 
   if (lacksAdmin || lacksRole) {
     return (
-      <div className="flex min-h-[60vh] items-center justify-center bg-cream px-4 py-12">
-        <Card className="w-full max-w-md space-y-4 text-center">
-          <p className="text-xs font-semibold uppercase tracking-wider text-earth">
-            Access Restricted
-          </p>
-          <h1 className="text-2xl font-bold text-deep">Permission required</h1>
-          <p className="text-sm text-deep/75">
-            {adminOnly
-              ? "This page is only available to club administrators."
-              : "Your account does not have permission to view this page."}
-          </p>
-          <div className="flex justify-center gap-3 pt-2">
-            <Link href="/">
-              <Button variant="outline">Back to home</Button>
+      <div className="flex min-h-[65vh] items-center justify-center px-4 py-12">
+        <Card
+          variant="strong"
+          className="w-full max-w-md space-y-5 p-8 text-center"
+        >
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-500/15 text-amber-600 dark:text-amber-300">
+            <ShieldAlert className="h-7 w-7" aria-hidden="true" />
+          </div>
+
+          <div className="space-y-1.5">
+            <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-[var(--brand-earth-text)]">
+              Access Restricted
+            </p>
+            <h1 className="text-2xl font-black text-[var(--text-primary)]">
+              Permission Required
+            </h1>
+            <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
+              {adminOnly
+                ? "This page is only available to Mora Hiking Club administrators."
+                : "Your account does not have permission to view this page."}
+            </p>
+          </div>
+
+          <div className="flex flex-wrap justify-center gap-3 pt-1">
+            <Link
+              href="/"
+              className={buttonClasses({ variant: "outline", size: "md" })}
+            >
+              Back to Home
             </Link>
-            <Link href="/membership/profile">
-              <Button>My profile</Button>
+            <Link
+              href="/membership/profile"
+              className={buttonClasses({ variant: "primary", size: "md" })}
+            >
+              My Profile
             </Link>
           </div>
         </Card>

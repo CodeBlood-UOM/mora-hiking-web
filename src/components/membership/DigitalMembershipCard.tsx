@@ -1,11 +1,13 @@
+
 import Image from "next/image";
 import {
   Download,
   Infinity as InfinityIcon,
   QrCode,
-  ShieldCheck,
-  ShieldAlert,
 } from "lucide-react";
+
+import Badge from "@/components/ui/Badge";
+import Button from "@/components/ui/Button";
 
 interface DigitalMembershipCardProps {
   fullName: string;
@@ -43,19 +45,19 @@ export default function DigitalMembershipCard({
 
   const fields = [
     {
-      label: "Membership record ID",
+      label: "Membership Record ID",
       value: membershipId,
     },
     {
-      label: "Membership category",
+      label: "Category",
       value: categoryName,
     },
     {
-      label: "Member since",
+      label: "Member Since",
       value: startDate,
     },
     {
-      label: "Expiry date",
+      label: "Expiry Date",
       value: expiryDate,
     },
   ];
@@ -63,173 +65,102 @@ export default function DigitalMembershipCard({
   return (
     <section
       aria-labelledby="digital-membership-card-title"
-      className="membership-digital-section"
+      className="space-y-4"
     >
-      <div className="membership-section-header">
+      {/* Section heading */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p className="membership-kicker">
-            Your trail identity
-          </p>
-
           <h2
             id="digital-membership-card-title"
-            className="membership-section-title"
+            className="text-lg font-black text-[var(--text-primary)]"
           >
             {isValidCard
               ? "Digital Member ID"
               : "Membership Card Preview"}
           </h2>
 
-          <p className="membership-muted">
+          <p className="mt-0.5 text-sm text-[var(--text-secondary)]">
             {isValidCard
-              ? "Your digital membership identification."
+              ? "Your digital identification for Mora Hiking Club activities."
               : "This preview is not valid proof of active membership."}
           </p>
         </div>
+
+        <Badge tone="brand">{categoryName}</Badge>
       </div>
 
-      <div
-        className={`membership-id-card ${
-          !isValidCard
-            ? "membership-id-card-preview"
-            : ""
-        }`}
-      >
-        {/* Decorative topographic artwork */}
+      {/* Supplied holographic forest glass design */}
+      <div className="mhc-forest-hero relative isolate overflow-hidden rounded-3xl border border-white/15 p-6 shadow-2xl sm:p-9">
+        {/* Decorative glass orbs */}
         <div
-          className="membership-id-art"
           aria-hidden="true"
-        >
-          <svg
-            viewBox="0 0 800 440"
-            preserveAspectRatio="xMidYMid slice"
-            xmlns="http://www.w3.org/2000/svg"
-          >
-            <g
-              fill="none"
-              stroke="var(--mhc-stone)"
-              strokeWidth="1"
-              opacity=".18"
-            >
-              {Array.from(
-                { length: 14 },
-                (_, index) => (
-                  <ellipse
-                    key={index}
-                    cx="690"
-                    cy="120"
-                    rx={45 + index * 24}
-                    ry={25 + index * 17}
-                    transform="rotate(-28 690 120)"
-                  />
-                ),
-              )}
-            </g>
+          className="pointer-events-none absolute -top-20 -right-16 h-64 w-64 rounded-full border border-white/10 bg-[#45AC32]/15 blur-2xl"
+        />
 
-            <path
-              d="M0 440V370L100 310L200 355
-                 L340 230L440 315L580 190
-                 L680 280L800 220V440Z"
-              fill="var(--mhc-forest-2)"
-              opacity=".65"
-            />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -bottom-24 left-1/3 h-56 w-56 rounded-full bg-[#45AC32]/12 blur-3xl"
+        />
 
-            <path
-              d="M0 440V405L150 365L280 410
-                 L450 330L600 390L720 320
-                 L800 350V440Z"
-              fill="var(--mhc-night)"
-              opacity=".7"
-            />
-
-            <path
-              d="M410 440C490 380 560 425
-                 610 370S710 390 760 330"
-              fill="none"
-              stroke="var(--mhc-summit)"
-              strokeWidth="2"
-              strokeDasharray="5 9"
-              opacity=".6"
-            />
-          </svg>
-        </div>
-
-        <div className="membership-id-content">
+        <div className="relative z-10">
           {/* Club branding and status */}
-          <div className="membership-id-header">
-            <div className="membership-id-brand">
-              <div className="membership-id-logo">
+          <div className="flex flex-wrap items-start justify-between gap-4">
+            <div className="flex items-center gap-3.5">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-white/20 bg-white/10 p-2 backdrop-blur-md">
                 <Image
                   src="/brand/icon-white.png"
                   alt=""
-                  width={52}
-                  height={52}
-                  className="membership-id-logo-image"
+                  width={64}
+                  height={64}
+                  unoptimized
+                  className="h-full w-full object-contain"
                 />
               </div>
 
               <div>
-                <p className="membership-id-club">
-                  Mora Hiking Club
+                <p className="text-sm font-black tracking-[0.16em] text-white">
+                  MORA HIKING CLUB
                 </p>
 
-                <p className="membership-id-university">
-                  University of Moratuwa
+                <p className="mt-0.5 text-[11px] font-semibold tracking-[0.18em] text-[#A8C6BA]">
+                  UNIVERSITY OF MORATUWA
                 </p>
               </div>
             </div>
 
-            <span
-              className={`membership-id-status ${
-                isValidCard
-                  ? "membership-id-status-active"
-                  : "membership-id-status-preview"
-              }`}
-            >
-              {isValidCard ? (
-                <ShieldCheck
-                  size={15}
-                  aria-hidden="true"
-                />
-              ) : (
-                <ShieldAlert
-                  size={15}
-                  aria-hidden="true"
-                />
-              )}
-
+            <span className="rounded-full border border-white/20 bg-white/12 px-3.5 py-1 text-[11px] font-extrabold uppercase tracking-wider text-white backdrop-blur-md">
               {cardStatus}
             </span>
           </div>
 
           {/* Explicit invalid card notice */}
           {!isValidCard && (
-            <div className="membership-id-preview-label">
+            <div className="mt-6 rounded-xl border border-amber-300/30 bg-amber-300/10 px-4 py-3 text-xs font-bold uppercase tracking-wider text-amber-200">
               {isPreview
-                ? "Development preview - not valid ID"
-                : "Membership preview - not valid ID"}
+                ? "Development preview — not valid ID"
+                : "Membership preview — not valid ID"}
             </div>
           )}
 
           {/* Member identification */}
-          <div className="membership-id-body">
-            <div className="membership-id-details">
-              <p className="membership-id-label">
-                Member name
+          <div className="mt-9 grid gap-8 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
+            <div className="min-w-0">
+              <p className="text-[10px] font-extrabold uppercase tracking-[0.22em] text-[#9BC0B2]">
+                Member Name
               </p>
 
-              <h3 className="membership-id-name">
+              <h3 className="mt-1.5 break-words text-2xl font-black text-white sm:text-3xl">
                 {fullName}
               </h3>
 
-              <dl className="membership-id-fields">
+              <dl className="mt-7 grid grid-cols-1 gap-6 min-[380px]:grid-cols-2">
                 {fields.map((field) => (
-                  <div key={field.label}>
-                    <dt className="membership-id-label">
+                  <div key={field.label} className="min-w-0">
+                    <dt className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#9BC0B2]">
                       {field.label}
                     </dt>
 
-                    <dd className="membership-id-value">
+                    <dd className="mt-1.5 break-words text-sm font-bold text-white">
                       {field.value}
                     </dd>
                   </div>
@@ -237,64 +168,73 @@ export default function DigitalMembershipCard({
               </dl>
             </div>
 
-            {/* Verification is not implemented yet */}
-            <div className="membership-id-verification">
-              <div className="membership-id-qr-placeholder">
-                <QrCode
-                  size={42}
-                  aria-hidden="true"
-                />
+            {/* QR verification is not implemented yet */}
+            <div className="flex flex-col items-center sm:items-end">
+              <div className="flex h-28 w-28 items-center justify-center rounded-2xl bg-white p-3 shadow-lg">
+                <div className="flex h-full w-full flex-col items-center justify-center rounded-xl border-2 border-dashed border-[#06382D]/40 text-[#06382D]">
+                  <QrCode
+                    className="h-9 w-9"
+                    aria-hidden="true"
+                  />
 
-                <span>Not scannable</span>
+                  <span className="mt-1 text-center text-[9px] font-black tracking-wide">
+                    NOT SCANNABLE
+                  </span>
+                </div>
               </div>
 
-              <p>QR verification</p>
-              <span>Coming soon</span>
+              <p className="mt-2 text-center text-[10px] font-semibold tracking-wider text-[#B6CFC4]">
+                QR VERIFICATION · COMING SOON
+              </p>
             </div>
           </div>
 
           {/* Card footer */}
-          <div className="membership-id-footer">
-            <div>
-              <p className="membership-id-tagline">
-                The Trail Never Ends.
-              </p>
+          <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-white/15 pt-4 text-[11px] text-[#B6CFC4]">
+            <p className="font-semibold tracking-[0.14em]">
+              {isPreview
+                ? "DEVELOPMENT PREVIEW · NOT VALID ID"
+                : isValidCard
+                  ? "MORA HIKING CLUB · MEMBER ID"
+                  : "MEMBERSHIP CARD · NOT VALID ID"}
+            </p>
 
-              <p className="membership-id-footer-note">
-                {isValidCard
-                  ? "Mora Hiking Club member identification"
-                  : "Not valid proof of membership"}
-              </p>
-            </div>
-
-            {isLifetime && (
+            {isLifetime ? (
               <InfinityIcon
-                size={28}
+                className="h-5 w-5 text-[#8CE67C]"
                 aria-label="Lifetime membership category"
                 role="img"
               />
+            ) : (
+              <span className="italic text-[#8CE67C]">
+                The Trail Never Ends
+              </span>
             )}
           </div>
         </div>
       </div>
 
       {/* Download remains unavailable */}
-      <div className="membership-id-actions">
-        <button
-          type="button"
+      <div className="flex flex-col items-start gap-2 sm:items-end">
+        <Button
+          variant="outline"
+          size="sm"
           disabled
-          className="membership-button membership-button-outline"
+          aria-describedby="membership-id-download-note"
           title="Membership ID download is not available yet"
         >
           <Download
-            size={18}
+            className="h-4 w-4"
             aria-hidden="true"
           />
 
-          Download ID
-        </button>
+          <span>Download PDF ID (Coming Soon)</span>
+        </Button>
 
-        <p className="membership-muted">
+        <p
+          id="membership-id-download-note"
+          className="text-xs text-[var(--text-muted)]"
+        >
           ID download and QR verification are coming soon.
         </p>
       </div>

@@ -1,33 +1,33 @@
+/* ============================================================================
+ * MORA HIKING CLUB — MEMBERSHIP PLAN CARD
+ * ----------------------------------------------------------------------------
+ * Target path in mora-hiking-web: src/components/membership/MembershipPlanCard.tsx
+ * Folder: 04-membership-sihari
+ * ============================================================================ */
+
 import Link from "next/link";
-import {
-  ArrowRight,
-  CalendarDays,
-  Infinity as InfinityIcon,
-  Clock,
-} from "lucide-react";
-
+import { ArrowRight, Clock3, Infinity as InfinityIcon } from "lucide-react";
 import type { MembershipPlan } from "@/types/membership";
-
 import {
-  formatMembershipFee,
   formatMembershipDuration,
+  formatMembershipFee,
 } from "@/lib/membership-plans";
-
-import {
-  getMembershipApplicationHref,
-} from "@/lib/membership-application";
+import { getMembershipApplicationHref } from "@/lib/membership-application";
+import Badge from "@/components/ui/Badge";
+import { buttonClasses } from "@/components/ui/Button";
+import Card from "@/components/ui/Card";
 
 interface MembershipPlanCardProps {
   plan: MembershipPlan;
 }
 
-export default function MembershipPlanCard({
-  plan,
-}: MembershipPlanCardProps) {
+export default function MembershipPlanCard({ plan }: MembershipPlanCardProps) {
   const isLifetime = plan.durationMonths === null;
+  const isAlumni = plan.group === "alumni";
 
-  const applicationHref =
-    getMembershipApplicationHref(plan.categoryId);
+  const applicationHref = getMembershipApplicationHref(
+    plan.categoryId
+  );
 
   const durationLabel = isLifetime
     ? "LIFETIME"
@@ -35,85 +35,91 @@ export default function MembershipPlanCard({
       ? "ANNUAL"
       : "FIXED TERM";
 
-  const PlanIcon = isLifetime
-    ? InfinityIcon
-    : CalendarDays;
-
   return (
-    <article className="membership-plan-card membership-surface">
-      <div className="membership-plan-card-header">
+    <Card
+      variant="glass"
+      interactive
+      className="flex h-full flex-col p-6 sm:p-7"
+    >
+      {/* Top Row: Icon Badge + Duration Pill */}
+      <div className="flex items-start justify-between gap-3">
         <div
-          className="membership-plan-icon"
           aria-hidden="true"
+          className={`flex h-12 w-12 items-center justify-center rounded-2xl ${
+            isAlumni
+              ? "bg-[#A9744F]/15 text-[#8A5835] dark:bg-[#A9744F]/25 dark:text-[#E7BC96]"
+              : "bg-[#06382D]/12 text-[#06382D] dark:bg-[#45AC32]/18 dark:text-[#7CE869]"
+          }`}
         >
-          <PlanIcon size={28} />
+          {isLifetime ? (
+            <InfinityIcon className="h-6 w-6" />
+          ) : (
+            <Clock3 className="h-5 w-5" />
+          )}
         </div>
 
-        <span className="membership-duration-label">
-          {durationLabel}
-        </span>
+        <Badge tone={isAlumni ? "earth" : "brand"}>{durationLabel}</Badge>
       </div>
 
-      <div className="membership-plan-copy">
-        <p className="membership-kicker">
-          Membership option {plan.number}
+      {/* Plan Option Number & Name */}
+      <p className="mt-6 text-xs font-extrabold uppercase tracking-[0.2em] text-[var(--text-muted)]">
+        Membership Option {plan.number}
+      </p>
+
+      <h4 className="mt-1.5 text-xl font-black text-[var(--text-primary)]">
+        {plan.name}
+      </h4>
+
+      <p className="mt-2.5 flex-1 text-sm leading-relaxed text-[var(--text-secondary)]">
+        {plan.description}
+      </p>
+
+      {/* Membership Fee Callout */}
+      <div className="mt-5 rounded-xl border border-[var(--glass-border)] bg-[var(--bg-subtle)] p-4">
+        <p className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-[var(--text-muted)]">
+          Membership Fee
         </p>
-
-        <h4>{plan.name}</h4>
-
-        <p className="membership-plan-description">
-          {plan.description}
-        </p>
-      </div>
-
-      <div className="membership-plan-fee">
-        <p className="membership-plan-detail-label">
-          Membership fee
-        </p>
-
-        <p className="membership-plan-fee-value">
+        <p className="mt-1 text-lg font-black text-[var(--brand-earth-text)]">
           {formatMembershipFee(plan.fee)}
         </p>
       </div>
 
-      <div className="membership-plan-footer">
-        <div className="membership-plan-period">
-          <Clock size={20} aria-hidden="true" />
-
-          <div>
-            <p className="membership-plan-detail-label">
-              Membership period
-            </p>
-
-            <p className="membership-plan-period-value">
-              {formatMembershipDuration(
-                plan.durationMonths
-              )}
-            </p>
-          </div>
+      {/* Bottom Row: Validity Period + Standardized Apply CTA */}
+      <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-[var(--glass-border)] pt-5">
+        <div>
+          <p className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-[var(--text-muted)]">
+            Membership Period
+          </p>
+          <p className="mt-1 text-sm font-bold text-[var(--text-primary)]">
+            {formatMembershipDuration(plan.durationMonths)}
+          </p>
         </div>
 
-        {applicationHref !== null ? (
+        {applicationHref ? (
           <Link
             href={applicationHref}
-            className="membership-button membership-button-primary"
+            className={buttonClasses({
+              variant: "primary",
+              size: "sm",
+            })}
             aria-label={`Apply now for ${plan.name}`}
           >
-            Apply Now
-            <ArrowRight size={17} aria-hidden="true" />
+            <span>Apply Now</span>
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>
         ) : (
           <button
             type="button"
             disabled
-            className="membership-button membership-button-primary membership-apply-disabled"
-            aria-label={`Application unavailable for ${plan.name}`}
+            className={buttonClasses({
+              variant: "primary",
+              size: "sm",
+            })}
           >
             Unavailable
-            <ArrowRight size={17} aria-hidden="true" />
           </button>
         )}
       </div>
-    </article>
+    </Card>
   );
 }

@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { TrailLoader } from "@/components/events/TrailUI";
 import EventDetails from "@/components/events/Details";
 import EventShell from "@/components/events/EventShell";
 
@@ -10,8 +11,8 @@ async function Detail({ params }: PageProps<"/events/[id]">) {
 
 export default function Page(props: PageProps<"/events/[id]">) {
   return (
-    <EventShell title="Event details">
-      <Suspense fallback={<p role="status">Loading event…</p>}><Detail {...props} /></Suspense>
+    <EventShell title="Event Details">
+      <Suspense fallback={<TrailLoader />}><Detail {...props} /></Suspense>
     </EventShell>
   );
 }

@@ -1,0 +1,17 @@
+# Run the Next.js frontend in Docker
+#   Build and start:  docker compose up -d --build
+#   Stop:             docker compose down
+#   Make sure mora-hiking-server is running on port 8000 (locally or in Docker).
+
+services:
+  web:
+    build:
+      context: .
+      args:
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8000}
+    container_name: mora-hiking-web
+    environment:
+      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8000}
+    ports:
+      - "${WEB_PORT:-3000}:3000"
+    restart: unless-stopped

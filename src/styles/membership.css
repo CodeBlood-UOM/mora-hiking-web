@@ -5,22 +5,34 @@
    ======================================== */
 
 .membership-pages {
-  --membership-surface: var(--mhc-snow);
-  --membership-border: #dce5df;
-  --membership-muted: #52685d;
-  --membership-soft-green: #e5efe6;
+  /* Shared theme aliases */
+  --membership-surface: var(--glass-bg);
+  --membership-border: var(--glass-border);
+  --membership-muted: var(--text-muted);
+  --membership-soft-green: var(--bg-subtle);
+
+  /* Semantic feedback colors */
   --membership-danger: #a52d2d;
   --membership-danger-bg: #fff1f0;
   --membership-warning: #795416;
   --membership-warning-bg: #fff6df;
 
   min-height: 80vh;
-  background: var(--mhc-mist);
-  color: var(--mhc-ink);
+  background: transparent;
+  color: var(--text-primary);
   font-family: var(--mhc-font);
   line-height: 1.6;
   overflow-wrap: anywhere;
   isolation: isolate;
+}
+
+/* Accessible feedback colors for dark mode */
+
+[data-theme="dark"] .membership-pages {
+  --membership-danger: #fca5a5;
+  --membership-danger-bg: #38201f;
+  --membership-warning: #fcd58a;
+  --membership-warning-bg: #352c18;
 }
 
 /* Shared content container */
@@ -35,16 +47,17 @@
 .membership-pages .membership-kicker {
   font-size: 0.75rem;
   font-weight: 700;
-  letter-spacing: 0.2em;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--mhc-trail);
+  color: var(--brand-accent-text);
 }
 
 .membership-pages .membership-section-title {
   font-size: clamp(1.5rem, 3vw, 2rem);
   font-weight: 900;
   line-height: 1.25;
-  color: var(--mhc-forest);
+  letter-spacing: -0.025em;
+  color: var(--text-primary);
 }
 
 .membership-pages .membership-muted {
@@ -55,7 +68,7 @@
 
 .membership-pages
   :where(a, button, input, textarea, select):focus-visible {
-  outline: 2px solid var(--mhc-trail);
+  outline: 2px solid var(--input-border-focus);
   outline-offset: 4px;
 }
 
@@ -69,8 +82,12 @@
 .membership-pages .membership-surface {
   background: var(--membership-surface);
   border: 1px solid var(--membership-border);
-  border-radius: var(--mhc-radius);
-  box-shadow: 0 4px 18px rgb(6 56 45 / 5%);
+  border-radius: 20px;
+  box-shadow:
+    var(--glass-highlight),
+    var(--glass-shadow);
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
 }
 
 /* Membership-specific actions */
@@ -82,7 +99,7 @@
   justify-content: center;
   gap: 10px;
   border: 1px solid transparent;
-  border-radius: 999px;
+  border-radius: 12px;
   padding: 12px 24px;
   font-size: 0.875rem;
   font-weight: 700;
@@ -97,25 +114,56 @@
     transform 200ms ease;
 }
 
+/* Primary actions */
+
 .membership-pages .membership-button-primary {
-  background: var(--mhc-trail);
-  color: var(--mhc-snow);
+  background: var(--btn-primary-bg);
+  color: #ffffff;
+  box-shadow: var(--btn-primary-shadow);
 }
 
-.membership-pages .membership-button-primary:hover {
-  background: var(--mhc-forest);
-  box-shadow: 0 6px 18px rgb(6 56 45 / 15%);
+.membership-pages
+  .membership-button-primary:not(:disabled):not([aria-disabled="true"]):hover {
+  background: var(--btn-primary-hover);
+  transform: translateY(-1px);
 }
+
+/* Keep white button text readable in dark mode */
+
+[data-theme="dark"]
+  .membership-pages .membership-button-primary {
+  background: linear-gradient(
+    135deg,
+    #205717,
+    #2e641b
+  );
+}
+
+[data-theme="dark"]
+  .membership-pages
+  .membership-button-primary:not(:disabled):not([aria-disabled="true"]):hover {
+  background: linear-gradient(
+    135deg,
+    #276b1c,
+    #337322
+  );
+}
+
+/* Secondary actions */
 
 .membership-pages .membership-button-outline {
-  background: transparent;
-  border-color: var(--mhc-trail);
-  color: var(--mhc-trail);
+  background: var(--glass-bg);
+  border-color: var(--glass-border);
+  color: var(--text-primary);
 }
 
-.membership-pages .membership-button-outline:hover {
-  background: var(--membership-soft-green);
+.membership-pages
+  .membership-button-outline:not(:disabled):not([aria-disabled="true"]):hover {
+  background: var(--glass-bg-hover);
+  border-color: var(--glass-border-hover);
 }
+
+/* Actions on permanently dark surfaces */
 
 .membership-pages .membership-button-light {
   background: rgb(255 255 255 / 6%);
@@ -123,7 +171,8 @@
   color: var(--mhc-snow);
 }
 
-.membership-pages .membership-button-light:hover {
+.membership-pages
+  .membership-button-light:not(:disabled):not([aria-disabled="true"]):hover {
   background: rgb(255 255 255 / 14%);
   border-color: var(--mhc-snow);
 }
@@ -131,6 +180,8 @@
 .membership-pages .membership-button-light:focus-visible {
   outline-color: var(--mhc-neon);
 }
+
+/* Interaction states */
 
 .membership-pages button:enabled {
   cursor: pointer;
@@ -140,6 +191,8 @@
 .membership-pages .membership-button[aria-disabled="true"] {
   cursor: not-allowed;
   opacity: 0.55;
+  transform: none;
+  box-shadow: none;
 }
 
 /* Motion preferences */
@@ -156,15 +209,22 @@
 }
 
 /* ========================================
-   Membership hero
+   Membership hero — Shared glass theme
    ======================================== */
 
 .membership-pages .membership-hero {
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  background: var(--mhc-gradient-hero);
-  color: var(--mhc-snow);
+  background:
+    radial-gradient(
+      ellipse at 85% 20%,
+      var(--mesh-1),
+      transparent 65%
+    ),
+    var(--bg-canvas);
+  color: var(--text-primary);
+  border-bottom: 1px solid var(--glass-border);
 }
 
 /* Subtle brand texture */
@@ -175,18 +235,24 @@
   inset: 0;
   z-index: -1;
   background-image: url("/brand/grain.svg");
-  opacity: 0.055;
+  opacity: 0.035;
   pointer-events: none;
 }
 
-/* Decorative artwork */
+/* Decorative mountain artwork */
 
 .membership-pages .membership-hero-art {
   position: absolute;
   inset: 0 0 0 auto;
   z-index: -3;
   width: min(85%, 1320px);
+  opacity: 0.24;
   pointer-events: none;
+}
+
+[data-theme="dark"]
+  .membership-pages .membership-hero-art {
+  opacity: 0.85;
 }
 
 .membership-pages .membership-hero-art svg {
@@ -195,7 +261,7 @@
   height: 100%;
 }
 
-/* Keep the text readable over the artwork */
+/* Blend artwork into the active theme */
 
 .membership-pages .membership-hero::after {
   content: "";
@@ -205,13 +271,13 @@
   background:
     linear-gradient(
       90deg,
-      var(--mhc-night),
-      transparent 85%
+      var(--bg-canvas) 8%,
+      transparent 100%
     ),
     linear-gradient(
       to top,
-      var(--mhc-night),
-      transparent 40%
+      var(--bg-canvas),
+      transparent 45%
     );
   pointer-events: none;
 }
@@ -220,59 +286,123 @@
 
 .membership-pages .membership-hero-content {
   position: relative;
-  padding-block: 48px 80px;
+  padding-block: 40px 64px;
 }
 
 .membership-pages .membership-hero-copy {
-  max-width: 600px;
+  width: fit-content;
+  max-width: 680px;
+  padding: clamp(24px, 4vw, 44px);
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: 24px;
+  box-shadow:
+    var(--glass-highlight),
+    var(--glass-shadow);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
 }
 
-.membership-pages .membership-hero-kicker {
+/* Theme-aware club branding */
+
+.membership-pages .membership-hero-brand {
   display: flex;
   align-items: center;
-  gap: 12px;
-  margin-bottom: 16px;
-  color: var(--mhc-stone);
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.25em;
-  text-transform: uppercase;
+  margin-bottom: 24px;
 }
 
-.membership-pages .membership-hero-kicker svg {
-  color: var(--mhc-summit);
+.membership-pages .membership-hero-logo {
+  display: block;
+  width: auto;
+  height: 64px;
+  max-width: 100%;
+  object-fit: contain;
+  object-position: left center;
+}
+
+.membership-pages .membership-hero-logo-dark {
+  display: none;
+}
+
+[data-theme="dark"]
+  .membership-pages .membership-hero-logo-light {
+  display: none;
+}
+
+[data-theme="dark"]
+  .membership-pages .membership-hero-logo-dark {
+  display: block;
+}
+
+/* Smaller branding on internal membership pages */
+
+.membership-pages
+  .membership-hero-compact
+  .membership-hero-logo {
+  height: 48px;
+}
+
+.membership-pages
+  .membership-hero-compact
+  .membership-hero-brand {
+  margin-bottom: 16px;
 }
 
 .membership-pages .membership-hero h1 {
   margin: 0;
-  color: var(--mhc-snow);
+  color: var(--text-primary);
   font-size: clamp(2.4rem, 5vw, 4.5rem);
   font-weight: 900;
   line-height: 1.08;
-  letter-spacing: -0.5px;
+  letter-spacing: -0.035em;
 }
 
 .membership-pages .membership-hero-description {
-  max-width: 480px;
-  margin-top: 24px;
-  color: var(--mhc-mist);
+  max-width: 540px;
+  margin-top: 20px;
+  color: var(--text-secondary);
   font-size: clamp(1rem, 1.4vw, 1.125rem);
   font-weight: 400;
-  line-height: 1.7;
+  line-height: 1.75;
 }
 
 .membership-pages .membership-hero-actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 16px;
-  margin-top: 32px;
+  gap: 12px;
+  margin-top: 28px;
+}
+
+/* Theme-aware hero actions */
+
+.membership-pages
+  .membership-hero
+  .membership-button-light {
+  background: var(--glass-bg-strong);
+  border-color: var(--glass-border);
+  color: var(--text-primary);
+  box-shadow: var(--glass-highlight);
+}
+
+.membership-pages
+  .membership-hero
+  .membership-button-light:hover {
+  background: var(--glass-bg-hover);
+  border-color: var(--glass-border-hover);
+  box-shadow: var(--glass-shadow);
+}
+
+.membership-pages
+  .membership-hero
+  .membership-button-light:focus-visible {
+  outline-color: var(--input-border-focus);
 }
 
 /* Breadcrumb navigation */
 
 .membership-pages .membership-breadcrumb {
-  margin-bottom: 40px;
+  margin-bottom: 28px;
 }
 
 .membership-pages .membership-breadcrumb ol {
@@ -289,48 +419,54 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  color: var(--mhc-stone);
+  color: var(--text-muted);
   font-size: 0.8125rem;
 }
 
 .membership-pages .membership-breadcrumb a {
-  color: var(--mhc-stone);
+  color: var(--text-secondary);
   text-decoration: none;
   transition: color 200ms ease;
 }
 
 .membership-pages .membership-breadcrumb a:hover {
-  color: var(--mhc-snow);
+  color: var(--brand-accent-text);
   text-decoration: underline;
 }
 
 .membership-pages .membership-breadcrumb a:focus-visible {
-  outline-color: var(--mhc-neon);
+  outline-color: var(--input-border-focus);
 }
 
 .membership-pages
   .membership-breadcrumb
   [aria-current="page"] {
-  color: var(--mhc-snow);
+  color: var(--text-primary);
   font-weight: 700;
 }
 
-/* Compact hero for profile and edit pages */
+/* Compact hero for internal membership pages */
 
 .membership-pages
   .membership-hero-compact
   .membership-hero-content {
-  padding-block: 32px 48px;
+  padding-block: 24px 40px;
+}
+
+.membership-pages
+  .membership-hero-compact
+  .membership-hero-copy {
+  padding: clamp(20px, 3vw, 32px);
 }
 
 .membership-pages .membership-hero-compact h1 {
-  font-size: clamp(2rem, 4vw, 3.5rem);
+  font-size: clamp(2rem, 4vw, 3.25rem);
 }
 
 .membership-pages
   .membership-hero-compact
   .membership-breadcrumb {
-  margin-bottom: 24px;
+  margin-bottom: 20px;
 }
 
 /* Decorative trail animation */
@@ -349,45 +485,60 @@
 
 @media (max-width: 767px) {
   .membership-pages .membership-hero-content {
-    padding-block: 32px 120px;
+    padding-block: 24px 40px;
   }
 
   .membership-pages .membership-hero-art {
     inset: auto 0 0;
     width: 100%;
-    height: 70%;
+    height: 80%;
   }
 
   .membership-pages .membership-hero::after {
     background:
       linear-gradient(
         to bottom,
-        var(--mhc-night) 15%,
-        transparent 85%
+        var(--bg-canvas),
+        transparent 100%
       ),
       linear-gradient(
         to top,
-        var(--mhc-night),
+        var(--bg-canvas),
         transparent 30%
       );
   }
 
   .membership-pages .membership-breadcrumb {
-    margin-bottom: 32px;
-  }
-
-  .membership-pages .membership-hero-kicker {
-    letter-spacing: 0.18em;
+    margin-bottom: 20px;
   }
 
   .membership-pages .membership-hero-copy {
+    width: 100%;
     max-width: 100%;
+    padding: 24px;
+    border-radius: 20px;
+  }
+
+  .membership-pages .membership-hero-logo {
+    height: 52px;
+  }
+
+  .membership-pages .membership-hero-brand {
+    margin-bottom: 20px;
+  }
+
+  .membership-pages .membership-hero h1 {
+    font-size: clamp(2rem, 8vw, 3rem);
+  }
+
+  .membership-pages .membership-hero-actions {
+    align-items: stretch;
   }
 
   .membership-pages
     .membership-hero-compact
     .membership-hero-content {
-    padding-block: 32px 64px;
+    padding-block: 20px 32px;
   }
 }
 

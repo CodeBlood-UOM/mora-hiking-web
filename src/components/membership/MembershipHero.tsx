@@ -1,6 +1,7 @@
+import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { ChevronRight, MountainSnow } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 
 interface Breadcrumb {
   label: string;
@@ -201,14 +202,24 @@ export default function MembershipHero({
           </nav>
         )}
 
-        <div className="membership-hero-copy">
-          <p className="membership-hero-kicker">
-            <MountainSnow
-              size={20}
-              aria-hidden="true"
+        <div className="membership-hero-copy mhc-fade-up">
+          <div className="membership-hero-brand">
+            <Image
+              src="/brand/logo-color.png"
+              alt="Mora Hiking Club"
+              width={160}
+              height={80}
+              className="membership-hero-logo membership-hero-logo-light"
             />
-            Mora Hiking Club
-          </p>
+
+            <Image
+              src="/brand/logo-white.png"
+              alt="Mora Hiking Club"
+              width={160}
+              height={80}
+              className="membership-hero-logo membership-hero-logo-dark"
+            />
+          </div>
 
           <h1>{title}</h1>
 

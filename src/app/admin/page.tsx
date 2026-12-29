@@ -6,6 +6,7 @@ import Link from "next/link";
 import { api } from "@/lib/api";
 import { useAuth } from "@/hooks/useAuth";
 import AdminAchievementsPanel from "@/components/achievements/AdminAchievementsPanel";
+import AdminMembersPanel from "@/components/admin/AdminMembersPanel";
 import AchievementHero from "@/components/achievements/AchievementHero";
 import Button from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
@@ -318,58 +319,10 @@ export default function AdminDashboard() {
           </section>
         )}
 
-        {/* Member administration */}
-        {activeTab === "members" && (
-          <Card>
-            <p className="text-xs font-semibold uppercase tracking-widest text-earth">
-              Membership Administration
-            </p>
-
-            <h2 className="mt-2 text-2xl font-bold">
-              Member Management
-            </h2>
-
-            <p className="mt-3 text-sm text-deep/70">
-              Manage member accounts and membership activation.
-            </p>
-
-            <div
-              role="status"
-              className="mt-6 rounded-xl border border-amber-200 bg-amber-50 p-5 text-sm text-amber-900"
-            >
-              Member management is currently unavailable.
-              The membership administration API is not connected.
-            </div>
-
-            <div className="mt-6 overflow-x-auto rounded-xl border border-forest/10">
-              <table className="w-full text-left text-sm">
-                <thead className="bg-forest/5">
-                  <tr>
-                    <th scope="col" className="p-4">Member Name</th>
-                    <th scope="col" className="p-4">Email</th>
-                    <th scope="col" className="p-4">Status</th>
-                    <th scope="col" className="p-4">Action</th>
-                  </tr>
-                </thead>
-
-                <tbody>
-                  <tr>
-                    <td
-                      colSpan={4}
-                      className="p-8 text-center text-deep/70"
-                    >
-                      Member records are not available yet.
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-
-            <Button disabled className="mt-5">
-              Activate Member
-            </Button>
-          </Card>
-        )}
+       {/* Member administration */}
+       {activeTab === "members" && (
+  <AdminMembersPanel />
+)}
 
         {/* Achievement administration */}
         {activeTab === "achievements" && (

@@ -1,34 +1,28 @@
+/* ============================================================================
+ * MORA HIKING CLUB — EDIT MEMBER PROFILE PAGE (/membership/profile/edit)
+ * ----------------------------------------------------------------------------
+ * Target path in mora-hiking-web: src/app/membership/profile/edit/page.tsx
+ * Folder: 04-membership-sihari
+ *
+ * Uses standardized <Input />, <Button />, and <Card variant="strong" /> so
+ * form controls match every other page in Light & Dark modes.
+ * ============================================================================ */
+
 "use client";
 
 import Link from "next/link";
-import { useRef, useState } from "react";
-
-import {
-  ArrowLeft,
-  CheckCircle2,
-  CircleAlert,
-  GraduationCap,
-  HeartPulse,
-  IdCard,
-  LoaderCircle,
-  LockKeyhole,
-  Save,
-  ShieldCheck,
-  UserRound,
-} from "lucide-react";
-
-import MembershipHero from "@/components/membership/MembershipHero";
-
+import { useRef, useState, type FormEvent } from "react";
+import { CheckCircle2, Save } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useMemberProfile } from "@/hooks/useMemberProfile";
-
 import { ApiError } from "@/lib/api";
 import { persistMemberProfile } from "@/lib/member-profile-service";
 import { MEMBERSHIP_STATUS_INFO } from "@/lib/membership-status";
-
-import MemberProfileSkeleton from "@/components/membership/MemberProfileSkeleton";
 import MemberProfileFeedback from "@/components/membership/MemberProfileFeedback";
-
+import MemberProfileSkeleton from "@/components/membership/MemberProfileSkeleton";
+import Button, { buttonClasses } from "@/components/ui/Button";
+import Card from "@/components/ui/Card";
+import Input from "@/components/ui/Input";
 import type {
   MemberProfile,
   MemberProfileUpdate,
@@ -38,120 +32,7 @@ type ProfileForm = {
   [Key in keyof MemberProfileUpdate]: string;
 };
 
-const INPUT_CLASS = "membership-edit-input";
-
-const READ_ONLY_CLASS =
-  "membership-edit-input membership-edit-input-readonly";
-
-type ProfileFieldProps = {
-  name: keyof ProfileForm;
-  label: string;
-  value: string;
-  onChange: (
-    name: keyof ProfileForm,
-    value: string,
-  ) => void;
-  type?: string;
-  maxLength?: number;
-  required?: boolean;
-  autoComplete?: string;
-  placeholder?: string;
-};
-
-function ProfileField({
-  name,
-  label,
-  value,
-  onChange,
-  type = "text",
-  maxLength,
-  required = false,
-  autoComplete,
-  placeholder,
-}: ProfileFieldProps) {
-  return (
-    <div className="membership-edit-field">
-      <label
-        htmlFor={name}
-        className="membership-edit-label"
-      >
-        {label}
-
-        {required && (
-          <span
-            className="membership-edit-required"
-            aria-hidden="true"
-          >
-            *
-          </span>
-        )}
-      </label>
-
-      <input
-        id={name}
-        name={name}
-        type={type}
-        value={value}
-        onChange={(event) =>
-          onChange(name, event.target.value)
-        }
-        required={required}
-        maxLength={maxLength}
-        minLength={required ? 2 : undefined}
-        autoComplete={autoComplete}
-        placeholder={placeholder}
-        className={INPUT_CLASS}
-      />
-    </div>
-  );
-}
-
-function ReadOnlyField({
-  name,
-  label,
-  value,
-}: {
-  name: string;
-  label: string;
-  value: string;
-}) {
-  return (
-    <div className="membership-edit-field">
-      <label
-        htmlFor={name}
-        className="membership-edit-label"
-      >
-        {label}
-      </label>
-
-      <div className="membership-edit-readonly-wrapper">
-        <input
-          id={name}
-          value={value || "Not provided"}
-          readOnly
-          aria-describedby={`${name}-help`}
-          className={READ_ONLY_CLASS}
-        />
-
-        <LockKeyhole
-          size={16}
-          aria-hidden="true"
-        />
-      </div>
-
-      <p
-        id={`${name}-help`}
-        className="membership-edit-field-help"
-      >
-        This information cannot be changed here.
-      </p>
-    </div>
-  );
-}
-
-function toProfileForm(
-  profile: MemberProfile,
-): ProfileForm {
+function toProfileForm(profile: MemberProfile): ProfileForm {
   return {
     full_name: profile.full_name,
     phone: profile.phone ?? "",
@@ -159,10 +40,8 @@ function toProfileForm(
     department: profile.department ?? "",
     batch: profile.batch ?? "",
     date_of_birth: profile.date_of_birth ?? "",
-    emergency_contact_name:
-      profile.emergency_contact_name ?? "",
-    emergency_contact_phone:
-      profile.emergency_contact_phone ?? "",
+    emergency_contact_name: profile.emergency_contact_name ?? "",
+    emergency_contact_phone: profile.emergency_contact_phone ?? "",
   };
 }
 
@@ -172,26 +51,16 @@ function optionalValue(value: string): string | null {
 
 function isValidPhone(value: string): boolean {
   const trimmed = value.trim();
-
   if (!trimmed) return true;
-
-  const digits = trimmed
-    .replace(/^\+/, "")
-    .replace(/[ -]/g, "");
-
-  return (
-    trimmed.length <= 30 &&
-    /^[0-9]{7,15}$/.test(digits)
-  );
+  const digits = trimmed.replace(/^\+/, "").replace(/[ -]/g, "");
+  return trimmed.length <= 30 && /^[0-9]{7,15}$/.test(digits);
 }
 
 function getTodayDate(): string {
   const today = new Date();
-
   const year = today.getFullYear();
   const month = String(today.getMonth() + 1).padStart(2, "0");
   const day = String(today.getDate()).padStart(2, "0");
-
   return `${year}-${month}-${day}`;
 }
 
@@ -223,7 +92,7 @@ export default function EditMembershipProfilePage() {
   }
 
   if (!profile) {
-    return <MemberProfileSkeleton variant="edit" />;
+    return <MemberProfileSkeleton />;
   }
 
   return (
@@ -236,51 +105,34 @@ export default function EditMembershipProfilePage() {
   );
 }
 
-type EditProfileFormProps = {
-  initialProfile: MemberProfile;
-  token: string | null;
-  isPreview: boolean;
-};
-
 function EditProfileForm({
   initialProfile,
   token,
   isPreview,
-}: EditProfileFormProps) {
-  const [member, setMember] =
-    useState<MemberProfile>(initialProfile);
-
-  const [form, setForm] =
-    useState<ProfileForm>(() =>
-      toProfileForm(initialProfile)
-    );
-
+}: {
+  initialProfile: MemberProfile;
+  token: string | null;
+  isPreview: boolean;
+}) {
+  const [member, setMember] = useState<MemberProfile>(initialProfile);
+  const [form, setForm] = useState<ProfileForm>(() =>
+    toProfileForm(initialProfile)
+  );
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
   const [isSaving, setIsSaving] = useState(false);
 
   const savingRef = useRef(false);
 
-function handleChange(
-  name: keyof ProfileForm,
-  value: string,
-) {
-  if (savingRef.current) return;
-
-  setForm((previous) => ({
-      ...previous,
-      [name]: value,
-    }));
-
+  function handleChange(name: keyof ProfileForm, value: string) {
+    if (savingRef.current) return;
+    setForm((previous) => ({ ...previous, [name]: value }));
     setError("");
     setMessage("");
   }
 
-  async function handleSubmit(
-    event: React.FormEvent<HTMLFormElement>,
-  ) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-
     if (savingRef.current) return;
 
     setError("");
@@ -289,9 +141,7 @@ function handleChange(
     const fullName = form.full_name.trim();
 
     if (fullName.length < 2 || fullName.length > 120) {
-      setError(
-        "Full name must contain between 2 and 120 characters.",
-      );
+      setError("Full name must contain between 2 and 120 characters.");
       return;
     }
 
@@ -301,16 +151,11 @@ function handleChange(
     }
 
     if (!isValidPhone(form.emergency_contact_phone)) {
-      setError(
-        "Please enter a valid emergency contact phone number.",
-      );
+      setError("Please enter a valid emergency contact phone number.");
       return;
     }
 
-    if (
-      form.date_of_birth &&
-      form.date_of_birth >= getTodayDate()
-    ) {
+    if (form.date_of_birth && form.date_of_birth >= getTodayDate()) {
       setError("Date of birth must be in the past.");
       return;
     }
@@ -322,67 +167,57 @@ function handleChange(
       department: optionalValue(form.department),
       batch: optionalValue(form.batch),
       date_of_birth: optionalValue(form.date_of_birth),
-      emergency_contact_name: optionalValue(
-        form.emergency_contact_name,
-      ),
-      emergency_contact_phone: optionalValue(
-        form.emergency_contact_phone,
-      ),
+      emergency_contact_name: optionalValue(form.emergency_contact_name),
+      emergency_contact_phone: optionalValue(form.emergency_contact_phone),
     };
 
     savingRef.current = true;
     setIsSaving(true);
 
     try {
-      const updatedMember = await persistMemberProfile(
-        member,
-        updates,
-        token,
-      );
-
+      const updatedMember = await persistMemberProfile(member, updates, token);
       setMember(updatedMember);
       setForm(toProfileForm(updatedMember));
-
       setMessage(
         isPreview
           ? "Your sample profile changes have been saved in this browser."
-          : "Your profile changes have been saved successfully!",
+          : "Your profile changes have been saved successfully!"
       );
     } catch (error) {
       if (error instanceof ApiError) {
         if (error.status === 401) {
           setError(
-            "Your session has expired. Please sign in again before updating your profile.",
+            "Your session has expired. Please sign in again before updating your profile."
           );
         } else if (error.status === 403) {
           setError(
-            "Your account does not have permission to update this profile.",
+            "Your account does not have permission to update this profile."
           );
         } else if (error.status === 404) {
           setError(
-            "Your member profile could not be found.",
+            "Your member profile could not be found."
           );
         } else if (error.status === 422) {
           setError(
             error.message ||
-              "Please check the information you entered.",
+              "Please check the information you entered."
           );
         } else if (error.status >= 500) {
           setError(
-            "The server is temporarily unable to save your profile. Please try again.",
+            "The server is temporarily unable to save your profile. Please try again."
           );
         } else {
           setError(
-            "Unable to save your profile. Please try again.",
+            "Unable to save your profile. Please try again."
           );
         }
       } else if (error instanceof TypeError) {
         setError(
-          "Unable to connect to the server. Please check your connection and try again.",
+          "Unable to connect to the server. Please check your connection and try again."
         );
       } else {
         setError(
-          "Unable to save your profile. Please check your information and try again.",
+          "Unable to save your profile. Please check your information and try again."
         );
       }
     } finally {
@@ -392,439 +227,329 @@ function handleChange(
   }
 
   const membership = member.membership;
-
   const statusInfo = membership
     ? MEMBERSHIP_STATUS_INFO[membership.membership_status]
     : {
         label: "Not registered",
+        badgeClass:
+          "border border-[var(--glass-border)] bg-[var(--bg-subtle)] text-[var(--text-secondary)]",
       };
 
-  const recordedStatus = membership?.membership_status;
-
-  const statusTone = isPreview
-    ? "warning"
-    : recordedStatus === "ACTIVE"
-      ? "success"
-      : recordedStatus === "PENDING"
-        ? "warning"
-        : recordedStatus === "REJECTED" ||
-            recordedStatus === "CANCELLED" ||
-            recordedStatus === "EXPIRED"
-          ? "danger"
-          : "neutral";
-
   return (
-    <>
-      <MembershipHero
-        compact
-        title="Edit Your Profile"
-        description="Keep your personal, university and emergency contact details up to date for your next adventure."
-        breadcrumbs={[
-          {
-            label: "Membership",
-            href: "/membership",
-          },
-          {
-            label: "My Profile",
-            href: "/membership/profile",
-          },
-          {
-            label: "Edit Profile",
-          },
-        ]}
-      >
-        {isSaving ? (
-          <span
-            aria-disabled="true"
-            className="membership-button membership-button-light membership-edit-disabled-link"
+    <div className="min-h-screen px-4 py-10 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-3xl space-y-6">
+        {/* Breadcrumb */}
+        <nav
+          aria-label="Breadcrumb"
+          className="flex flex-wrap items-center gap-2 text-xs text-[var(--text-muted)]"
+        >
+          <Link
+            href="/membership"
+            className="transition hover:text-[var(--brand-accent-text)]"
           >
-            <ArrowLeft
-              size={17}
-              aria-hidden="true"
-            />
-
-            Back to Profile
-          </span>
-        ) : (
+            Membership
+          </Link>
+          <span aria-hidden="true">/</span>
           <Link
             href="/membership/profile"
-            className="membership-button membership-button-light"
+            className="transition hover:text-[var(--brand-accent-text)]"
           >
-            <ArrowLeft
-              size={17}
-              aria-hidden="true"
-            />
-
-            Back to Profile
+            My Profile
           </Link>
-        )}
-      </MembershipHero>
+          <span aria-hidden="true">/</span>
+          <span className="font-bold text-[var(--brand-accent-text)]">
+            Edit Profile
+          </span>
+        </nav>
 
-      <div className="membership-container membership-edit-content">
-        {isPreview && (
-          <div className="membership-preview-notice">
-            <strong>Development preview.</strong>{" "}
-            Changes are saved in this browser only
-            and are not connected to the live database.
-          </div>
-        )}
-
-        <div className="membership-edit-intro">
-          <p className="membership-kicker">
-            Account settings
+        {/* Page Heading */}
+        <div>
+          <p className="text-xs font-extrabold uppercase tracking-[0.22em] text-[var(--brand-accent-text)]">
+            Account Settings
           </p>
-
-          <h2 className="membership-section-title">
-            Your Information
-          </h2>
-
-          <p className="membership-muted">
-            Review your details and update the information
-            below. Fields marked with an asterisk are required.
+          <h1 className="mt-1.5 text-3xl font-black tracking-tight text-[var(--text-primary)] sm:text-4xl">
+            Edit Your Profile
+          </h1>
+          <p className="mt-2 text-sm text-[var(--text-secondary)]">
+            Keep your personal, academic, and trail emergency contact details up
+            to date.
           </p>
         </div>
 
-        <form
-          onSubmit={handleSubmit}
-          aria-busy={isSaving}
-        >
-          <fieldset
-            disabled={isSaving}
-            className="membership-edit-fieldset"
-          >
-            <div className="membership-edit-grid">
-              {/* Editable information */}
-              <div className="membership-profile-panels">
-                {/* Personal information */}
-                <section className="membership-surface membership-profile-panel">
-                  <div className="membership-profile-panel-header">
-                    <div className="membership-profile-panel-icon">
-                      <UserRound
-                        size={23}
-                        aria-hidden="true"
-                      />
-                    </div>
+        {isPreview && (
+          <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-xs font-medium text-amber-900 dark:text-amber-200">
+            Development preview — changes are saved in this browser only.
+          </div>
+        )}
 
-                    <div>
-                      <h3>Personal Information</h3>
+        {/* Standardized Frosted Glass Form */}
+        <Card variant="strong" className="p-6 sm:p-8">
+          <form onSubmit={handleSubmit} aria-busy={isSaving}>
+            <fieldset disabled={isSaving} className="min-w-0 space-y-8">
+              {/* Personal Information */}
+              <section className="space-y-5">
+                <div>
+                  <h2 className="text-lg font-black text-[var(--text-primary)]">
+                    Personal Information
+                  </h2>
+                  <p className="mt-0.5 text-sm text-[var(--text-secondary)]">
+                    Update your primary contact details.
+                  </p>
+                </div>
 
-                      <p>
-                        Update your personal and contact
-                        details.
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="membership-edit-fields">
-                    <ProfileField
-                      name="full_name"
-                      label="Full Name"
-                      value={form.full_name}
-                      onChange={handleChange}
-                      maxLength={120}
-                      required
-                      autoComplete="name"
-                    />
-
-                    <ReadOnlyField
-                      name="email"
-                      label="Email Address"
-                      value={member.email}
-                    />
-
-                    <ProfileField
-                      name="phone"
-                      label="Phone Number"
-                      value={form.phone}
-                      onChange={handleChange}
-                      type="tel"
-                      maxLength={30}
-                      autoComplete="tel"
-                      placeholder="Optional"
-                    />
-
-                    <ProfileField
-                      name="date_of_birth"
-                      label="Date of Birth"
-                      value={form.date_of_birth}
-                      onChange={handleChange}
-                      type="date"
-                      autoComplete="bday"
-                    />
-                  </div>
-                </section>
-
-                {/* University information */}
-                <section className="membership-surface membership-profile-panel">
-                  <div className="membership-profile-panel-header">
-                    <div className="membership-profile-panel-icon">
-                      <GraduationCap
-                        size={23}
-                        aria-hidden="true"
-                      />
-                    </div>
-
-                    <div>
-                      <h3>University Information</h3>
-
-                      <p>
-                        Keep your academic details up to date.
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="membership-edit-fields">
-                    <ReadOnlyField
-                      name="university_id"
-                      label="University ID"
-                      value={member.university_id ?? ""}
-                    />
-
-                    <ProfileField
-                      name="faculty"
-                      label="Faculty"
-                      value={form.faculty}
-                      onChange={handleChange}
-                      maxLength={120}
-                      placeholder="Optional"
-                    />
-
-                    <ProfileField
-                      name="department"
-                      label="Department"
-                      value={form.department}
-                      onChange={handleChange}
-                      maxLength={120}
-                      placeholder="Optional"
-                    />
-
-                    <ProfileField
-                      name="batch"
-                      label="Batch"
-                      value={form.batch}
-                      onChange={handleChange}
-                      maxLength={20}
-                      placeholder="Optional"
-                    />
-                  </div>
-                </section>
-
-                {/* Emergency contact */}
-                <section className="membership-surface membership-profile-panel">
-                  <div className="membership-profile-panel-header">
-                    <div className="membership-profile-panel-icon">
-                      <HeartPulse
-                        size={23}
-                        aria-hidden="true"
-                      />
-                    </div>
-
-                    <div>
-                      <h3>Emergency Contact</h3>
-
-                      <p>
-                        Provide contact details for
-                        emergencies.
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="membership-edit-fields">
-                    <ProfileField
-                      name="emergency_contact_name"
-                      label="Contact Name"
-                      value={form.emergency_contact_name}
-                      onChange={handleChange}
-                      maxLength={120}
-                      placeholder="Optional"
-                    />
-
-                    <ProfileField
-                      name="emergency_contact_phone"
-                      label="Contact Phone"
-                      value={form.emergency_contact_phone}
-                      onChange={handleChange}
-                      type="tel"
-                      maxLength={30}
-                      placeholder="Optional"
-                    />
-                  </div>
-                </section>
-              </div>
-
-              {/* Read-only information sidebar */}
-              <aside className="membership-profile-sidebar">
-                <section className="membership-surface membership-profile-panel">
-                  <div className="membership-profile-panel-header">
-                    <div className="membership-profile-panel-icon">
-                      <IdCard
-                        size={23}
-                        aria-hidden="true"
-                      />
-                    </div>
-
-                    <div>
-                      <h3>Membership Information</h3>
-
-                      <p>
-                        Your registered membership record.
-                      </p>
-                    </div>
-                  </div>
-
-                  <dl className="membership-edit-overview">
-                    <div>
-                      <dt>Membership category</dt>
-
-                      <dd>
-                        {membership?.category.category_name ??
-                          "Not selected"}
-                      </dd>
-                    </div>
-
-                    <div>
-                      <dt>Recorded membership status</dt>
-
-                      <dd>
-                        <span
-                          className={`membership-profile-badge membership-profile-badge-${statusTone}`}
-                        >
-                          {isPreview
-                            ? "Sample membership"
-                            : statusInfo.label}
-                        </span>
-                      </dd>
-                    </div>
-                  </dl>
-
-                  <div className="membership-profile-overview-note">
-                    <LockKeyhole
-                      size={18}
-                      aria-hidden="true"
-                    />
-
-                    <p>
-                      Membership category and approval
-                      status are managed by the club
-                      committee and cannot be changed here.
-                    </p>
-                  </div>
-                </section>
-
-                {/* Safety information */}
-                <section className="membership-profile-adventure">
-                  <ShieldCheck
-                    size={30}
-                    aria-hidden="true"
+                <div className="grid gap-5 sm:grid-cols-2">
+                  <Input
+                    id="full_name"
+                    name="full_name"
+                    label="Full Name"
+                    value={form.full_name}
+                    onChange={(event) =>
+                      handleChange("full_name", event.target.value)
+                    }
+                    maxLength={120}
+                    minLength={2}
+                    required
+                    autoComplete="name"
                   />
 
-                  <p className="membership-profile-adventure-kicker">
-                    Adventure responsibly
-                  </p>
+                  <Input
+                    id="email"
+                    name="email"
+                    label="Email Address"
+                    value={member.email}
+                    readOnly
+                    helperText="Email cannot be changed here."
+                  />
 
-                  <h3>Safety starts with you.</h3>
+                  <Input
+                    id="phone"
+                    name="phone"
+                    label="Phone Number"
+                    type="tel"
+                    value={form.phone}
+                    onChange={(event) =>
+                      handleChange("phone", event.target.value)
+                    }
+                    maxLength={30}
+                    autoComplete="tel"
+                    placeholder="+94 77 123 4567"
+                  />
 
-                  <p>
-                    Keep your phone number and emergency
-                    contact details accurate before joining
-                    your next hike.
-                  </p>
-                </section>
-              </aside>
-            </div>
-
-            {/* Submission feedback */}
-            {error && (
-              <div
-                role="alert"
-                className="membership-edit-feedback membership-edit-feedback-error"
-              >
-                <CircleAlert
-                  size={22}
-                  aria-hidden="true"
-                />
-
-                <div>
-                  <strong>Unable to save changes</strong>
-
-                  <p>{error}</p>
+                  <Input
+                    id="date_of_birth"
+                    name="date_of_birth"
+                    label="Date of Birth"
+                    type="date"
+                    value={form.date_of_birth}
+                    onChange={(event) =>
+                      handleChange("date_of_birth", event.target.value)
+                    }
+                    autoComplete="bday"
+                  />
                 </div>
-              </div>
-            )}
+              </section>
 
-            {message && (
-              <div
-                role="status"
-                className="membership-edit-feedback membership-edit-feedback-success"
-              >
-                <CheckCircle2
-                  size={22}
-                  aria-hidden="true"
-                />
-
+              {/* University Information */}
+              <section className="space-y-5 border-t border-[var(--glass-border)] pt-7">
                 <div>
-                  <strong>Profile updated</strong>
-
-                  <p>{message}</p>
+                  <h2 className="text-lg font-black text-[var(--text-primary)]">
+                    University Information
+                  </h2>
+                  <p className="mt-0.5 text-sm text-[var(--text-secondary)]">
+                    Your academic details at the University of Moratuwa.
+                  </p>
                 </div>
-              </div>
-            )}
 
-            {/* Form actions */}
-            <div className="membership-surface membership-edit-actions">
-              <div className="membership-edit-actions-copy">
-                <h3>Ready to save?</h3>
+                <div className="grid gap-5 sm:grid-cols-2">
+                  <Input
+                    id="university_id"
+                    name="university_id"
+                    label="University ID"
+                    value={member.university_id ?? "Not provided"}
+                    readOnly
+                    helperText="Managed by club administration."
+                  />
 
-                <p>
-                  Review your information before saving
-                  your changes.
-                </p>
-              </div>
+                  <Input
+                    id="faculty"
+                    name="faculty"
+                    label="Faculty"
+                    value={form.faculty}
+                    onChange={(event) =>
+                      handleChange("faculty", event.target.value)
+                    }
+                    maxLength={120}
+                    placeholder="e.g. Engineering"
+                  />
 
-              <div className="membership-edit-action-buttons">
+                  <Input
+                    id="department"
+                    name="department"
+                    label="Department"
+                    value={form.department}
+                    onChange={(event) =>
+                      handleChange("department", event.target.value)
+                    }
+                    maxLength={120}
+                    placeholder="e.g. Computer Science & Engineering"
+                  />
+
+                  <Input
+                    id="batch"
+                    name="batch"
+                    label="Batch"
+                    value={form.batch}
+                    onChange={(event) =>
+                      handleChange("batch", event.target.value)
+                    }
+                    maxLength={20}
+                    placeholder="e.g. 22"
+                  />
+                </div>
+              </section>
+
+              {/* Emergency Contact */}
+              <section className="space-y-5 border-t border-[var(--glass-border)] pt-7">
+                <div>
+                  <h2 className="text-lg font-black text-[var(--text-primary)]">
+                    Emergency Contact
+                  </h2>
+                  <p className="mt-0.5 text-sm text-[var(--text-secondary)]">
+                    Used strictly for safety during club hikes and camps.
+                  </p>
+                </div>
+
+                <div className="grid gap-5 sm:grid-cols-2">
+                  <Input
+                    id="emergency_contact_name"
+                    name="emergency_contact_name"
+                    label="Contact Name"
+                    value={form.emergency_contact_name}
+                    onChange={(event) =>
+                      handleChange("emergency_contact_name", event.target.value)
+                    }
+                    maxLength={120}
+                    placeholder="Parent or guardian name"
+                  />
+
+                  <Input
+                    id="emergency_contact_phone"
+                    name="emergency_contact_phone"
+                    label="Contact Phone"
+                    type="tel"
+                    value={form.emergency_contact_phone}
+                    onChange={(event) =>
+                      handleChange(
+                        "emergency_contact_phone",
+                        event.target.value
+                      )
+                    }
+                    maxLength={30}
+                    placeholder="+94 71 234 5678"
+                  />
+                </div>
+              </section>
+
+              {/* Read-Only Membership Summary */}
+              <section className="space-y-4 border-t border-[var(--glass-border)] pt-7">
+                <h2 className="text-lg font-black text-[var(--text-primary)]">
+                  Membership Record
+                </h2>
+
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <div className="rounded-xl border border-[var(--glass-border)] bg-[var(--bg-subtle)] p-4">
+                    <p className="text-[11px] font-extrabold uppercase tracking-wider text-[var(--text-muted)]">
+                      Membership Category
+                    </p>
+                    <p className="mt-1.5 font-bold text-[var(--text-primary)]">
+                      {membership?.category.category_name ?? "Not selected"}
+                    </p>
+                  </div>
+
+                  <div className="rounded-xl border border-[var(--glass-border)] bg-[var(--bg-subtle)] p-4">
+                    <p className="text-[11px] font-extrabold uppercase tracking-wider text-[var(--text-muted)]">
+                      Recorded Membership Status
+                    </p>
+
+                    <span
+                      className={`mt-1.5 inline-block rounded-full px-3 py-1 text-xs font-bold ${
+                        isPreview
+                          ? "border border-amber-500/30 bg-amber-500/15 text-amber-900 dark:text-amber-300"
+                          : statusInfo.badgeClass
+                      }`}
+                    >
+                      {isPreview
+                        ? "Sample membership"
+                        : statusInfo.label}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="rounded-xl border border-[var(--glass-border)] bg-[var(--bg-subtle)] p-4 text-sm leading-relaxed text-[var(--text-secondary)]">
+                  Membership category and approval status are managed
+                  by the club committee and cannot be changed here.
+                </div>
+              </section>
+
+              {/* Feedback Banners */}
+              {error && (
+                <div
+                  role="alert"
+                  className="rounded-xl border border-red-500/30 bg-red-500/12 p-4 text-sm font-medium text-red-700 dark:text-red-300"
+                >
+                  {error}
+                </div>
+              )}
+
+              {message && (
+                <div
+                  role="status"
+                  className="flex items-center gap-2.5 rounded-xl border border-emerald-500/30 bg-emerald-500/12 p-4 text-sm font-medium text-emerald-900 dark:text-emerald-200"
+                >
+                  <CheckCircle2
+                    className="h-4 w-4 shrink-0 text-[#45AC32]"
+                    aria-hidden="true"
+                  />
+                  <span>{message}</span>
+                </div>
+              )}
+
+              {/* Standardized Form Actions */}
+              <div className="flex flex-col-reverse gap-3 border-t border-[var(--glass-border)] pt-6 sm:flex-row sm:justify-end">
                 {isSaving ? (
-                  <span
-                    aria-disabled="true"
-                    className="membership-button membership-button-outline membership-edit-disabled-link"
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="md"
+                    disabled
                   >
                     Cancel
-                  </span>
+                  </Button>
                 ) : (
                   <Link
                     href="/membership/profile"
-                    className="membership-button membership-button-outline"
+                    className={buttonClasses({
+                      variant: "outline",
+                      size: "md",
+                    })}
                   >
                     Cancel
                   </Link>
                 )}
 
-                <button
+                <Button
                   type="submit"
-                  disabled={isSaving}
-                  className="membership-button membership-button-primary"
+                  loading={isSaving}
+                  loadingText="Saving changes..."
                 >
-                  {isSaving ? (
-                    <LoaderCircle
-                      size={18}
-                      aria-hidden="true"
-                      className="motion-safe:animate-spin"
-                    />
-                  ) : (
-                    <Save
-                      size={18}
-                      aria-hidden="true"
-                    />
-                  )}
-
-                  {isSaving
-                    ? "Saving Changes..."
-                    : "Save Changes"}
-                </button>
+                  <Save className="h-4 w-4" aria-hidden="true" />
+                  <span>Save Changes</span>
+                </Button>
               </div>
-            </div>
-          </fieldset>
-        </form>
+            </fieldset>
+          </form>
+        </Card>
       </div>
-    </>
+    </div>
   );
 }

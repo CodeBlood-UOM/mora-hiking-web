@@ -1,8 +1,10 @@
+
 "use client";
 
 import { UserRoundCheck } from "lucide-react";
 
 import ApplicationFormField from "./ApplicationFormField";
+import ApplicationInformationNotice from "./ApplicationInformationNotice";
 
 import type {
   MembershipApplicationStepProps,
@@ -22,28 +24,20 @@ export default function PersonalInformationStep({
   disabled = false,
 }: PersonalInformationStepProps) {
   return (
-    <div className="membership-application-step-content">
-      <div className="membership-application-account-notice">
-        <UserRoundCheck
-          size={23}
-          aria-hidden="true"
-        />
+    <div className="space-y-6">
+      <ApplicationInformationNotice
+        icon={UserRoundCheck}
+        title="Your account information"
+      >
+        <p>
+          We have filled in the available details
+          from your account. Please check that your
+          information is correct before continuing.
+        </p>
+      </ApplicationInformationNotice>
 
-        <div>
-          <strong>
-            Your account information
-          </strong>
-
-          <p>
-            We have filled in the available details
-            from your account. Please check that your
-            information is correct before continuing.
-          </p>
-        </div>
-      </div>
-
-      <div className="membership-application-fields">
-        <div className="membership-application-field-full">
+      <div className="grid min-w-0 grid-cols-1 gap-5 sm:grid-cols-2">
+        <div className="min-w-0 sm:col-span-2">
           <ApplicationFormField
             name="full_name"
             label="Full name"
@@ -62,7 +56,7 @@ export default function PersonalInformationStep({
           />
         </div>
 
-        <div className="membership-application-field-full">
+        <div className="min-w-0 sm:col-span-2">
           <ApplicationFormField
             name="email"
             label="Email address"

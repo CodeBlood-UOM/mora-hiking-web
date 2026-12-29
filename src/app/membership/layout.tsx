@@ -1,7 +1,6 @@
+
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-
-import "@/styles/membership.css";
 
 export const metadata: Metadata = {
   title: "Membership | Mora Hiking Club",
@@ -18,7 +17,7 @@ export default function MembershipLayout({
   children: ReactNode;
 }) {
   return (
-    <div className="membership-pages">
+    <div className="isolate min-h-[80vh] break-words text-[var(--text-primary)]">
       {children}
     </div>
   );

@@ -11,7 +11,9 @@
 
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
+import MembershipHeroArtwork from "@/components/membership/MembershipHeroArtwork";
 import { ArrowRight, Info, ShieldCheck } from "lucide-react";
 import MembershipPlanCard from "@/components/membership/MembershipPlanCard";
 import MembershipPlanSkeleton from "@/components/membership/MembershipPlanSkeleton";
@@ -53,11 +55,8 @@ export default function MembershipPage() {
   return (
     <div className="min-h-screen">
       {/* Brand Dark Forest Hero */}
-      <header className="mhc-forest-hero px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -top-20 right-12 h-72 w-72 rounded-full bg-[#45AC32]/20 blur-3xl"
-        />
+      <header className="mhc-forest-hero relative isolate overflow-hidden px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
+        <MembershipHeroArtwork />
 
         <div className="relative z-10 mx-auto max-w-7xl">
           {/* Breadcrumb */}
@@ -74,6 +73,18 @@ export default function MembershipPage() {
 
           <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
             <div className="max-w-2xl space-y-3">
+              <Link href="/" className="mb-3 inline-block">
+                <Image
+                  src="/brand/logo-white.png"
+                  alt="Mora Hiking Club"
+                  width={1928}
+                  height={746}
+                  unoptimized
+                  loading="eager"
+                  className="h-auto w-[160px] object-contain sm:w-[200px]"
+                />
+              </Link>
+
               <p className="text-xs font-extrabold uppercase tracking-[0.22em] text-[#8CE67C]">
                 Mora Hiking Club &middot; MHC
               </p>

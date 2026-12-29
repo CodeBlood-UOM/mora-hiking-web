@@ -1,7 +1,10 @@
+
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { ChevronRight } from "lucide-react";
+
+import MembershipHeroArtwork from "@/components/membership/MembershipHeroArtwork";
 
 interface Breadcrumb {
   label: string;
@@ -24,172 +27,54 @@ export default function MembershipHero({
   compact = false,
 }: MembershipHeroProps) {
   return (
-    <header
-      className={`membership-hero ${
-        compact ? "membership-hero-compact" : ""
-      }`}
-    >
-      {/* Decorative mountain landscape */}
+    <header className="mhc-forest-hero relative isolate overflow-hidden text-white">
+      <MembershipHeroArtwork />
+
       <div
-        className="membership-hero-art"
-        aria-hidden="true"
+        className={`relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 ${
+          compact
+            ? "py-10 sm:py-12"
+            : "py-12 sm:py-16"
+        }`}
       >
-        <svg
-          viewBox="0 0 1000 440"
-          preserveAspectRatio="xMidYMid slice"
-          xmlns="http://www.w3.org/2000/svg"
-        >
-          {/* Moon */}
-          <circle
-            cx="755"
-            cy="110"
-            r="76"
-            fill="var(--mhc-mist)"
-            opacity=".04"
-          />
-
-          <circle
-            cx="755"
-            cy="110"
-            r="58"
-            fill="var(--mhc-mist)"
-            opacity=".08"
-          />
-
-          <circle
-            cx="755"
-            cy="110"
-            r="40"
-            fill="var(--mhc-stone)"
-            opacity=".7"
-          />
-
-          {/* Stars */}
-          {Array.from({ length: 45 }, (_, index) => (
-            <circle
-              key={index}
-              cx={400 + ((index * 137) % 590)}
-              cy={12 + ((index * 29) % 170)}
-              r={index % 7 === 0 ? 1.6 : 0.8}
-              fill="var(--mhc-snow)"
-              opacity={0.2 + (index % 5) * 0.12}
-            />
-          ))}
-
-          {/* Distant mountain range */}
-          <path
-            d="M0 440V270L120 200L230 250L370 130
-               L450 205L570 85L660 180L790 65
-               L880 160L1000 100V440Z"
-            fill="var(--mhc-forest-2)"
-          />
-
-          {/* Mountain highlights */}
-          <path
-            d="M520 135L570 85L620 138L575 118
-               L560 145L548 125Z
-               M745 110L790 65L840 118L795 95
-               L780 120L768 100Z"
-            fill="var(--mhc-stone)"
-            opacity=".3"
-          />
-
-          {/* Middle mountain range */}
-          <path
-            d="M0 440V310L160 220L290 285L430 200
-               L560 300L720 190L860 265L1000 180V440Z"
-            fill="var(--mhc-forest)"
-          />
-
-          {/* Foreground */}
-          <path
-            d="M0 440V350L180 300L350 370L510 290
-               L670 360L820 275L1000 320V440Z"
-            fill="var(--mhc-night)"
-          />
-
-          {/* Pine trees */}
-          {Array.from({ length: 14 }, (_, index) => {
-            const x = 620 + index * 29;
-            const y = 370 + (index % 3) * 15;
-            const height = 45 + (index % 5) * 12;
-
-            return (
-              <g
-                key={index}
-                transform={`translate(${x} ${y})`}
-                fill="var(--mhc-night)"
-              >
-                <path
-                  d={`M0 ${-height}
-                      L${-height * 0.25} ${-height * 0.45}
-                      L${-height * 0.15} ${-height * 0.48}
-                      L${-height * 0.35} 0
-                      L${height * 0.35} 0
-                      L${height * 0.15} ${-height * 0.48}
-                      L${height * 0.25} ${-height * 0.45}Z`}
-                />
-                <rect x="-3" y="0" width="6" height="12" />
-              </g>
-            );
-          })}
-
-          {/* Dotted hiking trail */}
-          <path
-            className="membership-hero-trail"
-            d="M420 430C510 370 570 430 650 365
-               S790 390 875 305"
-            fill="none"
-            stroke="var(--mhc-summit)"
-            strokeWidth="2"
-            strokeDasharray="5 9"
-            strokeLinecap="round"
-          />
-
-          <circle
-            cx="420"
-            cy="430"
-            r="5"
-            fill="var(--mhc-summit)"
-          />
-
-          <circle
-            cx="875"
-            cy="305"
-            r="5"
-            fill="var(--mhc-neon)"
-          />
-        </svg>
-      </div>
-
-      <div className="membership-container membership-hero-content">
         {breadcrumbs.length > 0 && (
           <nav
             aria-label="Breadcrumb"
-            className="membership-breadcrumb"
+            className="mb-5"
           >
-            <ol>
+            <ol className="flex flex-wrap items-center gap-2 text-xs text-[#A8C6BA]">
               {breadcrumbs.map((item, index) => {
                 const isLast =
                   index === breadcrumbs.length - 1;
 
                 return (
-                  <li key={`${item.label}-${index}`}>
+                  <li
+                    key={`${item.label}-${index}`}
+                    className="flex items-center gap-2"
+                  >
                     {index > 0 && (
                       <ChevronRight
-                        size={14}
+                        className="h-3.5 w-3.5"
                         aria-hidden="true"
                       />
                     )}
 
                     {item.href && !isLast ? (
-                      <Link href={item.href}>
+                      <Link
+                        href={item.href}
+                        className="transition-colors hover:text-white"
+                      >
                         {item.label}
                       </Link>
                     ) : (
                       <span
                         aria-current={
                           isLast ? "page" : undefined
+                        }
+                        className={
+                          isLast
+                            ? "font-bold text-[#8CE67C]"
+                            : undefined
                         }
                       >
                         {item.label}
@@ -202,35 +87,47 @@ export default function MembershipHero({
           </nav>
         )}
 
-        <div className="membership-hero-copy mhc-fade-up">
-          <div className="membership-hero-brand">
-            <Image
-              src="/brand/logo-color.png"
-              alt="Mora Hiking Club"
-              width={160}
-              height={80}
-              className="membership-hero-logo membership-hero-logo-light"
-            />
+        <div className="mhc-fade-up flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+          <div className="max-w-2xl">
+            <Link href="/" className="mb-5 inline-block">
+              <Image
+                src="/brand/logo-white.png"
+                alt="Mora Hiking Club"
+                width={1928}
+                height={746}
+                unoptimized
+                loading="eager"
+                className={`h-auto object-contain ${
+                  compact
+                    ? "w-[140px] sm:w-[170px]"
+                    : "w-[160px] sm:w-[200px]"
+                }`}
+              />
+            </Link>
 
-            <Image
-              src="/brand/logo-white.png"
-              alt="Mora Hiking Club"
-              width={160}
-              height={80}
-              className="membership-hero-logo membership-hero-logo-dark"
-            />
+            <p className="mb-3 text-xs font-extrabold uppercase tracking-[0.22em] text-[#8CE67C]">
+              Mora Hiking Club &middot; MHC
+            </p>
+
+            <h1
+              className={`font-black tracking-tight text-white ${
+                compact
+                  ? "text-3xl sm:text-4xl"
+                  : "text-4xl sm:text-5xl"
+              }`}
+            >
+              {title}
+            </h1>
+
+            {description && (
+              <p className="mt-3 text-sm leading-relaxed text-[#D0E2DA] sm:text-base">
+                {description}
+              </p>
+            )}
           </div>
 
-          <h1>{title}</h1>
-
-          {description && (
-            <p className="membership-hero-description">
-              {description}
-            </p>
-          )}
-
           {children && (
-            <div className="membership-hero-actions">
+            <div className="flex flex-wrap items-center gap-3">
               {children}
             </div>
           )}

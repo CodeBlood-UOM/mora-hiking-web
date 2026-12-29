@@ -1,156 +1,427 @@
 "use client";
 
-import { CalendarDays, CheckCircle2, MapPin, PhoneCall, Plus, TentTree, UsersRound } from "lucide-react";
+import { Badge, Button, Card } from "./TrailUI";
 import Link from "next/link";
 import { useState } from "react";
-import Button from "@/components/ui/Button";
-import Card from "@/components/ui/Card";
+import {
+  CalendarDays,
+  CheckCircle2,
+  MapPin,
+  PhoneCall,
+  Plus,
+  TentTree,
+  UsersRound,
+} from "lucide-react";
 import { api, ApiError } from "@/lib/api";
-import { CAMPING, type EmergencyContact, type EventSession, type HikeEvent, type MyApplication } from "@/types";
-import { Account, Login, message, Request, textLink } from "./Request";
-import { AddContact, AddSession } from "./Forms";
+import {
+  CAMPING,
+  type EmergencyContact,
+  type EventSession,
+  type HikeEvent,
+  type MyApplication,
+} from "@/types";
 import { useNow } from "./Calendar";
+import { AddContact, AddSession } from "./Forms";
+import { Account, Login, message, Request, textLink } from "./Request";
 import { isOpen, when } from "./time";
 
-function Apply({ id, token, applied }: { id: number; token: string; applied: boolean }) {
-  // We use applied for a saved application and sent for one just made on this page.
+function Apply({
+  id,
+  token,
+  applied,
+}: {
+  id: number;
+  token: string;
+  applied: boolean;
+}) {
   const [sent, setSent] = useState(false);
   const [busy, setBusy] = useState(false);
   const [expired, setExpired] = useState(false);
   const [error, setError] = useState("");
 
   async function submit() {
-    // Ignore extra clicks while we wait for the server.
     if (busy) return;
     setBusy(true);
     setError("");
     try {
-      // The URL tells the server which trip to join. The login token tells it who is applying.
-      const result = await api<MyApplication>(`/events/${id}/apply`, { method: "POST" }, token);
-      // Show success only after the server confirms this trip's ID.
+      const result = await api<MyApplication>(
+        `/events/${id}/apply`,
+        { method: "POST" },
+        token
+      );
       setSent(result.event.id === id);
     } catch (err) {
-      if (err instanceof ApiError && err.status === 401) setExpired(true);
-      else if (err instanceof ApiError && err.status === 409) {
-        // A 409 can mean the trip is full, closed or already booked by this member.
-        // Check the saved applications in case the member applied in another tab.
-        const rows = await api<MyApplication[]>("/applications/me", { cache: "no-store" }, token)
-          .catch(() => []);
-        if (rows.some(row => row.event.id === id)) setSent(true);
+      if (err instanceof ApiError && err.status === 401) {
+        setExpired(true);
+      } else if (err instanceof ApiError && err.status === 409) {
+        const rows = await api<MyApplication[]>(
+          "/applications/me",
+          { cache: "no-store" },
+          token
+        ).catch(() => []);
+        if (rows.some((row) => row.event.id === id)) setSent(true);
         else setError(err.message);
-      } else setError(message(err));
+      } else {
+        setError(message(err));
+      }
     } finally {
       setBusy(false);
     }
   }
 
-  if (expired) return <Login>Log in again</Login>;
-  if (applied || sent) return (
-    <div className="flex flex-wrap items-center gap-4">
-      <p className="trip-meta" role="status"><CheckCircle2 />{sent ? "Application submitted." : "You’ve already applied for this event."}</p>
-      <Link className={textLink} href="/events/applications">My applications</Link>
-    </div>
-  );
+  if (expired) return <Login>Sign in again</Login>;
+
+  if (applied || sent) {
+    return (
+      <div className="flex flex-wrap items-center gap-4">
+        <p
+          role="status"
+          className="inline-flex items-center gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/12 px-4 py-2.5 text-sm font-bold text-[var(--event-success)]"
+        >
+          <CheckCircle2
+            className="h-4 w-4 shrink-0 text-[#45AC32]"
+            aria-hidden="true"
+          />
+          <span>
+            {sent
+              ? "Application submitted successfully!"
+              : "You have already applied for this event."}
+          </span>
+        </p>
+        <Link className={textLink} href="/events/applications">
+          View my applications &rarr;
+        </Link>
+      </div>
+    );
+  }
+
   return (
-    <div className="grid justify-items-start gap-3">
-      {error && <p role="alert" className="trip-warning">{error}</p>}
-      <Button loading={busy} onClick={submit}>Apply to join</Button>
+    <div className="space-y-3">
+      {error && (
+        <p
+          role="alert"
+          className="rounded-xl border border-red-500/30 bg-red-500/12 px-4 py-3 text-sm font-medium text-[var(--event-danger)]"
+        >
+          {error}
+        </p>
+      )}
+      <Button
+        loading={busy}
+        loadingText="Submitting application..."
+        onClick={submit}
+      >
+        Apply to Join Event
+      </Button>
     </div>
   );
 }
 
-function Contacts({ id, token, admin }: { id: number; token: string; admin: boolean }) {
+function Contacts({
+  id,
+  token,
+  admin,
+}: {
+  id: number;
+  token: string;
+  admin: boolean;
+}) {
   const [editing, setEditing] = useState(false);
-  // Changing this key after a save reloads just the contact list.
   const [revision, setRevision] = useState(0);
-  return (
-    <div className="grid gap-5">
-      <h2><PhoneCall />Emergency contacts</h2>
-      <Request<EmergencyContact[]> key={revision} token={token} path={`/events/${id}/emergency-contacts`}>
-        {contacts => contacts.length ? contacts.map(contact => (
-          <div className="trip-stop" key={contact.kind + contact.id}>
-            <p className="trip-label">{contact.role || "Hospital"}</p>
-            <h3 className="font-bold">{contact.name}</h3>
-            {contact.address && <p className="trip-note">{contact.address}</p>}
-            {contact.phone && <a className={textLink} href={`tel:${contact.phone}`}>{contact.phone}</a>}
-          </div>
-        )) : <p>No emergency contacts listed yet.</p>}
-      </Request>
-      {admin && <>
-        <Button variant="outline" onClick={() => setEditing(!editing)}>{!editing && <Plus />}{editing ? "Cancel" : "Add contact"}</Button>
-        {editing && <AddContact id={id} token={token} saved={() => {
-          setRevision(revision + 1);
-          setEditing(false);
-        }} />}
-      </>}
-    </div>
-  );
-}
 
-// Everyone can see the trip plan. An admin can add a session while the trip is open.
-function Itinerary({ event, adminToken }: { event: HikeEvent; adminToken?: string }) {
-  const [editing, setEditing] = useState(false);
-  // After a save, a new key makes Request fetch the updated trip plan.
-  const [revision, setRevision] = useState(0);
   return (
-    <Card className="trip-panel grid content-start gap-5">
-      <h2><TentTree />Camping &amp; sessions</h2>
-      <Request<EventSession[]> key={revision} path={`/events/${event.id}/sessions`}>
-        {rows => rows.length ? rows.map(row => (
-          <article key={row.session_id} className="trip-stop">
-            <p className="trip-label">
-              {row.session_type === CAMPING ? "Camping" : "Session"}
+    <div className="space-y-5">
+      <div className="flex items-center gap-2.5">
+        <PhoneCall className="h-5 w-5 text-[#45AC32]" aria-hidden="true" />
+        <h2 className="text-xl font-black text-[var(--text-primary)]">
+          Emergency Contacts
+        </h2>
+      </div>
+
+      <Request<EmergencyContact[]>
+        key={revision}
+        token={token}
+        path={`/events/${id}/emergency-contacts`}
+      >
+        {(contacts) =>
+          contacts.length ? (
+            <div className="space-y-4">
+              {contacts.map((contact) => (
+                <div
+                  key={`${contact.kind}-${contact.id}`}
+                  className="border-l-2 border-[#45AC32] pl-4"
+                >
+                  <p className="text-xs font-extrabold uppercase tracking-wider text-[var(--brand-accent-text)]">
+                    {contact.role || "Hospital"}
+                  </p>
+                  <h3 className="mt-0.5 text-base font-bold text-[var(--text-primary)]">
+                    {contact.name}
+                  </h3>
+                  {contact.address && (
+                    <p className="mt-0.5 text-sm text-[var(--text-secondary)]">
+                      {contact.address}
+                    </p>
+                  )}
+                  {contact.phone && (
+                    <a
+                      className={`${textLink} mt-1`}
+                      href={`tel:${contact.phone}`}
+                    >
+                      {contact.phone}
+                    </a>
+                  )}
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p className="text-sm text-[var(--text-secondary)]">
+              No emergency contacts listed yet.
             </p>
-            <h3 className="mt-1 text-lg font-bold">{row.session_title}</h3>
-            <p>{row.location}</p>
-            <p className="trip-note">{when(row.start_datetime)}</p>
-            {row.end_datetime && <p className="trip-note">Until {when(row.end_datetime)}</p>}
-            <p className="mt-2 whitespace-pre-wrap">{row.description}</p>
-          </article>
-        )) : <p>No sessions or camping stays scheduled yet.</p>}
+          )
+        }
       </Request>
-      {adminToken && <>
-        <Button variant="outline" onClick={() => setEditing(!editing)}>{!editing && <Plus />}{editing ? "Cancel" : "Add session"}</Button>
-        {editing && <AddSession event={event} token={adminToken} saved={() => {
-          setRevision(revision + 1);
-          setEditing(false);
-        }} />}
-      </>}
+
+      {admin && (
+        <div className="space-y-4 border-t border-[var(--glass-border)] pt-4">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setEditing((prev) => !prev)}
+          >
+            {!editing && <Plus className="h-4 w-4" aria-hidden="true" />}
+            <span>{editing ? "Cancel" : "Add Contact"}</span>
+          </Button>
+
+          {editing && (
+            <AddContact
+              id={id}
+              token={token}
+              saved={() => {
+                setRevision((prev) => prev + 1);
+                setEditing(false);
+              }}
+            />
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Itinerary({
+  event,
+  adminToken,
+}: {
+  event: HikeEvent;
+  adminToken?: string;
+}) {
+  const [editing, setEditing] = useState(false);
+  const [revision, setRevision] = useState(0);
+
+  return (
+    <Card variant="glass" className="space-y-5 p-6 sm:p-7">
+      <div className="flex items-center gap-2.5">
+        <TentTree className="h-5 w-5 text-[#45AC32]" aria-hidden="true" />
+        <h2 className="text-xl font-black text-[var(--text-primary)]">
+          Camping &amp; Sessions
+        </h2>
+      </div>
+
+      <Request<EventSession[]>
+        key={revision}
+        path={`/events/${event.id}/sessions`}
+      >
+        {(rows) =>
+          rows.length ? (
+            <div className="space-y-5">
+              {rows.map((row) => (
+                <article
+                  key={row.session_id}
+                  className="border-l-2 border-[#45AC32] pl-4"
+                >
+                  <Badge tone={row.session_type === CAMPING ? "earth" : "brand"}>
+                    {row.session_type === CAMPING ? "Camping" : "Session"}
+                  </Badge>
+                  <h3 className="mt-2 text-base font-extrabold text-[var(--text-primary)]">
+                    {row.session_title}
+                  </h3>
+                  {row.location && (
+                    <p className="mt-1 text-sm font-medium text-[var(--text-secondary)]">
+                      {row.location}
+                    </p>
+                  )}
+                  <p className="mt-1 text-xs font-semibold text-[var(--text-muted)]">
+                    {when(row.start_datetime)}
+                    {row.end_datetime ? ` — ${when(row.end_datetime)}` : ""}
+                  </p>
+                  {row.description && (
+                    <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-[var(--text-secondary)]">
+                      {row.description}
+                    </p>
+                  )}
+                </article>
+              ))}
+            </div>
+          ) : (
+            <p className="text-sm text-[var(--text-secondary)]">
+              No sessions or camping stays scheduled yet.
+            </p>
+          )
+        }
+      </Request>
+
+      {adminToken && (
+        <div className="space-y-4 border-t border-[var(--glass-border)] pt-4">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setEditing((prev) => !prev)}
+          >
+            {!editing && <Plus className="h-4 w-4" aria-hidden="true" />}
+            <span>{editing ? "Cancel" : "Add Session"}</span>
+          </Button>
+
+          {editing && (
+            <AddSession
+              event={event}
+              token={adminToken}
+              saved={() => {
+                setRevision((prev) => prev + 1);
+                setEditing(false);
+              }}
+            />
+          )}
+        </div>
+      )}
     </Card>
   );
 }
 
-function Details({ event, token, admin = false }: { event: HikeEvent; token?: string; admin?: boolean }) {
+function Details({
+  event,
+  token,
+  admin = false,
+}: {
+  event: HikeEvent;
+  token?: string;
+  admin?: boolean;
+}) {
   const now = useNow();
-  // Only request personal application history for a signed-in user on an open trip.
   const open = isOpen(event, now);
+
   return (
-    <article className="trip-detail">
-      <Card className="trip-panel">
-        <p className="trail-kicker">{event.category || "Club event"}</p>
-        <h2 className="trip-name">{event.title}</h2>
-        <div className="trip-facts">
-          <div><MapPin /><p><span>Location</span>{event.location || "Location to be confirmed"}</p></div>
-          <div><CalendarDays /><p><span>Sri Lanka time</span>{when(event.event_date)}{event.end_datetime && " — " + when(event.end_datetime)}</p></div>
-          {event.max_participants && <div><UsersRound /><p><span>Capacity</span>{event.max_participants}</p></div>}
+    <article className="space-y-6">
+      {/* Main Event Overview Glass Card */}
+      <Card variant="strong" className="space-y-6 p-6 sm:p-9">
+        <div className="space-y-3">
+          <Badge tone="brand">{event.category || "Club Event"}</Badge>
+          <h2 className="text-3xl font-black tracking-tight text-[var(--text-primary)] sm:text-4xl">
+            {event.title}
+          </h2>
         </div>
-        {event.description && <p className="mt-5 whitespace-pre-wrap">{event.description}</p>}
-        <div className="trip-apply">
-          {!open ? <p>Applications are closed for this event.</p> : token ? (
+
+        {/* Key Logistics Grid */}
+        <div className={event.max_participants ? "grid gap-4 sm:grid-cols-3" : "grid gap-4 sm:grid-cols-2"}>
+          <div className="flex items-start gap-3 rounded-xl border border-[var(--glass-border)] bg-[var(--bg-subtle)]/70 p-4">
+            <MapPin
+              className="mt-0.5 h-5 w-5 shrink-0 text-[#45AC32]"
+              aria-hidden="true"
+            />
+            <div>
+              <p className="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">
+                Location
+              </p>
+              <p className="mt-1 text-sm font-bold text-[var(--text-primary)]">
+                {event.location || "To be confirmed"}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-start gap-3 rounded-xl border border-[var(--glass-border)] bg-[var(--bg-subtle)]/70 p-4">
+            <CalendarDays
+              className="mt-0.5 h-5 w-5 shrink-0 text-[#45AC32]"
+              aria-hidden="true"
+            />
+            <div>
+              <p className="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">
+                Sri Lanka Time
+              </p>
+              <p className="mt-1 text-sm font-bold text-[var(--text-primary)]">
+                {when(event.event_date)}
+                {event.end_datetime ? ` — ${when(event.end_datetime)}` : ""}
+              </p>
+            </div>
+          </div>
+
+          {event.max_participants && (
+            <div className="flex items-start gap-3 rounded-xl border border-[var(--glass-border)] bg-[var(--bg-subtle)]/70 p-4">
+              <UsersRound
+                className="mt-0.5 h-5 w-5 shrink-0 text-[#45AC32]"
+                aria-hidden="true"
+              />
+              <div>
+                <p className="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">
+                  Capacity
+                </p>
+                <p className="mt-1 text-sm font-bold text-[var(--text-primary)]">
+                  {event.max_participants} participants
+                </p>
+              </div>
+            </div>
+          )}
+        </div>
+
+        {event.description && (
+          <p className="whitespace-pre-wrap text-sm leading-relaxed text-[var(--text-secondary)] sm:text-base">
+            {event.description}
+          </p>
+        )}
+
+        {/* Application Action Footer */}
+        <div className="border-t border-[var(--glass-border)] pt-6">
+          {!open ? (
+            <p className="text-sm font-semibold text-[var(--text-muted)]">
+              Applications are closed for this event.
+            </p>
+          ) : token ? (
             <Request<MyApplication[]> path="/applications/me" token={token}>
-              {rows => <Apply id={event.id} token={token} applied={rows.some(row => row.event.id === event.id)} />}
+              {(rows) => (
+                <Apply
+                  id={event.id}
+                  token={token}
+                  applied={rows.some((row) => row.event.id === event.id)}
+                />
+              )}
             </Request>
-          ) : <Login>Log in to apply</Login>}
+          ) : (
+            <Login>Sign in to apply</Login>
+          )}
         </div>
       </Card>
+
+      {/* Itinerary & Emergency Contacts Split Row */}
       <div className="grid items-start gap-6 md:grid-cols-2">
         <Itinerary event={event} adminToken={admin && open ? token : undefined} />
-        <Card className="trip-panel">
-          {token ? <Contacts id={event.id} token={token} admin={admin} /> : (
-            <>
-              <h2 className="mb-4"><PhoneCall />Emergency contacts</h2>
-              <Login>Log in to view contacts</Login>
-            </>
+
+        <Card variant="glass" className="p-6 sm:p-7">
+          {token ? (
+            <Contacts id={event.id} token={token} admin={admin} />
+          ) : (
+            <div className="space-y-4">
+              <div className="flex items-center gap-2.5">
+                <PhoneCall
+                  className="h-5 w-5 text-[#45AC32]"
+                  aria-hidden="true"
+                />
+                <h2 className="text-xl font-black text-[var(--text-primary)]">
+                  Emergency Contacts
+                </h2>
+              </div>
+              <p className="text-sm text-[var(--text-secondary)]">
+                For member privacy, sign in to view trail leader and hospital
+                contact numbers.
+              </p>
+              <Login>Sign in to view contacts</Login>
+            </div>
           )}
         </Card>
       </div>
@@ -159,14 +430,23 @@ function Details({ event, token, admin = false }: { event: HikeEvent; token?: st
 }
 
 export default function EventDetails({ id }: { id: string }) {
-  // A valid event link ends in a positive whole number.
-  if (!/^[1-9]\d*$/.test(id)) return <p role="alert">Event not found.</p>;
-  // Guests can read the event and trip plan without requesting private phone numbers.
+  if (!/^[1-9]\d*$/.test(id)) {
+    return (
+      <Card variant="strong" className="py-10 text-center">
+        <p role="alert" className="text-sm font-semibold text-[var(--event-danger)]">
+          Event not found.
+        </p>
+      </Card>
+    );
+  }
+
   return (
     <Request<HikeEvent> key={id} path={`/events/${id}`}>
-      {event => (
+      {(event) => (
         <Account guest={<Details event={event} />}>
-          {(token, admin) => <Details event={event} token={token} admin={admin} />}
+          {(token, admin) => (
+            <Details event={event} token={token} admin={admin} />
+          )}
         </Account>
       )}
     </Request>

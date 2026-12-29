@@ -1,10 +1,32 @@
-﻿
+/* ============================================================================
+ * MORA HIKING CLUB — ADMIN ACHIEVEMENTS APPROVAL PANEL
+ * ----------------------------------------------------------------------------
+ * Target path in mora-hiking-web: src/components/achievements/AdminAchievementsPanel.tsx
+ * Folder: 06-achievements-leaderboard-admin-tharini
+ *
+ * Uses standardized <Textarea />, <Select />, <Button />, <Badge />, and
+ * <Card /> components so admin review controls stay clean in Light & Dark mode.
+ * ============================================================================ */
+
 "use client";
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import {
+  ArrowLeft,
+  Calendar,
+  CheckCircle2,
+  ExternalLink,
+  User as UserIcon,
+  XCircle,
+} from "lucide-react";
 import { api } from "@/lib/api";
 import { useAuth } from "@/hooks/useAuth";
+import Badge, { type BadgeTone } from "@/components/ui/Badge";
+import Button, { buttonClasses } from "@/components/ui/Button";
+import Card from "@/components/ui/Card";
+import Select from "@/components/ui/Select";
+import Textarea from "@/components/ui/Textarea";
 
 type AchievementStatus = "PENDING" | "APPROVED" | "REJECTED";
 
@@ -30,13 +52,13 @@ type PointRule = {
   is_active: boolean;
 };
 
-const statusStyles: Record<AchievementStatus, string> = {
-  PENDING: "bg-amber-100 text-amber-800",
-  APPROVED: "bg-emerald-100 text-emerald-800",
-  REJECTED: "bg-red-100 text-red-700",
+const STATUS_TONE: Record<AchievementStatus, BadgeTone> = {
+  PENDING: "warning",
+  APPROVED: "success",
+  REJECTED: "danger",
 };
 
-const filters = ["ALL", "PENDING", "APPROVED", "REJECTED"] as const;
+const FILTERS = ["ALL", "PENDING", "APPROVED", "REJECTED"] as const;
 
 export default function AdminAchievementsPanel({
   embedded = false,
@@ -49,14 +71,14 @@ export default function AdminAchievementsPanel({
   const [pointRules, setPointRules] = useState<PointRule[]>([]);
   const [filter, setFilter] = useState<string>("ALL");
   const [notes, setNotes] = useState<Record<number, string>>({});
-  const [selectedRules, setSelectedRules] =
-    useState<Record<number, number>>({});
+  const [selectedRules, setSelectedRules] = useState<Record<number, number>>(
+    {}
+  );
   const [loading, setLoading] = useState(true);
   const [reviewingId, setReviewingId] = useState<number | null>(null);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
 
-  // Load achievement submissions and active point rules.
   useEffect(() => {
     if (!token || !isAdmin) return;
 
@@ -94,13 +116,11 @@ export default function AdminAchievementsPanel({
     }
 
     void loadData();
-
     return () => {
       cancelled = true;
     };
   }, [token, isAdmin]);
 
-  // Submit an administrator's review to the backend.
   async function reviewAchievement(
     id: number,
     decision: "APPROVED" | "REJECTED"
@@ -113,10 +133,7 @@ export default function AdminAchievementsPanel({
     const achievement = achievements.find(
       (item) => item.achievement_id === id
     );
-
-    if (!achievement || achievement.achievement_status !== "PENDING") {
-      return;
-    }
+    if (!achievement || achievement.achievement_status !== "PENDING") return;
 
     const rule = pointRules.find(
       (item) => item.rule_id === selectedRules[id]
@@ -128,7 +145,6 @@ export default function AdminAchievementsPanel({
     }
 
     setReviewingId(id);
-
     try {
       const updated = await api<Achievement>(
         `/admin/achievements/${id}`,
@@ -144,25 +160,18 @@ export default function AdminAchievementsPanel({
       );
 
       setAchievements((current) =>
-        current.map((item) =>
-          item.achievement_id === id ? updated : item
-        )
+        current.map((item) => (item.achievement_id === id ? updated : item))
       );
-
-      setMessage(
-        `Achievement successfully ${decision.toLowerCase()}.`
-      );
+      setMessage(`Achievement successfully ${decision.toLowerCase()}.`);
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Review failed."
-      );
+      setError(err instanceof Error ? err.message : "Review failed.");
     } finally {
       setReviewingId(null);
     }
   }
 
   const statistics = [
-    { label: "Total Achievements", value: achievements.length },
+    { label: "Total", value: achievements.length },
     {
       label: "Pending",
       value: achievements.filter(
@@ -184,46 +193,49 @@ export default function AdminAchievementsPanel({
   ];
 
   const filteredAchievements = achievements.filter(
-    (item) =>
-      filter === "ALL" || item.achievement_status === filter
+    (item) => filter === "ALL" || item.achievement_status === filter
   );
 
   return (
-    <div className={`${embedded ? "" : "min-h-screen"} bg-[var(--mhc-mist)] text-[var(--mhc-ink)]`}>
-      <div className={embedded ? "w-full" : "mx-auto max-w-7xl px-5 py-8 md:px-8"}>
-       {!embedded && (
-  <Link
-    href="/admin"
-    className="text-sm font-semibold text-[var(--mhc-trail)] hover:underline"
-  >
-    &larr; Back to Admin Dashboard
-  </Link>
-)}
+    <div className={embedded ? "space-y-6" : "min-h-screen px-4 py-10 sm:px-6 lg:px-8"}>
+      <div className={embedded ? "space-y-6" : "mx-auto max-w-7xl space-y-6"}>
+        {!embedded && (
+          <Link
+            href="/admin"
+            className={buttonClasses({ variant: "ghost", size: "sm" })}
+          >
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+            <span>Back to Admin Dashboard</span>
+          </Link>
+        )}
 
-        <header className="mb-8 mt-6 rounded-2xl bg-[var(--mhc-forest)] p-8 text-white">
-          <p className="text-xs font-bold uppercase tracking-widest text-[var(--mhc-neon)]">
-            Mora Hiking Club
-          </p>
-
-          <h1 className="mt-3 text-3xl font-bold">
-            Achievement Approval Panel
-          </h1>
-
-          <p className="mt-2 text-sm text-[var(--mhc-stone)]">
-            Review member achievements, verify certificates and award points.
-          </p>
-        </header>
+        <Card variant="forest" className="p-6 sm:p-8">
+          <div className="relative z-10">
+            <p className="text-xs font-extrabold uppercase tracking-[0.22em] text-[#8CE67C]">
+              Mora Hiking Club Administration
+            </p>
+            <h2 className="mt-2 text-2xl font-black text-white sm:text-3xl">
+              Achievement Approval Panel
+            </h2>
+            <p className="mt-1.5 text-sm text-[#C8DED4]">
+              Verify member certificates, attach review feedback, and assign
+              official point rules.
+            </p>
+          </div>
+        </Card>
 
         {loading && (
-          <p role="status" className="mb-6 text-sm">
-            Loading achievements...
-          </p>
+          <Card variant="glass" className="py-10 text-center">
+            <p role="status" className="text-sm text-[var(--text-secondary)]">
+              Loading achievement submissions...
+            </p>
+          </Card>
         )}
 
         {error && (
           <div
             role="alert"
-            className="mb-6 rounded-xl bg-red-100 p-4 text-sm text-red-800"
+            className="rounded-xl border border-red-500/30 bg-red-500/12 p-4 text-sm font-medium text-red-700 dark:text-red-300"
           >
             {error}
           </div>
@@ -232,224 +244,221 @@ export default function AdminAchievementsPanel({
         {message && (
           <div
             role="status"
-            className="mb-6 rounded-xl bg-emerald-100 p-4 text-sm text-emerald-800"
+            className="flex items-center gap-2.5 rounded-xl border border-emerald-500/30 bg-emerald-500/12 p-4 text-sm font-medium text-emerald-900 dark:text-emerald-200"
           >
-            {message}
+            <CheckCircle2
+              className="h-4 w-4 shrink-0 text-[#45AC32]"
+              aria-hidden="true"
+            />
+            <span>{message}</span>
           </div>
         )}
 
         {!loading && (
           <>
-            <section className="mb-8 grid grid-cols-2 gap-4 lg:grid-cols-4">
+            <section className="grid grid-cols-2 gap-4 lg:grid-cols-4">
               {statistics.map((item) => (
-                <div
-                  key={item.label}
-                  className="rounded-2xl border border-[var(--mhc-stone)] bg-white p-5"
-                >
-                  <p className="text-sm">{item.label}</p>
-                  <p className="mt-2 text-3xl font-bold text-[var(--mhc-trail)]">
+                <Card key={item.label} variant="glass">
+                  <p className="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">
+                    {item.label}
+                  </p>
+                  <p className="mt-2 text-3xl font-black text-[var(--brand-accent-text)]">
                     {item.value}
                   </p>
-                </div>
+                </Card>
               ))}
             </section>
 
-            <h2 className="mb-4 text-xl font-bold">
-              Achievement Submissions
-            </h2>
+            {/* Filter Pills */}
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <h3 className="text-xl font-black text-[var(--text-primary)]">
+                Submissions
+              </h3>
 
-            <nav className="mb-6 flex flex-wrap gap-2">
-              {filters.map((status) => (
-                <button
-                  key={status}
-                  type="button"
-                  aria-pressed={filter === status}
-                  onClick={() => setFilter(status)}
-                  className={`rounded-full px-5 py-2 text-sm font-semibold ${
-                    filter === status
-                      ? "bg-[var(--mhc-forest)] text-white"
-                      : "border border-[var(--mhc-stone)] bg-white"
-                  }`}
-                >
-                  {status.charAt(0) + status.slice(1).toLowerCase()}
-                </button>
-              ))}
-            </nav>
+              <nav
+                aria-label="Filter achievement submissions"
+                className="flex flex-wrap gap-2"
+              >
+                {FILTERS.map((status) => (
+                  <button
+                    key={status}
+                    type="button"
+                    aria-pressed={filter === status}
+                    onClick={() => setFilter(status)}
+                    className={`min-h-9 rounded-full px-4 text-xs font-bold transition cursor-pointer ${
+                      filter === status
+                        ? "bg-[#06382D] text-white shadow-sm dark:bg-[#2E641B]"
+                        : "border border-[var(--glass-border)] bg-[var(--glass-bg)] text-[var(--text-secondary)] hover:border-[var(--glass-border-hover)]"
+                    }`}
+                  >
+                    {status.charAt(0) + status.slice(1).toLowerCase()}
+                  </button>
+                ))}
+              </nav>
+            </div>
 
-            <section className="grid gap-5">
-              {filteredAchievements.map((item) => (
-                <article
-                  key={item.achievement_id}
-                  className="rounded-2xl border border-[var(--mhc-stone)] bg-white p-6"
-                >
-                  <div className="flex flex-wrap justify-between gap-4">
-                    <div>
-                      <p className="text-xs font-bold uppercase tracking-wider text-[var(--mhc-trail)]">
-                        {item.achievement_type}
-                      </p>
+            {/* Review Cards */}
+            <section className="space-y-5">
+              {filteredAchievements.map((item) => {
+                const selectedRule = pointRules.find(
+                  (rule) => rule.rule_id === selectedRules[item.achievement_id]
+                );
 
-                      <h3 className="mt-2 text-xl font-bold">
-                        {item.title}
-                      </h3>
+                return (
+                  <Card
+                    key={item.achievement_id}
+                    variant="strong"
+                    className="space-y-5 p-6"
+                  >
+                    <div className="flex flex-wrap items-start justify-between gap-4">
+                      <div className="space-y-2">
+                        <Badge tone="brand">{item.achievement_type}</Badge>
+                        <h4 className="text-xl font-black text-[var(--text-primary)]">
+                          {item.title}
+                        </h4>
+                        <div className="flex flex-wrap gap-4 text-xs font-semibold text-[var(--text-muted)]">
+                          <span className="inline-flex items-center gap-1.5">
+                            <UserIcon className="h-3.5 w-3.5 text-[#45AC32]" />
+                            {item.member_name || `Member #${item.user_id}`}
+                          </span>
+                          <span className="inline-flex items-center gap-1.5">
+                            <Calendar className="h-3.5 w-3.5 text-[#45AC32]" />
+                            {item.achieved_at
+                              ? new Date(item.achieved_at).toLocaleDateString()
+                              : "Date not provided"}
+                          </span>
+                        </div>
+                      </div>
 
-                      <p className="mt-2 text-sm">
-                        Member: {item.member_name || `Member #${item.user_id}`}
-                      </p>
-
-                      <p className="mt-1 text-sm">
-                        Achievement Date:{" "}
-                        {item.achieved_at
-                          ? new Date(item.achieved_at).toLocaleDateString()
-                          : "Not provided"}
-                      </p>
+                      <Badge tone={STATUS_TONE[item.achievement_status]}>
+                        {item.achievement_status}
+                      </Badge>
                     </div>
 
-                    <span
-                      className={`h-fit rounded-full px-3 py-1 text-xs font-semibold ${statusStyles[item.achievement_status]}`}
-                    >
-                      {item.achievement_status}
-                    </span>
-                  </div>
+                    <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
+                      {item.description || "No description provided."}
+                    </p>
 
-                  <p className="mt-4 text-sm">
-                    {item.description || "No description provided."}
-                  </p>
+                    {item.certificate_url &&
+                      /^https?:\/\//i.test(item.certificate_url) && (
+                        <div>
+                          <a
+                            href={item.certificate_url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className={buttonClasses({
+                              variant: "outline",
+                              size: "sm",
+                            })}
+                          >
+                            <span>Inspect Certificate</span>
+                            <ExternalLink
+                              className="h-3.5 w-3.5"
+                              aria-hidden="true"
+                            />
+                          </a>
+                        </div>
+                      )}
 
-                  {item.certificate_url &&
-                    /^https?:\/\//i.test(item.certificate_url) && (
-                      <a
-                        href={item.certificate_url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="mt-4 inline-block rounded-full border border-[var(--mhc-trail)] px-4 py-2 text-sm font-semibold text-[var(--mhc-trail)] hover:underline"
-                      >
-                        View Certificate
-                      </a>
-                    )}
+                    {item.achievement_status === "PENDING" ? (
+                      <div className="space-y-4 border-t border-[var(--glass-border)] pt-5">
+                        <div className="grid gap-4 md:grid-cols-2">
+                          <Textarea
+                            id={`notes-${item.achievement_id}`}
+                            label="Review Notes (Optional)"
+                            rows={3}
+                            maxLength={1000}
+                            value={notes[item.achievement_id] || ""}
+                            onChange={(e) =>
+                              setNotes((current) => ({
+                                ...current,
+                                [item.achievement_id]: e.target.value,
+                              }))
+                            }
+                            placeholder="Add optional verification remarks..."
+                          />
 
-                  {item.achievement_status === "PENDING" ? (
-                    <div className="mt-6 space-y-4 border-t border-[var(--mhc-stone)] pt-5">
-                      <div>
-                        <label
-                          htmlFor={`notes-${item.achievement_id}`}
-                          className="mb-2 block text-sm font-semibold"
-                        >
-                          Review Notes
-                        </label>
+                          <div className="space-y-4">
+                            <Select
+                              id={`rule-${item.achievement_id}`}
+                              label="Point Rule (Required to Approve)"
+                              value={selectedRules[item.achievement_id] || ""}
+                              onChange={(e) =>
+                                setSelectedRules((current) => ({
+                                  ...current,
+                                  [item.achievement_id]: Number(e.target.value),
+                                }))
+                              }
+                            >
+                              <option value="">Select point rule</option>
+                              {pointRules.map((rule) => (
+                                <option key={rule.rule_id} value={rule.rule_id}>
+                                  {rule.rule_name} (+{rule.points_value} pts)
+                                </option>
+                              ))}
+                            </Select>
 
-                        <textarea
-                          id={`notes-${item.achievement_id}`}
-                          rows={3}
-                          maxLength={1000}
-                          value={notes[item.achievement_id] || ""}
-                          onChange={(e) =>
-                            setNotes((current) => ({
-                              ...current,
-                              [item.achievement_id]: e.target.value,
-                            }))
-                          }
-                          className="w-full rounded-xl border border-[var(--mhc-stone)] p-3 text-sm"
-                          placeholder="Enter review notes..."
-                        />
+                            <div className="rounded-xl border border-[var(--glass-border)] bg-[var(--bg-subtle)] p-4">
+                              <p className="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">
+                                Points to Award
+                              </p>
+                              <p className="mt-1 text-2xl font-black text-[var(--brand-accent-text)]">
+                                +{selectedRule?.points_value ?? 0} Points
+                              </p>
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="flex flex-wrap gap-3 pt-1">
+                          <Button
+                            loading={reviewingId === item.achievement_id}
+                            disabled={
+                              reviewingId !== null ||
+                              !selectedRules[item.achievement_id]
+                            }
+                            onClick={() =>
+                              reviewAchievement(item.achievement_id, "APPROVED")
+                            }
+                          >
+                            <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+                            <span>Approve</span>
+                          </Button>
+
+                          <Button
+                            variant="danger"
+                            disabled={reviewingId !== null}
+                            onClick={() =>
+                              reviewAchievement(item.achievement_id, "REJECTED")
+                            }
+                          >
+                            <XCircle className="h-4 w-4" aria-hidden="true" />
+                            <span>Reject</span>
+                          </Button>
+                        </div>
                       </div>
-
-                      <div>
-                        <label
-                          htmlFor={`rule-${item.achievement_id}`}
-                          className="mb-2 block text-sm font-semibold"
-                        >
-                          Point Rule (Required for approval)
-                        </label>
-
-                        <select
-                          id={`rule-${item.achievement_id}`}
-                          value={selectedRules[item.achievement_id] || ""}
-                          onChange={(e) =>
-                            setSelectedRules((current) => ({
-                              ...current,
-                              [item.achievement_id]: Number(e.target.value),
-                            }))
-                          }
-                          className="w-full rounded-xl border border-[var(--mhc-stone)] p-3 text-sm"
-                        >
-                          <option value="">Select point rule</option>
-
-                          {pointRules.map((rule) => (
-                            <option key={rule.rule_id} value={rule.rule_id}>
-                              {rule.rule_name} - {rule.points_value} points
-                            </option>
-                          ))}
-                        </select>
-
-                        {pointRules.length === 0 && (
-                          <p className="mt-2 text-sm text-amber-800">
-                            No active point rules are available.
-                          </p>
-                        )}
-                      </div>
-
-                      <div className="rounded-xl bg-[var(--mhc-mist)] p-4">
-                        <p className="text-sm">Points to be awarded</p>
-
-                        <p className="mt-1 text-2xl font-bold text-[var(--mhc-trail)]">
-                          +
-                          {pointRules.find(
-                            (rule) =>
-                              rule.rule_id === selectedRules[item.achievement_id]
-                          )?.points_value ?? 0}{" "}
-                          Points
+                    ) : (
+                      <div className="rounded-xl border border-[var(--glass-border)] bg-[var(--bg-subtle)]/70 p-4">
+                        <p className="text-xs font-extrabold uppercase tracking-wider text-[var(--text-muted)]">
+                          Review Outcome
+                        </p>
+                        <p className="mt-1 text-sm text-[var(--text-primary)]">
+                          {item.review_notes || "No review notes provided."}
+                        </p>
+                        <p className="mt-2 text-sm font-black text-[var(--brand-accent-text)]">
+                          Points awarded: {item.points_awarded}
                         </p>
                       </div>
-
-                      <div className="flex flex-wrap gap-3">
-                        <button
-                          type="button"
-                          disabled={
-                            reviewingId !== null ||
-                            !selectedRules[item.achievement_id]
-                          }
-                          onClick={() =>
-                            reviewAchievement(item.achievement_id, "APPROVED")
-                          }
-                          className="rounded-full bg-[var(--mhc-trail)] px-6 py-3 text-sm font-bold text-white disabled:opacity-50"
-                        >
-                          {reviewingId === item.achievement_id
-                            ? "Processing..."
-                            : "Approve"}
-                        </button>
-
-                        <button
-                          type="button"
-                          disabled={reviewingId !== null}
-                          onClick={() =>
-                            reviewAchievement(item.achievement_id, "REJECTED")
-                          }
-                          className="rounded-full bg-red-100 px-6 py-3 text-sm font-bold text-red-800 disabled:opacity-50"
-                        >
-                          Reject
-                        </button>
-                      </div>
-                    </div>
-                  ) : (
-                    <div className="mt-5 rounded-xl bg-[var(--mhc-mist)] p-4">
-                      <p className="text-sm font-semibold">Review Notes</p>
-
-                      <p className="mt-1 text-sm">
-                        {item.review_notes || "No review notes provided."}
-                      </p>
-
-                      <p className="mt-3 font-bold text-[var(--mhc-trail)]">
-                        Points awarded: {item.points_awarded}
-                      </p>
-                    </div>
-                  )}
-                </article>
-              ))}
+                    )}
+                  </Card>
+                );
+              })}
 
               {filteredAchievements.length === 0 && !error && (
-                <div className="rounded-2xl bg-white p-10 text-center">
-                  No achievements found.
-                </div>
+                <Card variant="glass" className="py-12 text-center">
+                  <p className="text-sm font-semibold text-[var(--text-secondary)]">
+                    No achievement submissions match this filter.
+                  </p>
+                </Card>
               )}
             </section>
           </>
@@ -458,4 +467,3 @@ export default function AdminAchievementsPanel({
     </div>
   );
 }
-

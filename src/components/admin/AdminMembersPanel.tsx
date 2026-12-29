@@ -25,11 +25,11 @@ const filters: StatusFilter[] = [
 ];
 
 const statusStyles: Record<MembershipStatus, string> = {
-  PENDING: "bg-amber-100 text-amber-800",
-  ACTIVE: "bg-forest/10 text-forest",
-  REJECTED: "bg-red-100 text-red-800",
-  EXPIRED: "bg-gray-100 text-gray-700",
-  CANCELLED: "bg-gray-100 text-gray-700",
+  PENDING: "bg-amber-500/15 text-amber-800 dark:text-amber-300",
+  ACTIVE: "bg-emerald-500/15 text-emerald-800 dark:text-emerald-300",
+  REJECTED: "bg-red-500/15 text-red-800 dark:text-red-300",
+  EXPIRED: "bg-[var(--bg-subtle)] text-[var(--text-secondary)]",
+  CANCELLED: "bg-[var(--bg-subtle)] text-[var(--text-secondary)]",
 };
 
 function formatMoney(value: string | number) {
@@ -243,9 +243,9 @@ export default function AdminMembersPanel() {
   if (!isAdmin) return null;
 
   return (
-    <section className="space-y-6">
+    <section className="space-y-6 text-[var(--text-primary)]">
       <div>
-        <p className="text-xs font-semibold uppercase tracking-widest text-earth">
+        <p className="text-xs font-semibold uppercase tracking-widest text-[var(--brand-earth-text)]">
           Membership Administration
         </p>
 
@@ -253,7 +253,7 @@ export default function AdminMembersPanel() {
           Member Management
         </h2>
 
-        <p className="mt-2 text-sm text-deep/70">
+        <p className="mt-2 text-sm text-[var(--text-secondary)]">
           Review membership applications and activate eligible
           memberships after payment verification.
         </p>
@@ -262,7 +262,7 @@ export default function AdminMembersPanel() {
       {message && (
         <div
           role="status"
-          className="rounded-xl border border-forest/20 bg-forest/5 p-4 text-sm text-forest"
+          className="rounded-xl border border-[var(--glass-border)] bg-[var(--bg-subtle)] p-4 text-sm text-[var(--brand-accent-text)]"
         >
           {message}
         </div>
@@ -271,7 +271,7 @@ export default function AdminMembersPanel() {
       {error && (
         <div
           role="alert"
-          className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800"
+          className="rounded-xl border border-red-500/30 bg-red-500/10 p-4 text-sm text-red-800 dark:text-red-300"
         >
           {error}
         </div>
@@ -280,12 +280,12 @@ export default function AdminMembersPanel() {
       {!loading && !error && (
         <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
           {statistics.map((item) => (
-            <Card key={item.label}>
-              <p className="text-sm text-deep/70">
+            <Card key={item.label} variant="glass">
+              <p className="text-sm text-[var(--text-secondary)]">
                 {item.label}
               </p>
 
-              <p className="mt-3 text-3xl font-bold text-forest">
+              <p className="mt-3 text-3xl font-bold text-[var(--brand-accent-text)]">
                 {item.value}
               </p>
             </Card>
@@ -293,7 +293,7 @@ export default function AdminMembersPanel() {
         </div>
       )}
 
-      <Card>
+      <Card variant="glass">
         <div className="flex flex-col gap-4 md:flex-row md:items-end">
           <div className="flex-1">
             <label
@@ -309,7 +309,7 @@ export default function AdminMembersPanel() {
               value={search}
               onChange={(event) => setSearch(event.target.value)}
               placeholder="Name, email or university ID"
-              className="min-h-11 w-full rounded-xl border border-forest/20 bg-white px-4 py-3 text-sm focus:outline-2 focus:outline-forest"
+              className="min-h-11 w-full rounded-xl border border-[var(--glass-border)] bg-[var(--bg-subtle)] text-[var(--text-primary)] px-4 py-3 text-sm focus:outline-2 focus:outline-[var(--brand-accent-text)]"
             />
           </div>
 
@@ -331,8 +331,8 @@ export default function AdminMembersPanel() {
               onClick={() => setFilter(status)}
               className={`rounded-full px-4 py-2 text-xs font-semibold transition-colors ${
                 filter === status
-                  ? "bg-forest text-white"
-                  : "bg-forest/5 text-deep hover:bg-forest/10"
+                  ? "bg-[#06382D] text-white dark:bg-[#2E641B]"
+                  : "bg-[var(--bg-subtle)] text-[var(--text-secondary)] hover:bg-[var(--glass-border)]"
               }`}
             >
               {status === "ALL" ? "All Applications" : status}
@@ -342,14 +342,14 @@ export default function AdminMembersPanel() {
       </Card>
 
       {loading ? (
-        <Card>
-          <p role="status" className="text-sm text-deep/70">
+        <Card variant="glass">
+          <p role="status" className="text-sm text-[var(--text-secondary)]">
             Loading membership applications...
           </p>
         </Card>
       ) : filteredMembers.length === 0 ? (
-        <Card>
-          <p className="py-8 text-center text-sm text-deep/70">
+        <Card variant="glass">
+          <p className="py-8 text-center text-sm text-[var(--text-secondary)]">
             {error
               ? "Membership records could not be displayed."
               : "No matching membership applications found."}
@@ -366,10 +366,10 @@ export default function AdminMembersPanel() {
             const processing = processingId === id;
 
             return (
-              <Card key={id}>
+              <Card key={id} variant="glass">
                 <div className="flex flex-wrap items-start justify-between gap-4">
                   <div>
-                    <p className="text-xs font-semibold uppercase tracking-wider text-earth">
+                    <p className="text-xs font-semibold uppercase tracking-wider text-[var(--brand-earth-text)]">
                       Application #{id}
                     </p>
 
@@ -377,11 +377,11 @@ export default function AdminMembersPanel() {
                       {member.full_name}
                     </h3>
 
-                    <p className="mt-1 break-all text-sm text-deep/70">
+                    <p className="mt-1 break-all text-sm text-[var(--text-secondary)]">
                       {member.email}
                     </p>
 
-                    <p className="mt-1 text-sm text-deep/70">
+                    <p className="mt-1 text-sm text-[var(--text-secondary)]">
                       University ID: {member.university_id ?? "Not provided"}
                     </p>
                   </div>
@@ -393,30 +393,30 @@ export default function AdminMembersPanel() {
                   </span>
                 </div>
 
-                <div className="mt-5 grid grid-cols-2 gap-4 rounded-xl bg-forest/5 p-4 md:grid-cols-4">
+                <div className="mt-5 grid grid-cols-2 gap-4 rounded-xl bg-[var(--bg-subtle)] p-4 md:grid-cols-4">
                   <div>
-                    <p className="text-xs text-deep/60">Category</p>
+                    <p className="text-xs text-[var(--text-muted)]">Category</p>
                     <p className="mt-1 text-sm font-semibold">
                       {membership.category.category_name}
                     </p>
                   </div>
 
                   <div>
-                    <p className="text-xs text-deep/60">Category Fee</p>
+                    <p className="text-xs text-[var(--text-muted)]">Category Fee</p>
                     <p className="mt-1 text-sm font-semibold">
                       {formatMoney(membership.category.membership_fee)}
                     </p>
                   </div>
 
                   <div>
-                    <p className="text-xs text-deep/60">Applied On</p>
+                    <p className="text-xs text-[var(--text-muted)]">Applied On</p>
                     <p className="mt-1 text-sm font-semibold">
                       {formatDate(membership.created_at)}
                     </p>
                   </div>
 
                   <div>
-                    <p className="text-xs text-deep/60">Expiry Date</p>
+                    <p className="text-xs text-[var(--text-muted)]">Expiry Date</p>
                     <p className="mt-1 text-sm font-semibold">
                       {formatDate(membership.end_date)}
                     </p>
@@ -427,7 +427,7 @@ export default function AdminMembersPanel() {
                   <h4 className="font-semibold">Fee and Payment Details</h4>
 
                   {member.fees.length === 0 && (
-                    <p className="mt-2 text-sm text-deep/60">
+                    <p className="mt-2 text-sm text-[var(--text-muted)]">
                       No fee records available.
                     </p>
                   )}
@@ -435,7 +435,7 @@ export default function AdminMembersPanel() {
                   {member.fees.map((fee) => (
                     <div
                       key={fee.fee_id}
-                      className="mt-3 rounded-xl border border-forest/10 p-4"
+                      className="mt-3 rounded-xl border border-[var(--glass-border)] p-4"
                     >
                       <div className="flex flex-wrap justify-between gap-2">
                         <p className="text-sm font-semibold">
@@ -448,7 +448,7 @@ export default function AdminMembersPanel() {
                       </div>
 
                       {fee.payments.length === 0 && (
-                        <p className="mt-3 text-sm text-deep/60">
+                        <p className="mt-3 text-sm text-[var(--text-muted)]">
                           No payment records available.
                         </p>
                       )}
@@ -456,7 +456,7 @@ export default function AdminMembersPanel() {
                       {fee.payments.map((payment) => (
                         <div
                           key={payment.payment_id}
-                          className="mt-3 rounded-lg bg-forest/5 p-3 text-sm"
+                          className="mt-3 rounded-lg bg-[var(--bg-subtle)] p-3 text-sm"
                         >
                           <div className="flex flex-wrap justify-between gap-2">
                             <p className="font-semibold">
@@ -468,15 +468,15 @@ export default function AdminMembersPanel() {
                             </p>
                           </div>
 
-                          <p className="mt-2 text-deep/70">
+                          <p className="mt-2 text-[var(--text-secondary)]">
                             Method: {payment.payment_method}
                           </p>
 
-                          <p className="break-all text-deep/70">
+                          <p className="break-all text-[var(--text-secondary)]">
                             Reference: {payment.payment_reference ?? "Not provided"}
                           </p>
 
-                          <p className="text-deep/70">
+                          <p className="text-[var(--text-secondary)]">
                             Verified: {formatDate(payment.verified_at)}
                           </p>
                         </div>
@@ -486,12 +486,12 @@ export default function AdminMembersPanel() {
                 </div>
 
                 {pending && (
-                  <div className="mt-6 space-y-4 border-t border-forest/10 pt-5">
+                  <div className="mt-6 space-y-4 border-t border-[var(--glass-border)] pt-5">
                     <div
                       className={`rounded-xl p-3 text-sm ${
                         paymentReady
-                          ? "bg-forest/5 text-forest"
-                          : "bg-amber-50 text-amber-900"
+                          ? "bg-[var(--bg-subtle)] text-[var(--brand-accent-text)]"
+                          : "bg-amber-500/10 text-amber-900 dark:text-amber-200"
                       }`}
                     >
                       {paymentReady
@@ -520,7 +520,7 @@ export default function AdminMembersPanel() {
                           }))
                         }
                         placeholder="Enter a reason for this decision..."
-                        className="w-full rounded-xl border border-forest/20 p-3 text-sm focus:outline-2 focus:outline-forest"
+                        className="w-full rounded-xl border border-[var(--glass-border)] bg-[var(--bg-subtle)] p-3 text-sm text-[var(--text-primary)] focus:outline-2 focus:outline-[var(--brand-accent-text)]"
                       />
                     </div>
 

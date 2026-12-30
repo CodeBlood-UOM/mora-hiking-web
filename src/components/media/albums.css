@@ -1,0 +1,20 @@
+.ab-grid {display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,265px),1fr));gap:24px}
+.ab-card,.ab-form {padding:16px;border-radius:20px;background:white;box-shadow:0 2px 12px #12301f12}
+.ab-card {display:flex;flex-direction:column;justify-content:space-between}
+.ab-card h2 {margin-top:16px}
+.ab-tile {display:grid;place-items:center;position:relative;overflow:hidden;border-radius:14px;background:#dfe9dd;aspect-ratio:4/3;width:100%}
+.ab-tile img {width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
+.ab-count {position:absolute;bottom:12px;left:12px;background:#102e23e6;color:white;border-radius:20px;padding:5px 13px;font-size:.85rem}
+.ab-title,.ab-view>div {display:flex;align-items:center;justify-content:space-between;gap:12px}
+.ab-title {margin:18px 0 28px;flex-wrap:wrap}
+.mc-media dialog.ab-view[open] {grid-template-rows:auto minmax(0,1fr) auto;touch-action:pan-y pinch-zoom}
+.ab-view button,.ab-form button {padding:12px 20px;background:#28543c;border-radius:28px;color:white;font-weight:600}
+.ab-view button:disabled {visibility:hidden}
+.ab-view span {text-align:center;max-height:20vh;overflow:auto}
+.ab-form {margin-bottom:24px}
+.ab-form summary {font-weight:bold;cursor:pointer}
+.ab-form form {display:grid;gap:12px;margin-top:16px;justify-items:start}
+.ab-form label {width:100%}
+.ab-form input,.ab-form textarea {display:block;width:100%;border:1px solid #9aae9d;border-radius:10px;padding:12px;margin-top:6px}
+.ab-form [role=alert] {color:#952f18}
+@media(prefers-reduced-motion:no-preference){.ab-tile img{transition:transform .3s}.ab-tile:hover img{transform:scale(1.04)}}

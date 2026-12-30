@@ -2,11 +2,12 @@
 
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import Button from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
 import Input from "@/components/ui/Input";
 import { useAuth } from "@/hooks/useAuth";
+import { buildAuthHref, getValidNextPath } from "@/lib/auth-redirect";
 
 interface RegisterErrors {
   fullName?: string;
@@ -18,7 +19,12 @@ interface RegisterErrors {
 
 export default function RegisterForm() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const { register } = useAuth();
+
+  // Keep any validated internal "next" path when moving between register and login.
+  const validNext = getValidNextPath(searchParams.get("next"));
+  const loginHref = buildAuthHref("/login", { next: validNext });
 
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
@@ -76,7 +82,7 @@ export default function RegisterForm() {
         password,
         phone: phone.trim() || null,
       });
-      router.push("/login?registered=1");
+      router.push(buildAuthHref("/login", { registered: true, next: validNext }));
     } catch (error) {
       const message =
         error instanceof Error
@@ -181,7 +187,7 @@ export default function RegisterForm() {
 
       <p className="text-center text-sm text-deep/75">
         Already have an account?{" "}
-        <Link href="/login" className="font-semibold text-forest hover:underline">
+        <Link href={loginHref} className="font-semibold text-forest hover:underline">
           Sign in
         </Link>
       </p>

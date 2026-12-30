@@ -7,14 +7,11 @@ import Button from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
 import Input from "@/components/ui/Input";
 import { useAuth } from "@/hooks/useAuth";
-
-// Allow only safe in-app redirect paths after login.
-function getSafeNextPath(nextParam: string | null): string {
-  if (!nextParam || !nextParam.startsWith("/") || nextParam.startsWith("//")) {
-    return "/membership/profile";
-  }
-  return nextParam;
-}
+import {
+  buildAuthHref,
+  getSafeNextPath,
+  getValidNextPath,
+} from "@/lib/auth-redirect";
 
 export default function LoginForm() {
   const router = useRouter();
@@ -28,7 +25,9 @@ export default function LoginForm() {
   const [submitting, setSubmitting] = useState(false);
 
   const justRegistered = searchParams.get("registered") === "1";
-  const nextPath = getSafeNextPath(searchParams.get("next"));
+  const validNext = getValidNextPath(searchParams.get("next"));
+  const nextPath = getSafeNextPath(validNext);
+  const registerHref = buildAuthHref("/register", { next: validNext });
 
   // Validate required inputs before sending a network request.
   function validate(): boolean {
@@ -163,7 +162,7 @@ export default function LoginForm() {
 
       <p className="text-center text-sm text-deep/75">
         New to Mora Hiking Club?{" "}
-        <Link href="/register" className="font-semibold text-forest hover:underline">
+        <Link href={registerHref} className="font-semibold text-forest hover:underline">
           Create an account
         </Link>
       </p>

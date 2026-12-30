@@ -3,8 +3,26 @@
 import Link from "next/link";
 import { useRef, useState } from "react";
 
+import {
+  ArrowLeft,
+  CheckCircle2,
+  CircleAlert,
+  GraduationCap,
+  HeartPulse,
+  IdCard,
+  LoaderCircle,
+  LockKeyhole,
+  Save,
+  ShieldCheck,
+  UserRound,
+} from "lucide-react";
+
+import MembershipHero from "@/components/membership/MembershipHero";
+
+import { useAuth } from "@/hooks/useAuth";
 import { useMemberProfile } from "@/hooks/useMemberProfile";
 
+import { ApiError } from "@/lib/api";
 import { persistMemberProfile } from "@/lib/member-profile-service";
 import { MEMBERSHIP_STATUS_INFO } from "@/lib/membership-status";
 
@@ -20,11 +38,10 @@ type ProfileForm = {
   [Key in keyof MemberProfileUpdate]: string;
 };
 
-const INPUT_CLASS =
-  "w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-sm outline-none transition focus:border-[#1F4D36] focus:ring-2 focus:ring-[#1F4D36]/10";
+const INPUT_CLASS = "membership-edit-input";
 
 const READ_ONLY_CLASS =
-  "w-full cursor-not-allowed rounded-xl border border-gray-200 bg-gray-100 px-4 py-3 text-sm text-gray-500 outline-none";
+  "membership-edit-input membership-edit-input-readonly";
 
 type ProfileFieldProps = {
   name: keyof ProfileForm;
@@ -53,14 +70,20 @@ function ProfileField({
   placeholder,
 }: ProfileFieldProps) {
   return (
-    <div>
+    <div className="membership-edit-field">
       <label
         htmlFor={name}
-        className="mb-2 block text-sm font-medium"
+        className="membership-edit-label"
       >
         {label}
+
         {required && (
-          <span className="ml-1 text-red-600">*</span>
+          <span
+            className="membership-edit-required"
+            aria-hidden="true"
+          >
+            *
+          </span>
         )}
       </label>
 
@@ -93,22 +116,33 @@ function ReadOnlyField({
   value: string;
 }) {
   return (
-    <div>
+    <div className="membership-edit-field">
       <label
         htmlFor={name}
-        className="mb-2 block text-sm font-medium"
+        className="membership-edit-label"
       >
         {label}
       </label>
 
-      <input
-        id={name}
-        value={value || "Not provided"}
-        readOnly
-        className={READ_ONLY_CLASS}
-      />
+      <div className="membership-edit-readonly-wrapper">
+        <input
+          id={name}
+          value={value || "Not provided"}
+          readOnly
+          aria-describedby={`${name}-help`}
+          className={READ_ONLY_CLASS}
+        />
 
-      <p className="mt-2 text-xs text-gray-500">
+        <LockKeyhole
+          size={16}
+          aria-hidden="true"
+        />
+      </div>
+
+      <p
+        id={`${name}-help`}
+        className="membership-edit-field-help"
+      >
         This information cannot be changed here.
       </p>
     </div>
@@ -162,9 +196,7 @@ function getTodayDate(): string {
 }
 
 export default function EditMembershipProfilePage() {
-  // Replace with the shared authentication token
-  // when authentication integration is ready.
-  const token: string | null = null;
+  const { token, loading: authLoading } = useAuth();
 
   const {
     profile,
@@ -172,7 +204,7 @@ export default function EditMembershipProfilePage() {
     error,
     retry,
     isPreview,
-  } = useMemberProfile(token);
+  } = useMemberProfile(token, authLoading);
 
   if (status === "unauthenticated") {
     return (
@@ -191,12 +223,12 @@ export default function EditMembershipProfilePage() {
   }
 
   if (!profile) {
-    return <MemberProfileSkeleton />;
+    return <MemberProfileSkeleton variant="edit" />;
   }
 
   return (
     <EditProfileForm
-      key={profile.user_id}
+      key={`${profile.user_id}:${isPreview ? "preview" : token}`}
       initialProfile={profile}
       token={token}
       isPreview={isPreview}
@@ -316,10 +348,43 @@ function handleChange(
           ? "Your sample profile changes have been saved in this browser."
           : "Your profile changes have been saved successfully!",
       );
-    } catch {
-      setError(
-        "Unable to save your profile. Please check your information and try again.",
-      );
+    } catch (error) {
+      if (error instanceof ApiError) {
+        if (error.status === 401) {
+          setError(
+            "Your session has expired. Please sign in again before updating your profile.",
+          );
+        } else if (error.status === 403) {
+          setError(
+            "Your account does not have permission to update this profile.",
+          );
+        } else if (error.status === 404) {
+          setError(
+            "Your member profile could not be found.",
+          );
+        } else if (error.status === 422) {
+          setError(
+            error.message ||
+              "Please check the information you entered.",
+          );
+        } else if (error.status >= 500) {
+          setError(
+            "The server is temporarily unable to save your profile. Please try again.",
+          );
+        } else {
+          setError(
+            "Unable to save your profile. Please try again.",
+          );
+        }
+      } else if (error instanceof TypeError) {
+        setError(
+          "Unable to connect to the server. Please check your connection and try again.",
+        );
+      } else {
+        setError(
+          "Unable to save your profile. Please check your information and try again.",
+        );
+      }
     } finally {
       savingRef.current = false;
       setIsSaving(false);
@@ -332,289 +397,434 @@ function handleChange(
     ? MEMBERSHIP_STATUS_INFO[membership.membership_status]
     : {
         label: "Not registered",
-        badgeClass: "bg-gray-100 text-gray-600",
       };
 
+  const recordedStatus = membership?.membership_status;
+
+  const statusTone = isPreview
+    ? "warning"
+    : recordedStatus === "ACTIVE"
+      ? "success"
+      : recordedStatus === "PENDING"
+        ? "warning"
+        : recordedStatus === "REJECTED" ||
+            recordedStatus === "CANCELLED" ||
+            recordedStatus === "EXPIRED"
+          ? "danger"
+          : "neutral";
+
   return (
-    <div className="min-h-screen bg-[#F7F8F6] px-5 py-10 text-[#24382E] sm:px-8">
-      <div className="mx-auto max-w-3xl">
-        {/* Breadcrumb */}
-        <div className="mb-6 flex flex-wrap items-center gap-2 text-sm text-gray-500">
-          <Link
-            href="/membership"
-            className="transition hover:text-[#1F4D36]"
+    <>
+      <MembershipHero
+        compact
+        title="Edit Your Profile"
+        description="Keep your personal, university and emergency contact details up to date for your next adventure."
+        breadcrumbs={[
+          {
+            label: "Membership",
+            href: "/membership",
+          },
+          {
+            label: "My Profile",
+            href: "/membership/profile",
+          },
+          {
+            label: "Edit Profile",
+          },
+        ]}
+      >
+        {isSaving ? (
+          <span
+            aria-disabled="true"
+            className="membership-button membership-button-light membership-edit-disabled-link"
           >
-            Membership
-          </Link>
+            <ArrowLeft
+              size={17}
+              aria-hidden="true"
+            />
 
-          <span>/</span>
-
+            Back to Profile
+          </span>
+        ) : (
           <Link
             href="/membership/profile"
-            className="transition hover:text-[#1F4D36]"
+            className="membership-button membership-button-light"
           >
-            My Profile
+            <ArrowLeft
+              size={17}
+              aria-hidden="true"
+            />
+
+            Back to Profile
           </Link>
+        )}
+      </MembershipHero>
 
-          <span>/</span>
-
-          <span className="font-medium text-[#1F4D36]">
-            Edit Profile
-          </span>
-        </div>
-
-        {/* Page heading */}
-        <div className="mb-8">
-          <p className="mb-2 text-sm font-semibold uppercase tracking-[0.18em] text-[#1F4D36]">
-            Account Settings
-          </p>
-
-          <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
-            Edit Your Profile
-          </h1>
-
-          <p className="mt-3 text-sm leading-6 text-gray-600">
-            Keep your personal and membership information
-            up to date.
-          </p>
-        </div>
-
+      <div className="membership-container membership-edit-content">
         {isPreview && (
-          <div className="mb-6 rounded-lg border border-[#E9DFC9] bg-[#FAF7F0] px-4 py-3 text-xs leading-5 text-[#887665]">
-            Development preview — changes are saved in this browser
-            only and are not connected to the live database.
+          <div className="membership-preview-notice">
+            <strong>Development preview.</strong>{" "}
+            Changes are saved in this browser only
+            and are not connected to the live database.
           </div>
         )}
+
+        <div className="membership-edit-intro">
+          <p className="membership-kicker">
+            Account settings
+          </p>
+
+          <h2 className="membership-section-title">
+            Your Information
+          </h2>
+
+          <p className="membership-muted">
+            Review your details and update the information
+            below. Fields marked with an asterisk are required.
+          </p>
+        </div>
 
         <form
           onSubmit={handleSubmit}
           aria-busy={isSaving}
-          className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm sm:p-8"
         >
           <fieldset
             disabled={isSaving}
-            className="min-w-0 disabled:opacity-70"
+            className="membership-edit-fieldset"
           >
-          {/* Personal information */}
-          <section>
-            <h2 className="text-lg font-semibold">
-              Personal Information
-            </h2>
+            <div className="membership-edit-grid">
+              {/* Editable information */}
+              <div className="membership-profile-panels">
+                {/* Personal information */}
+                <section className="membership-surface membership-profile-panel">
+                  <div className="membership-profile-panel-header">
+                    <div className="membership-profile-panel-icon">
+                      <UserRound
+                        size={23}
+                        aria-hidden="true"
+                      />
+                    </div>
 
-            <p className="mt-1 text-sm text-gray-500">
-              Update your personal and contact details.
-            </p>
+                    <div>
+                      <h3>Personal Information</h3>
 
-            <div className="mt-6 grid gap-6 sm:grid-cols-2">
-              <ProfileField
-                name="full_name"
-                label="Full Name"
-                value={form.full_name}
-                onChange={handleChange}
-                maxLength={120}
-                required
-                autoComplete="name"
-              />
+                      <p>
+                        Update your personal and contact
+                        details.
+                      </p>
+                    </div>
+                  </div>
 
-              <ReadOnlyField
-                name="email"
-                label="Email Address"
-                value={member.email}
-              />
+                  <div className="membership-edit-fields">
+                    <ProfileField
+                      name="full_name"
+                      label="Full Name"
+                      value={form.full_name}
+                      onChange={handleChange}
+                      maxLength={120}
+                      required
+                      autoComplete="name"
+                    />
 
-              <ProfileField
-                name="phone"
-                label="Phone Number"
-                value={form.phone}
-                onChange={handleChange}
-                type="tel"
-                maxLength={30}
-                autoComplete="tel"
-                placeholder="Optional"
-              />
+                    <ReadOnlyField
+                      name="email"
+                      label="Email Address"
+                      value={member.email}
+                    />
 
-              <ProfileField
-                name="date_of_birth"
-                label="Date of Birth"
-                value={form.date_of_birth}
-                onChange={handleChange}
-                type="date"
-                autoComplete="bday"
-              />
-            </div>
-          </section>
+                    <ProfileField
+                      name="phone"
+                      label="Phone Number"
+                      value={form.phone}
+                      onChange={handleChange}
+                      type="tel"
+                      maxLength={30}
+                      autoComplete="tel"
+                      placeholder="Optional"
+                    />
 
-          {/* University information */}
-          <section className="mt-9 border-t border-gray-100 pt-7">
-            <h2 className="text-lg font-semibold">
-              University Information
-            </h2>
+                    <ProfileField
+                      name="date_of_birth"
+                      label="Date of Birth"
+                      value={form.date_of_birth}
+                      onChange={handleChange}
+                      type="date"
+                      autoComplete="bday"
+                    />
+                  </div>
+                </section>
 
-            <p className="mt-1 text-sm text-gray-500">
-              Keep your academic details up to date.
-            </p>
+                {/* University information */}
+                <section className="membership-surface membership-profile-panel">
+                  <div className="membership-profile-panel-header">
+                    <div className="membership-profile-panel-icon">
+                      <GraduationCap
+                        size={23}
+                        aria-hidden="true"
+                      />
+                    </div>
 
-            <div className="mt-6 grid gap-6 sm:grid-cols-2">
-              <ReadOnlyField
-                name="university_id"
-                label="University ID"
-                value={member.university_id ?? ""}
-              />
+                    <div>
+                      <h3>University Information</h3>
 
-              <ProfileField
-                name="faculty"
-                label="Faculty"
-                value={form.faculty}
-                onChange={handleChange}
-                maxLength={120}
-                placeholder="Optional"
-              />
+                      <p>
+                        Keep your academic details up to date.
+                      </p>
+                    </div>
+                  </div>
 
-              <ProfileField
-                name="department"
-                label="Department"
-                value={form.department}
-                onChange={handleChange}
-                maxLength={120}
-                placeholder="Optional"
-              />
+                  <div className="membership-edit-fields">
+                    <ReadOnlyField
+                      name="university_id"
+                      label="University ID"
+                      value={member.university_id ?? ""}
+                    />
 
-              <ProfileField
-                name="batch"
-                label="Batch"
-                value={form.batch}
-                onChange={handleChange}
-                maxLength={20}
-                placeholder="Optional"
-              />
-            </div>
-          </section>
+                    <ProfileField
+                      name="faculty"
+                      label="Faculty"
+                      value={form.faculty}
+                      onChange={handleChange}
+                      maxLength={120}
+                      placeholder="Optional"
+                    />
 
-          {/* Emergency contact */}
-          <section className="mt-9 border-t border-gray-100 pt-7">
-            <h2 className="text-lg font-semibold">
-              Emergency Contact
-            </h2>
+                    <ProfileField
+                      name="department"
+                      label="Department"
+                      value={form.department}
+                      onChange={handleChange}
+                      maxLength={120}
+                      placeholder="Optional"
+                    />
 
-            <p className="mt-1 text-sm text-gray-500">
-              Provide contact details for emergencies.
-            </p>
+                    <ProfileField
+                      name="batch"
+                      label="Batch"
+                      value={form.batch}
+                      onChange={handleChange}
+                      maxLength={20}
+                      placeholder="Optional"
+                    />
+                  </div>
+                </section>
 
-            <div className="mt-6 grid gap-6 sm:grid-cols-2">
-              <ProfileField
-                name="emergency_contact_name"
-                label="Contact Name"
-                value={form.emergency_contact_name}
-                onChange={handleChange}
-                maxLength={120}
-                placeholder="Optional"
-              />
+                {/* Emergency contact */}
+                <section className="membership-surface membership-profile-panel">
+                  <div className="membership-profile-panel-header">
+                    <div className="membership-profile-panel-icon">
+                      <HeartPulse
+                        size={23}
+                        aria-hidden="true"
+                      />
+                    </div>
 
-              <ProfileField
-                name="emergency_contact_phone"
-                label="Contact Phone"
-                value={form.emergency_contact_phone}
-                onChange={handleChange}
-                type="tel"
-                maxLength={30}
-                placeholder="Optional"
-              />
-            </div>
-          </section>
+                    <div>
+                      <h3>Emergency Contact</h3>
 
-          {/* Read-only membership information */}
-          <section className="mt-9 border-t border-gray-100 pt-7">
-            <h2 className="mb-4 text-lg font-semibold">
-              Membership Information
-            </h2>
+                      <p>
+                        Provide contact details for
+                        emergencies.
+                      </p>
+                    </div>
+                  </div>
 
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div className="rounded-xl bg-[#F7F8F6] p-4">
-                <p className="text-xs font-medium uppercase tracking-wide text-gray-500">
-                  Membership Category
-                </p>
+                  <div className="membership-edit-fields">
+                    <ProfileField
+                      name="emergency_contact_name"
+                      label="Contact Name"
+                      value={form.emergency_contact_name}
+                      onChange={handleChange}
+                      maxLength={120}
+                      placeholder="Optional"
+                    />
 
-                <p className="mt-2 font-semibold text-[#1F4D36]">
-                  {membership?.category.category_name ??
-                    "Not selected"}
-                </p>
+                    <ProfileField
+                      name="emergency_contact_phone"
+                      label="Contact Phone"
+                      value={form.emergency_contact_phone}
+                      onChange={handleChange}
+                      type="tel"
+                      maxLength={30}
+                      placeholder="Optional"
+                    />
+                  </div>
+                </section>
               </div>
 
-              <div className="rounded-xl bg-[#F7F8F6] p-4">
-                <p className="text-xs font-medium uppercase tracking-wide text-gray-500">
-                  Membership Status
-                </p>
+              {/* Read-only information sidebar */}
+              <aside className="membership-profile-sidebar">
+                <section className="membership-surface membership-profile-panel">
+                  <div className="membership-profile-panel-header">
+                    <div className="membership-profile-panel-icon">
+                      <IdCard
+                        size={23}
+                        aria-hidden="true"
+                      />
+                    </div>
 
-                <span
-                  className={`mt-2 inline-block rounded-full px-3 py-1 text-xs font-semibold ${statusInfo.badgeClass}`}
-                >
-                  {statusInfo.label}
-                </span>
+                    <div>
+                      <h3>Membership Information</h3>
+
+                      <p>
+                        Your registered membership record.
+                      </p>
+                    </div>
+                  </div>
+
+                  <dl className="membership-edit-overview">
+                    <div>
+                      <dt>Membership category</dt>
+
+                      <dd>
+                        {membership?.category.category_name ??
+                          "Not selected"}
+                      </dd>
+                    </div>
+
+                    <div>
+                      <dt>Recorded membership status</dt>
+
+                      <dd>
+                        <span
+                          className={`membership-profile-badge membership-profile-badge-${statusTone}`}
+                        >
+                          {isPreview
+                            ? "Sample membership"
+                            : statusInfo.label}
+                        </span>
+                      </dd>
+                    </div>
+                  </dl>
+
+                  <div className="membership-profile-overview-note">
+                    <LockKeyhole
+                      size={18}
+                      aria-hidden="true"
+                    />
+
+                    <p>
+                      Membership category and approval
+                      status are managed by the club
+                      committee and cannot be changed here.
+                    </p>
+                  </div>
+                </section>
+
+                {/* Safety information */}
+                <section className="membership-profile-adventure">
+                  <ShieldCheck
+                    size={30}
+                    aria-hidden="true"
+                  />
+
+                  <p className="membership-profile-adventure-kicker">
+                    Adventure responsibly
+                  </p>
+
+                  <h3>Safety starts with you.</h3>
+
+                  <p>
+                    Keep your phone number and emergency
+                    contact details accurate before joining
+                    your next hike.
+                  </p>
+                </section>
+              </aside>
+            </div>
+
+            {/* Submission feedback */}
+            {error && (
+              <div
+                role="alert"
+                className="membership-edit-feedback membership-edit-feedback-error"
+              >
+                <CircleAlert
+                  size={22}
+                  aria-hidden="true"
+                />
+
+                <div>
+                  <strong>Unable to save changes</strong>
+
+                  <p>{error}</p>
+                </div>
               </div>
-            </div>
-
-            <p className="mt-3 text-xs leading-5 text-gray-500">
-              Membership category and approval status are
-              managed by the club committee and cannot be
-              changed here.
-            </p>
-          </section>
-
-          {/* Feedback messages */}
-          {error && (
-            <div
-              role="alert"
-              className="mt-6 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
-            >
-              {error}
-            </div>
-          )}
-
-          {message && (
-            <div
-              role="status"
-              className="mt-6 rounded-xl border border-green-200 bg-green-50 p-4 text-sm text-green-700"
-            >
-              {message}
-            </div>
-          )}
-
-          {/* Form actions */}
-          <div className="mt-8 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-            {isSaving ? (
-              <span
-                aria-disabled="true"
-                className="cursor-not-allowed rounded-xl border border-gray-200 px-6 py-3 text-center text-sm font-semibold text-gray-400"
-              >
-                Cancel
-              </span>
-            ) : (
-              <Link
-                href="/membership/profile"
-                className="rounded-xl border border-gray-300 px-6 py-3 text-center text-sm font-semibold transition hover:bg-gray-50"
-              >
-                Cancel
-              </Link>
             )}
 
-            <button
-              type="submit"
-              disabled={isSaving}
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#1F4D36] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#12301F] disabled:cursor-not-allowed disabled:opacity-70"
-            >
-              {isSaving && (
-                <span
+            {message && (
+              <div
+                role="status"
+                className="membership-edit-feedback membership-edit-feedback-success"
+              >
+                <CheckCircle2
+                  size={22}
                   aria-hidden="true"
-                  className="h-4 w-4 rounded-full border-2 border-white/40 border-t-white motion-safe:animate-spin"
                 />
-              )}
 
-              {isSaving ? "Saving Changes..." : "Save Changes"}
-            </button>
-          </div>
+                <div>
+                  <strong>Profile updated</strong>
+
+                  <p>{message}</p>
+                </div>
+              </div>
+            )}
+
+            {/* Form actions */}
+            <div className="membership-surface membership-edit-actions">
+              <div className="membership-edit-actions-copy">
+                <h3>Ready to save?</h3>
+
+                <p>
+                  Review your information before saving
+                  your changes.
+                </p>
+              </div>
+
+              <div className="membership-edit-action-buttons">
+                {isSaving ? (
+                  <span
+                    aria-disabled="true"
+                    className="membership-button membership-button-outline membership-edit-disabled-link"
+                  >
+                    Cancel
+                  </span>
+                ) : (
+                  <Link
+                    href="/membership/profile"
+                    className="membership-button membership-button-outline"
+                  >
+                    Cancel
+                  </Link>
+                )}
+
+                <button
+                  type="submit"
+                  disabled={isSaving}
+                  className="membership-button membership-button-primary"
+                >
+                  {isSaving ? (
+                    <LoaderCircle
+                      size={18}
+                      aria-hidden="true"
+                      className="motion-safe:animate-spin"
+                    />
+                  ) : (
+                    <Save
+                      size={18}
+                      aria-hidden="true"
+                    />
+                  )}
+
+                  {isSaving
+                    ? "Saving Changes..."
+                    : "Save Changes"}
+                </button>
+              </div>
+            </div>
           </fieldset>
         </form>
       </div>
-    </div>
+    </>
   );
 }

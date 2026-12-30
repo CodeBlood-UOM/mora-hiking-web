@@ -1,5 +1,11 @@
 "use client";
 
+import {
+  WifiOff,
+  MountainSnow,
+  RefreshCw,
+} from "lucide-react";
+
 type MembershipPlansFeedbackProps =
   | {
       variant: "error";
@@ -14,29 +20,33 @@ export default function MembershipPlansFeedback(
 ) {
   const isError = props.variant === "error";
 
+  const FeedbackIcon = isError
+    ? WifiOff
+    : MountainSnow;
+
   return (
     <div
       role={isError ? "alert" : "status"}
-      className="flex flex-col items-center rounded-xl border border-[#E1E8E1] bg-white px-6 py-14 text-center shadow-sm"
+      className="membership-feedback membership-surface"
     >
       <div
-        aria-hidden="true"
-        className={`flex h-14 w-14 items-center justify-center rounded-full text-2xl font-semibold ${
+        className={`membership-feedback-icon ${
           isError
-            ? "bg-[#FCECEC] text-[#B45353]"
-            : "bg-[#EAF3EB] text-[#1F4D36]"
+            ? "membership-feedback-icon-error"
+            : "membership-feedback-icon-empty"
         }`}
+        aria-hidden="true"
       >
-        {isError ? "!" : "—"}
+        <FeedbackIcon size={32} />
       </div>
 
-      <h3 className="mt-5 text-lg font-bold text-[#234634]">
+      <h3 className="membership-feedback-title">
         {isError
           ? "Unable to load membership plans"
           : "No membership plans available"}
       </h3>
 
-      <p className="mt-2 max-w-md text-sm leading-6 text-[#77847B]">
+      <p className="membership-feedback-description">
         {isError
           ? "We couldn't retrieve the membership plans. Please check your connection and try again."
           : "There are currently no available membership plans. Please check back later for new membership opportunities."}
@@ -46,8 +56,9 @@ export default function MembershipPlansFeedback(
         <button
           type="button"
           onClick={props.onRetry}
-          className="mt-6 rounded-lg bg-[#1F4D36] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#12301F]"
+          className="membership-button membership-button-primary membership-feedback-action"
         >
+          <RefreshCw size={18} aria-hidden="true" />
           Try Again
         </button>
       )}

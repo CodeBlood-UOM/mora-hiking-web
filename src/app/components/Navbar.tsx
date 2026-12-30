@@ -36,9 +36,12 @@ export default function Navbar() {
         </Link>
 
         {/* Desktop navigation */}
-        <div className="hidden items-center gap-5 text-sm font-medium text-deep md:flex">
+        <div className="hidden items-center gap-5 text-sm font-medium text-deep lg:flex">
           <Link href="/gallery" className="hover:text-forest">
             Gallery
+          </Link>
+          <Link href="/announcements" className="hover:text-forest">
+            Announcements
           </Link>
           <Link href="/events" className="hover:text-forest">
             Events
@@ -59,7 +62,7 @@ export default function Navbar() {
                   Admin
                 </Link>
               )}
-              <span className="rounded-full bg-forest/10 px-3 py-1 text-xs font-semibold text-forest">
+              <span className="max-w-32 truncate rounded-full bg-forest/10 break-all px-3 py-1 text-xs font-semibold text-forest">
                 {user.full_name}
               </span>
               <button
@@ -96,7 +99,7 @@ export default function Navbar() {
           aria-expanded={isMenuOpen}
           aria-controls="mobile-navigation"
           onClick={() => setIsMenuOpen((previous) => !previous)}
-          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-forest/20 text-forest transition hover:bg-forest/5 md:hidden"
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-forest/20 text-forest transition hover:bg-forest/5 lg:hidden"
         >
           <svg
             width="24"
@@ -129,7 +132,7 @@ export default function Navbar() {
       <div
         id="mobile-navigation"
         hidden={!isMenuOpen}
-        className="border-t border-forest/10 px-4 py-3 md:hidden"
+        className="border-t border-forest/10 px-4 py-3 lg:hidden"
       >
         <div className="flex flex-col gap-1 text-sm font-medium text-forest">
           <Link
@@ -138,6 +141,14 @@ export default function Navbar() {
             className="rounded-lg px-3 py-3 hover:bg-forest/5"
           >
             Gallery
+          </Link>
+
+          <Link
+            href="/announcements"
+            onClick={closeMenu}
+            className="rounded-lg px-3 py-3 hover:bg-forest/5"
+          >
+            Announcements
           </Link>
 
           <Link
@@ -162,7 +173,7 @@ export default function Navbar() {
             <span className="px-3 py-2 text-xs text-deep/60">Checking...</span>
           ) : user ? (
             <>
-              <span className="px-3 py-1 text-xs font-semibold text-earth">
+              <span className="break-all px-3 py-1 text-xs font-semibold text-earth">
                 Signed in as {user.full_name}
               </span>
               <Link

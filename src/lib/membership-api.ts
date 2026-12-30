@@ -4,15 +4,29 @@ import type {
   MembershipCategory,
   MemberProfile,
   MemberProfileUpdate,
+  MembershipApplicationCreate,
+  MembershipApplicationResponse,
 } from "@/types/membership";
+
+// ============================================================
+// MEMBERSHIP CATEGORIES
+// ============================================================
 
 export async function fetchMembershipCategories(): Promise<
   MembershipCategory[]
 > {
   return api<MembershipCategory[]>(
-    "/membership/categories"
+    "/membership/categories",
+    {
+      method: "GET",
+      cache: "no-store",
+    }
   );
 }
+
+// ============================================================
+// MEMBER PROFILE
+// ============================================================
 
 export async function fetchMemberProfile(
   token: string
@@ -21,6 +35,7 @@ export async function fetchMemberProfile(
     "/members/me",
     {
       method: "GET",
+      cache: "no-store",
     },
     token
   );
@@ -34,6 +49,26 @@ export async function updateMemberProfile(
     "/members/me",
     {
       method: "PUT",
+      cache: "no-store",
+      body: JSON.stringify(data),
+    },
+    token
+  );
+}
+
+// ============================================================
+// MEMBERSHIP APPLICATION
+// ============================================================
+
+export async function submitMembershipApplication(
+  data: MembershipApplicationCreate,
+  token: string
+): Promise<MembershipApplicationResponse> {
+  return api<MembershipApplicationResponse>(
+    "/membership/applications",
+    {
+      method: "POST",
+      cache: "no-store",
       body: JSON.stringify(data),
     },
     token

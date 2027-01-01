@@ -1,35 +1,37 @@
-# Club events
+# Sandun’s events demo and code review
 
-Start the web app using the README instructions and open [Club events](http://localhost:3000/events). Set `NEXT_PUBLIC_API_URL` to the API origin without the `/api/v1` suffix before starting or building Next.js.
+The branch includes Kavindu’s shared components and colors from `d4009e9`. [Review only the event changes](https://github.com/DuminduYasith/mora-hiking-web/compare/d4009e9...feature/event-review-pages). Run the [matching API](https://github.com/DuminduYasith/mora-hiking-server/blob/feature/event-review-api/docs/events.md). Set `NEXT_PUBLIC_API_URL` to the API origin without `/api/v1` before starting Next.js.
 
-## Integration
+## Saturday demo
 
-The calendar reads `GET /api/v1/events` and the detail page reads `GET /api/v1/events/{id}`. Both are public. The [events API notes](https://github.com/DuminduYasith/mora-hiking-server/blob/feature/events-api/docs/events.md) describe the application response that Member 2 can reuse.
+1. Start on [the landing page](http://localhost:3000/). Activities shows the next three outings. Explore links each destination to its earliest upcoming event. Use **All events** to open the full calendar. Try searching for a place, switching categories and clearing the filters.
+2. As an active admin, select **Schedule event**. Enter a future event and try an end time before the start. Correct it and submit. All times are entered and displayed in Sri Lanka time.
+3. On the event detail page, add a team contact and a hospital. Enter an invalid phone number first to show validation. Use approved event contact numbers only. The screenshots use fictitious test data.
+4. Add a briefing and an overnight camp. Include a campsite, arrival, departure and instructions. Reload to show the saved itinerary in time order.
+5. As a visitor, open the same event. The itinerary is public. **Log in to apply** preserves the event URL. Phone numbers are hidden.
+6. As a member, choose **Apply to join**. Refresh and check the already-applied message, then open **My applications**. The membership profile’s existing link also opens the real application history.
 
-Signed-out visitors follow **Log in to apply** to `/login?next=/events/{id}`. The shared login page on `main` is still a placeholder. The login owner needs to return the user to the requested internal event URL after login. The event adapter reads the bearer token from the `access_token` key in session storage or local storage until the shared `useAuth` hook lands. It never saves credentials.
+## Sign-in dependency
 
-The detail page checks `GET /api/v1/applications/me` before offering **Apply to join**. A successful `POST /api/v1/events/{id}/apply` displays confirmation. HTTP 401 offers a new login. HTTP 409 rechecks the user's applications to distinguish duplicate submissions from closed events.
+The current `dev` login page is a placeholder. The login owner still needs to wire the shared session and return users to the safe internal `next` path. Until the shared hook lands, the event adapter reads `access_token` from session storage or local storage. It never saves passwords or issues tokens. Browser checks used temporary signed sessions and a separate PostgreSQL 16 database. They covered the login redirect and authenticated behavior separately.
 
-## Review steps
+## Sunday code review
 
-1. Use the club’s sample events in an isolated test database. Open **Events** as a visitor. Search by location, choose a category and switch between upcoming and past events.
-2. Open a future event. Follow **Log in to apply** and verify the login URL contains the event return path. No application should be submitted.
-3. Use a signed-in member session and open a future event in two tabs. Apply in one and repeat in the second. Check that both show the existing application after reload. Check **My applications** for one entry.
-4. Try a missing or expired token, an offline API and a failed history request. Check login and retry actions. A past event must show closed applications.
-5. Run `npm.cmd run lint` and `npm.cmd run build`.
+| Question | Where to look |
+| --- | --- |
+| How do activities and destinations stay consistent? | [LandingEvents](../src/components/events/LandingEvents.tsx) loads the calendar once and passes the same upcoming records to both sections. |
+| How do API errors reach the screen? | [The shared API helper](../src/lib/api.ts) handles the base URL, bearer header, HTTP status and validation messages. [Request](../src/components/events/Request.tsx) renders loading, retry and sign-in states. |
+| How do you prevent unauthorized writes? | The UI only shows admin controls when the API reports management access. The server repeats the role check on every write. |
+| How are schedules and contacts saved? | [Forms](../src/components/events/Forms.tsx) uses shared Input and Button components. The date helper supplies the Sri Lanka offset. After a successful write, the detail page reloads the relevant list. |
+| Why is a second application blocked? | [Details](../src/components/events/Details.tsx) checks existing applications. If a second tab causes a 409, it checks the account history again. PostgreSQL enforces uniqueness and capacity on the server. |
+| How would you change a rule? | For a new session option, update the database constraint, the Python enum, the TypeScript type, the form and the tests. For a date display change, start in [time.ts](../src/components/events/time.ts). |
 
-## Test results
+## Verification
 
-Chrome checks used PostgreSQL 16, Member 2’s sample data and tokens issued by the team's login API in an isolated server. The checks covered signed-out navigation, pending and active accounts, duplicate handling across two tabs, persistence, failed requests and retries. The login token was supplied to the browser directly for the signed-in checks.
-
-At a 390 px viewport, the event content fits. The shared navigation extends to 429 px. Member 5 owns the navigation.
-
-### Member 4 dashboard check
-
-Tested the existing `feature/admin-dashboard` build at `bc7846a` in isolation. The member and application tables, tabs, status toggles, approve and reject actions, and pending counts worked with sample data. The dashboard was visible without login and changes reset on refresh. No admin API requests were made. Admin authorization and persistence still need testing once those routes are available.
+Run `npm.cmd run lint` and `npm.cmd run build`. Chrome checks covered the admin and member flows above, empty results, expired sessions, retry after an outage, a duplicate from another tab and the mobile layout at 375 px. In a concurrency test for one remaining place, one request succeeded and the other received 409.
 
 ## Screenshots
 
-![Desktop event calendar](events/calendar.png)
+![Event details showing a briefing, overnight camp and contacts](events/itinerary.png)
 
-[Signed-out event](events/logged-out.png) · [Signed-in event](events/member.png) · [Already applied](events/applied.png) · [Mobile calendar](events/mobile.png) · [Admin form](events/form.png)
+[Activities and Explore](events/landing.png) · [Calendar](events/calendar.png) · [Scheduling](events/schedule.png) · [Mobile details](events/mobile.png) · [My applications](events/history.png)

@@ -1,16 +1,13 @@
-import type { Metadata } from "next";
-import { EventSession } from "./session";
-import styles from "./events.module.css";
+import type { ReactNode } from "react";
+import { EventTheme } from "@/components/events/EventShell";
+import "@/styles/events.css";
 
-export const metadata: Metadata = {
-  title: "Events | Mora Hiking Club",
-  description: "Browse club hikes, nature walks and training events in Sri Lanka.",
+// Use the club icon on the browser tab for event pages.
+export const metadata = {
+  icons: { icon: "/brand/icon-color.png" },
 };
 
-export default function EventsLayout({ children }: { children: React.ReactNode }) {
-  return (
-    <section className={styles.events}>
-      <EventSession>{children}</EventSession>
-    </section>
-  );
+export default function EventsLayout({ children }: { children: ReactNode }) {
+  // Next.js puts the current event page in children. All four pages share this style.
+  return <EventTheme className="min-h-screen">{children}</EventTheme>;
 }

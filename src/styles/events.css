@@ -1,0 +1,90 @@
+@import "./theme.css";
+
+/* The shared navbar provides its own switch when the site theme is active. */
+html[data-theme] .mhc-events .event-theme-toggle {
+  display: none;
+}
+
+.mhc-events :where(a, button):focus-visible {
+  outline: 2px solid var(--brand-accent);
+  outline-offset: 3px;
+}
+
+.mhc-events :is(input, textarea, select) {
+  width: 100%;
+  min-width: 0;
+  min-height: 2.75rem;
+  padding-block: 0.625rem;
+  border-radius: 0.75rem;
+  border: 1px solid var(--input-border);
+  color: var(--text-primary);
+  background: var(--input-bg);
+  font-size: 0.875rem;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.mhc-events option {
+  background: var(--bg-surface);
+}
+
+.mhc-events :is(input, textarea)::placeholder {
+  color: var(--text-muted);
+}
+
+.mhc-events :is(input, textarea, select):focus {
+  outline: 2px solid transparent;
+  border-color: var(--input-border-focus);
+  box-shadow: 0 0 0 4px var(--focus-ring);
+}
+
+.trail-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.trail-landscape {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Soft horizontal fade so mountain artwork blends cleanly behind hero text */
+.trail-scenery-mask {
+  mask-image: linear-gradient(90deg, transparent 4%, black 42%);
+  -webkit-mask-image: linear-gradient(90deg, transparent 4%, black 42%);
+}
+
+@media (max-width: 767px) {
+  .trail-scenery-mask {
+    mask-image: linear-gradient(to bottom, transparent 5%, black 38%);
+    -webkit-mask-image: linear-gradient(to bottom, transparent 5%, black 38%);
+  }
+}
+
+@keyframes trailFloat {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+.trail-loader-icon {
+  animation: trailFloat 1.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mhc-events,
+  .mhc-events * {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .mhc-events .mhc-glass-interactive:hover,
+  .mhc-events .mhc-btn-primary:hover:not(:disabled) {
+    transform: none;
+  }
+}

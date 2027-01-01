@@ -1,0 +1,310 @@
+@import "./theme.css";
+
+/* ========================================
+   What We Do — Mora Hiking Club
+   ======================================== */
+
+.mhc-values-section {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding-block: clamp(64px, 9vw, 120px);
+  background: var(--mhc-gradient-hero);
+  color: var(--mhc-snow);
+  font-family: var(--mhc-font);
+  scroll-margin-top: 100px;
+}
+
+.mhc-values-container {
+  position: relative;
+  width: min(
+    1200px,
+    calc(100% - 2 * var(--mhc-gutter))
+  );
+  margin-inline: auto;
+}
+
+/* Decorative background */
+
+.mhc-values-grain {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background-image: url("/brand/grain.svg");
+  opacity: 0.08;
+  pointer-events: none;
+}
+
+.mhc-values-topography {
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  color: var(--mhc-stone);
+  opacity: 0.09;
+  pointer-events: none;
+}
+
+/* Section heading */
+
+.mhc-values-header {
+  max-width: 760px;
+  margin-inline: auto;
+  margin-bottom: clamp(32px, 5vw, 56px);
+  text-align: center;
+}
+
+.mhc-values-eyebrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: 20px;
+  color: var(--mhc-neon);
+  font-size: 0.75rem;
+  font-weight: 900;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+}
+
+.mhc-values-eyebrow span {
+  width: 26px;
+  height: 2px;
+  background: var(--mhc-summit);
+}
+
+.mhc-values-title {
+  margin: 0;
+  color: var(--mhc-snow);
+  font-size: clamp(2.25rem, 5vw, 3.75rem);
+  font-weight: 900;
+  letter-spacing: -0.035em;
+  line-height: 1.15;
+}
+
+.mhc-values-lead {
+  margin-top: 20px;
+  color: var(--mhc-snow);
+  font-size: clamp(1rem, 2vw, 1.2rem);
+  font-weight: 700;
+  line-height: 1.7;
+}
+
+.mhc-values-description {
+  max-width: 640px;
+  margin: 14px auto 0;
+  color: var(--mhc-stone);
+  font-size: 1rem;
+  line-height: 1.85;
+}
+
+/* Values grid */
+
+.mhc-values-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+}
+
+.mhc-values-card {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  padding: clamp(24px, 3vw, 30px);
+  border: 1px solid rgb(169 189 180 / 22%);
+  border-radius: var(--mhc-radius);
+  background: rgb(255 255 255 / 5%);
+  transition:
+    transform 200ms ease,
+    border-color 200ms ease,
+    background-color 200ms ease;
+}
+
+.mhc-values-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--mhc-summit);
+  background: rgb(255 255 255 / 8%);
+}
+
+.mhc-values-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 28px;
+}
+
+.mhc-values-icon {
+  display: flex;
+  width: 58px;
+  height: 58px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgb(69 172 50 / 25%);
+  border-radius: var(--mhc-radius-sm);
+  background: rgb(69 172 50 / 12%);
+  color: var(--mhc-neon);
+}
+
+.mhc-values-number {
+  color: var(--mhc-stone);
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  font-variant-numeric: tabular-nums;
+}
+
+.mhc-values-card h3 {
+  margin: 0;
+  color: var(--mhc-snow);
+  font-size: clamp(1.125rem, 2vw, 1.3rem);
+  font-weight: 900;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.mhc-values-card p {
+  flex: 1;
+  margin-top: 14px;
+  color: var(--mhc-stone);
+  font-size: 0.9375rem;
+  line-height: 1.8;
+}
+
+.mhc-values-card-line {
+  width: 36px;
+  height: 2px;
+  margin-top: 28px;
+  border-radius: 2px;
+  background: var(--mhc-summit);
+  transition: width 200ms ease;
+}
+
+.mhc-values-card:hover .mhc-values-card-line {
+  width: 64px;
+}
+
+/* Membership call to action */
+
+.mhc-values-cta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 28px;
+  margin-top: clamp(40px, 6vw, 64px);
+  padding-top: clamp(32px, 5vw, 48px);
+  border-top: 1px solid rgb(169 189 180 / 22%);
+}
+
+.mhc-values-cta-copy {
+  flex: 1 1 400px;
+  min-width: 0;
+}
+
+.mhc-values-cta-kicker {
+  margin-bottom: 10px;
+  color: var(--mhc-neon);
+  font-size: 0.75rem;
+  font-weight: 900;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.mhc-values-cta-copy h3 {
+  margin: 0;
+  color: var(--mhc-snow);
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  font-weight: 900;
+  line-height: 1.3;
+}
+
+.mhc-values-cta-description {
+  max-width: 580px;
+  margin-top: 12px;
+  color: var(--mhc-stone);
+  font-size: 0.9375rem;
+  line-height: 1.75;
+}
+
+.mhc-values-button {
+  display: inline-flex;
+  min-height: 50px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 14px 26px;
+  border: 1px solid var(--mhc-summit);
+  border-radius: 999px;
+  background: var(--mhc-trail);
+  color: var(--mhc-snow);
+  font-size: 0.9375rem;
+  font-weight: 900;
+  text-decoration: none;
+  transition:
+    background-color 180ms ease,
+    color 180ms ease,
+    transform 180ms ease;
+}
+
+.mhc-values-button svg {
+  flex-shrink: 0;
+}
+
+.mhc-values-button:hover {
+  transform: translateY(-2px);
+  background: var(--mhc-neon);
+  color: var(--mhc-night);
+}
+
+.mhc-values-button:focus-visible {
+  outline: 2px solid var(--mhc-neon);
+  outline-offset: 5px;
+}
+
+/* Responsive layouts */
+
+@media (min-width: 640px) {
+  .mhc-values-grid {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1100px) {
+  .mhc-values-grid {
+    grid-template-columns:
+      repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 639px) {
+  .mhc-values-cta {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .mhc-values-cta-copy {
+    flex: auto;
+  }
+
+  .mhc-values-button {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mhc-values-card,
+  .mhc-values-card-line,
+  .mhc-values-button {
+    transition: none;
+  }
+
+  .mhc-values-card:hover,
+  .mhc-values-button:hover {
+    transform: none;
+  }
+}

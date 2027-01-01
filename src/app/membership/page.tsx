@@ -14,7 +14,12 @@
 import Image from "next/image";
 import Link from "next/link";
 import MembershipHeroArtwork from "@/components/membership/MembershipHeroArtwork";
-import { ArrowRight, Info, ShieldCheck } from "lucide-react";
+import {
+  ArrowRight,
+  History,
+  Info,
+  ShieldCheck,
+} from "lucide-react";
 import MembershipPlanCard from "@/components/membership/MembershipPlanCard";
 import MembershipPlanSkeleton from "@/components/membership/MembershipPlanSkeleton";
 import MembershipPlansFeedback from "@/components/membership/MembershipPlansFeedback";
@@ -23,6 +28,7 @@ import { buttonClasses } from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
 import { MEMBERSHIP_GROUPS } from "@/lib/membership-plans";
 import { useMembershipPlans } from "@/hooks/useMembershipPlans";
+import { useAuth } from "@/hooks/useAuth";
 
 const NEXT_STEPS = [
   {
@@ -47,6 +53,11 @@ const NEXT_STEPS = [
 
 export default function MembershipPage() {
   const { plans, status, isPreview, retry } = useMembershipPlans();
+
+  const { user, token, loading: authLoading } = useAuth();
+
+  const isAuthenticated =
+    !authLoading && Boolean(user && token);
 
   const membershipGroups = MEMBERSHIP_GROUPS.filter((group) =>
     plans.some((plan) => plan.group === group.id)
@@ -99,18 +110,52 @@ export default function MembershipPage() {
             </div>
 
             <div className="flex flex-wrap gap-3">
-              <Link
-                href="/login?next=/membership/profile"
-                className={buttonClasses({
-                  variant: "outline",
-                  size: "md",
-                  className:
-                    "!border-white/30 !bg-white/10 !text-white hover:!border-[#7CE869] hover:!bg-white/18",
-                })}
-              >
-                <span>Already a member?</span>
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </Link>
+              {!authLoading && (
+                <>
+                  {isAuthenticated && !isPreview && (
+                    <Link
+                      href="/membership/activity"
+                      className={buttonClasses({
+                        variant: "outline",
+                        size: "md",
+                        className:
+                          "!border-white/30 !bg-white/10 !text-white hover:!border-[#7CE869] hover:!bg-white/18",
+                      })}
+                    >
+                      <History
+                        className="h-4 w-4"
+                        aria-hidden="true"
+                      />
+                      <span>My Activity</span>
+                    </Link>
+                  )}
+
+                  <Link
+                    href={
+                      isAuthenticated
+                        ? "/membership/profile"
+                        : "/login?next=/membership/profile"
+                    }
+                    className={buttonClasses({
+                      variant: "outline",
+                      size: "md",
+                      className:
+                        "!border-white/30 !bg-white/10 !text-white hover:!border-[#7CE869] hover:!bg-white/18",
+                    })}
+                  >
+                    <span>
+                      {isAuthenticated
+                        ? "My Membership"
+                        : "Already a member?"}
+                    </span>
+
+                    <ArrowRight
+                      className="h-4 w-4"
+                      aria-hidden="true"
+                    />
+                  </Link>
+                </>
+              )}
             </div>
           </div>
         </div>

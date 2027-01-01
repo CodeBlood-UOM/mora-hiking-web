@@ -6,6 +6,7 @@ import type {
   MemberProfileUpdate,
   MembershipApplicationCreate,
   MembershipApplicationResponse,
+  MembershipActivityResponse,
 } from "@/types/membership";
 
 // ============================================================
@@ -70,6 +71,23 @@ export async function submitMembershipApplication(
       method: "POST",
       cache: "no-store",
       body: JSON.stringify(data),
+    },
+    token
+  );
+}
+
+// ============================================================
+// MEMBERSHIP ACTIVITY
+// ============================================================
+
+export async function fetchMembershipActivity(
+  token: string
+): Promise<MembershipActivityResponse> {
+  return api<MembershipActivityResponse>(
+    "/members/me/activity",
+    {
+      method: "GET",
+      cache: "no-store",
     },
     token
   );

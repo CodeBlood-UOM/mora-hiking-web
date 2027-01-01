@@ -10,6 +10,7 @@ import { when } from "./time";
 export default function Applications() {
   const token = useEventToken();
 
+  // Wait for the browser to check for a saved login before showing the sign-in link.
   if (token === undefined) return <TrailLoader />;
 
   if (!token) {
@@ -23,6 +24,7 @@ export default function Applications() {
     );
   }
 
+  // The server uses the token to find this member's trips, newest application first.
   return (
     <Request<MyApplication[]> key={token} path="/applications/me" token={token}>
       {(records) =>

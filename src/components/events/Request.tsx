@@ -49,6 +49,7 @@ function readToken() {
 }
 
 function subscribe(update: () => void) {
+  // Check for login changes in another tab or when this tab gets focus again.
   window.addEventListener("storage", update);
   window.addEventListener("focus", update);
   return () => {
@@ -62,7 +63,7 @@ export function useEventToken() {
   return useSyncExternalStore(subscribe, readToken, () => undefined);
 }
 
-// Ask the server whether the signed-in user can manage events.
+// Ask the server which buttons to show. It checks permission again on each write.
 export function Account({
   guest,
   children,
@@ -91,7 +92,7 @@ export function Account({
   );
 }
 
-// Generic client data loader with automatic abort on unmount and retry support.
+// This component handles loading and errors. Each page decides how to show the data.
 export function Request<T>({
   path,
   token,
@@ -106,9 +107,11 @@ export function Request<T>({
   const [result, setResult] = useState<{ data: T } | { error: unknown } | null>(
     null
   );
+  // Clicking Try Again changes this number and runs the request again.
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
+    // Cancel the old request when the user leaves or switches to another event.
     const controller = new AbortController();
     api<T>(path, { signal: controller.signal, cache: "no-store" }, token)
       .then((data) => {

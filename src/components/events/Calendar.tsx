@@ -32,6 +32,7 @@ export function EventRow({
   status,
 }: {
   event: HikeEvent;
+  // Only My Applications adds the member's status to the shared card.
   status?: string;
 }) {
   const [dayNumber, monthLabel] = SHORT_DATE.format(
@@ -104,7 +105,7 @@ export function EventRow({
   );
 }
 
-/** Keeps event status live every 30s so completed trips transition smoothly. */
+/** Check the time every 30 seconds so trips can move to Past Events without a reload. */
 export function useNow() {
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
@@ -120,10 +121,12 @@ function Results({ events }: { events: HikeEvent[] }) {
   const [past, setPast] = useState(false);
   const [category, setCategory] = useState("");
 
+  // Build the menu from all events so filtering never hides a category.
   const categories = [
     ...new Set(events.map((event) => event.category).filter(Boolean)),
   ].sort();
 
+  // Apply the selected tab, category and search text to the list we already loaded.
   const matches = events.filter(
     (event) =>
       isOpen(event, now) !== past &&
@@ -133,7 +136,7 @@ function Results({ events }: { events: HikeEvent[] }) {
       )
   );
 
-  // Show most recent past events first.
+  // The API sends the earliest trip first. For past trips, show the most recent first.
   if (past) matches.reverse();
 
   return (

@@ -6,6 +6,7 @@ export const metadata = {
 };
 
 export default function ApplicationsPage() {
+  // The Applications component checks the login before loading the member's history.
   return (
     <EventShell title="My Applications">
       <Applications />

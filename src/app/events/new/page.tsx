@@ -6,6 +6,7 @@ export const metadata = {
 };
 
 export default function NewEventPage() {
+  // ScheduleEvent checks admin access even when someone opens this URL directly.
   return (
     <EventShell title="Schedule Event">
       <div className="mx-auto max-w-3xl">

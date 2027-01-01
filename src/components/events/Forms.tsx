@@ -8,7 +8,7 @@ import { CAMPING, SESSION, type HikeEvent } from "@/types";
 import { Account, Login, message } from "./Request";
 import { localTime } from "./time";
 
-/** Shared schedule fields for both full events and itinerary sessions. */
+/** Events and sessions share these fields. A camp also needs a departure time. */
 function ScheduleFields({ camp = false }: { camp?: boolean }) {
   return (
     <>
@@ -54,7 +54,7 @@ function ScheduleFields({ camp = false }: { camp?: boolean }) {
   );
 }
 
-/** Shared form submission handler for creating events, sessions, and contacts. */
+/** All three forms share the save steps. Each form chooses what happens after a save. */
 function Editor({
   token,
   path,
@@ -79,6 +79,7 @@ function Editor({
     const fields = new FormData(event.currentTarget);
     const values: Record<string, string | number> = {};
 
+    // Skip blank fields and convert dates and numbers to the formats the API expects.
     for (const [key, value] of fields) {
       const text = String(value).trim();
       if (!text) continue;
@@ -91,7 +92,7 @@ function Editor({
       }
     }
 
-    // Validate chronological order before hitting the server.
+    // Check the dates before sending the form. Contacts have no date fields.
     if (fields.has("start")) {
       const start = Date.parse(String(values.start_datetime));
       if (!(start > Date.now())) {
@@ -112,6 +113,7 @@ function Editor({
         { method: "POST", body: JSON.stringify(values) },
         token
       );
+      // Sessions return session_id. Events and contacts return id.
       saved("id" in result ? result.id : result.session_id);
     } catch (err) {
       if (err instanceof ApiError && err.status === 401) {
@@ -157,6 +159,7 @@ function Editor({
 
 /** Form on /events/new for admins to schedule a brand-new club hike/event. */
 export function ScheduleEvent() {
+  // Open the new event after saving so the admin can add contacts and sessions.
   const router = useRouter();
 
   return (
@@ -284,6 +287,7 @@ export function AddContact({
   token: string;
   saved: () => void;
 }) {
+  // The selected contact type decides which fields the form sends.
   const [hospital, setHospital] = useState(false);
 
   return (

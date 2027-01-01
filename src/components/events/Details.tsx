@@ -34,12 +34,14 @@ function Apply({
   token: string;
   applied: boolean;
 }) {
+  // applied comes from the member's history. sent tracks a submission on this page.
   const [sent, setSent] = useState(false);
   const [busy, setBusy] = useState(false);
   const [expired, setExpired] = useState(false);
   const [error, setError] = useState("");
 
   async function submit() {
+    // Ignore extra clicks while we wait for the server.
     if (busy) return;
     setBusy(true);
     setError("");
@@ -54,6 +56,8 @@ function Apply({
       if (err instanceof ApiError && err.status === 401) {
         setExpired(true);
       } else if (err instanceof ApiError && err.status === 409) {
+        // A trip can be full or closed. Check whether the member applied in another tab
+        // before showing the conflict as an error.
         const rows = await api<MyApplication[]>(
           "/applications/me",
           { cache: "no-store" },
@@ -126,6 +130,7 @@ function Contacts({
   admin: boolean;
 }) {
   const [editing, setEditing] = useState(false);
+  // Changing this key after a save reloads just the contact list.
   const [revision, setRevision] = useState(0);
 
   return (
@@ -207,6 +212,7 @@ function Contacts({
   );
 }
 
+// Everyone can see the trip plan. An admin can add a session while the trip is open.
 function Itinerary({
   event,
   adminToken,
@@ -306,6 +312,7 @@ function Details({
   admin?: boolean;
 }) {
   const now = useNow();
+  // Only request personal application history for a signed-in user on an open trip.
   const open = isOpen(event, now);
 
   return (
@@ -430,6 +437,7 @@ function Details({
 }
 
 export default function EventDetails({ id }: { id: string }) {
+  // A valid event link ends in a positive whole number.
   if (!/^[1-9]\d*$/.test(id)) {
     return (
       <Card variant="strong" className="py-10 text-center">
@@ -440,6 +448,7 @@ export default function EventDetails({ id }: { id: string }) {
     );
   }
 
+  // Guests can read the event and trip plan without requesting private phone numbers.
   return (
     <Request<HikeEvent> key={id} path={`/events/${id}`}>
       {(event) => (

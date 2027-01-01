@@ -142,6 +142,7 @@ export function PageHero({
   );
 }
 
+// Event details, scheduling and application history share this link back to the calendar.
 export default function EventShell({
   title,
   children,

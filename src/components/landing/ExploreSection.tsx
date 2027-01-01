@@ -4,7 +4,7 @@ import { ArrowUpRight, MapPin } from "lucide-react";
 import type { HikeEvent } from "@/types";
 
 export default function ExploreSection({ events }: { events: HikeEvent[] }) {
-  // Keep the first upcoming event per distinct destination.
+  // Keep the first trip for each place so each destination links to its next event.
   const places = new Map<string, HikeEvent>();
   for (const event of events) {
     if (event.location && !places.has(event.location)) {

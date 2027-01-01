@@ -6,5 +6,6 @@ export const metadata = {
 };
 
 export default function EventsPage() {
+  // Calendar loads the events once and filters them in the browser.
   return <Calendar />;
 }

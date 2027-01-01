@@ -12,6 +12,7 @@ import { TrailDivider } from "./TrailUI";
 import { isOpen } from "./time";
 
 function Sections({ events }: { events: HikeEvent[] }) {
+  // Activities and Explore share one request and the same list of upcoming trips.
   const now = useNow();
   const upcoming = events.filter((event) => isOpen(event, now));
 

@@ -6,6 +6,7 @@ import { EventRow } from "@/components/events/Calendar";
 import type { HikeEvent } from "@/types";
 
 export default function ActivitiesSection({ events }: { events: HikeEvent[] }) {
+  // The list is already in date order, so the first three trips are the next to start.
   return (
     <section id="activities" aria-label="Upcoming activities">
       <SectionHeading eyebrow="On The Calendar" title="Upcoming Activities">

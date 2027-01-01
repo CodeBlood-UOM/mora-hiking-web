@@ -21,6 +21,7 @@ import type { HikeEvent } from "@/types";
 import { Account, Request } from "./Request";
 import { Landscape } from "./TrailArt";
 import { destinationPhoto } from "./destinationPhotos";
+import { sampleTrips, type SampleTrip } from "./sampleTrips";
 import { isOpen, when } from "./time";
 
 const SHORT_DATE = new Intl.DateTimeFormat("en-GB", {
@@ -35,7 +36,7 @@ export function EventRow({
   status,
   eager = false,
 }: {
-  event: HikeEvent;
+  event: HikeEvent | SampleTrip;
   eager?: boolean;
   // Only My Applications adds the member's status to the shared card.
   status?: string;
@@ -65,7 +66,7 @@ export function EventRow({
                 style={{ objectPosition: photo.position }}
               />
             ) : (
-              <Landscape eventId={event.id} />
+              <Landscape eventId={typeof event.id === "number" ? event.id : 0} />
             )}
           </div>
           {photo && (
@@ -144,21 +145,24 @@ function Results({ events }: { events: HikeEvent[] }) {
   const [category, setCategory] = useState("");
 
   function setPast(showPast: boolean) {
+    setCategory("");
     const url = new URL(window.location.href);
     if (showPast) url.searchParams.set("tab", "past");
     else url.searchParams.delete("tab");
     window.history.replaceState(null, "", url);
   }
 
-  // Build the menu from all events so filtering never hides a category.
+  // Decide before applying filters so a search miss never produces sample results.
+  const records = events.filter((event) => isOpen(event, now) !== past);
+  const showSamples = past && records.length === 0;
+  const timeline = showSamples ? sampleTrips : records;
   const categories = [
-    ...new Set(events.map((event) => event.category).filter(Boolean)),
+    ...new Set(timeline.map((event) => event.category).filter(Boolean)),
   ].sort();
 
   // Apply the selected tab, category and search text to the list we already loaded.
-  const matches = events.filter(
+  const matches = timeline.filter(
     (event) =>
-      isOpen(event, now) !== past &&
       (!category || event.category === category) &&
       [event.title, event.location].some((text) =>
         text?.toLowerCase().includes(query.trim().toLowerCase())
@@ -245,7 +249,7 @@ function Results({ events }: { events: HikeEvent[] }) {
 
       {/* Results Header */}
       <SectionHeading
-        eyebrow="Club Schedule"
+        eyebrow={showSamples ? "Sample trips" : "Club Schedule"}
         title={past ? "Past Events" : "Upcoming Events"}
       >
         <Badge tone="brand" aria-live="polite">

@@ -1,3 +1,4 @@
+
 "use client";
 
 import Link from "next/link";
@@ -10,6 +11,10 @@ import {
   RefreshCw,
   LogIn,
 } from "lucide-react";
+
+import Button, { buttonClasses } from "@/components/ui/Button";
+
+import ApplicationInformationNotice from "./ApplicationInformationNotice";
 
 import type {
   MembershipApplicationSubmissionState,
@@ -47,29 +52,30 @@ export default function ApplicationSubmissionFeedback({
     state.status === "submitting" ||
     state.status === "checking"
   ) {
-    const isChecking =
-      state.status === "checking";
+    const isChecking = state.status === "checking";
 
     return (
       <div
         role="status"
         aria-live="polite"
-        className="membership-application-submission-feedback membership-application-submission-loading"
+        className="flex items-start gap-3 rounded-xl border border-[#45AC32]/30 bg-[#45AC32]/10 p-4 sm:p-5"
       >
-        <LoaderCircle
-          size={23}
-          className="membership-application-submission-spinner"
-          aria-hidden="true"
-        />
+        <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#45AC32]/15 text-[var(--brand-accent-text)]">
+          <LoaderCircle
+            size={23}
+            className="animate-spin motion-reduce:animate-none"
+            aria-hidden="true"
+          />
+        </span>
 
-        <div>
-          <strong>
+        <div className="min-w-0 space-y-1">
+          <p className="text-sm font-extrabold text-[var(--text-primary)]">
             {isChecking
               ? "Checking application status"
               : "Submitting your application"}
-          </strong>
+          </p>
 
-          <p>
+          <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
             {isChecking
               ? "Please wait while we retrieve your membership information."
               : "Please wait while we securely save your membership application."}
@@ -85,20 +91,11 @@ export default function ApplicationSubmissionFeedback({
 
   if (state.status === "existing-profile") {
     return (
-      <div
-        role="status"
-        className="membership-application-submission-feedback membership-application-submission-recovered"
-      >
-        <CircleCheck
-          size={24}
-          aria-hidden="true"
-        />
-
-        <div className="membership-application-submission-feedback-content">
-          <strong>
-            Membership profile found
-          </strong>
-
+      <div role="status">
+        <ApplicationInformationNotice
+          icon={CircleCheck}
+          title="Membership profile found"
+        >
           <p>
             A membership profile already exists
             for your account. You do not need to
@@ -107,7 +104,11 @@ export default function ApplicationSubmissionFeedback({
 
           <Link
             href="/membership/profile"
-            className="membership-button membership-button-secondary"
+            className={buttonClasses({
+              variant: "outline",
+              size: "md",
+              className: "mt-4 w-full sm:w-auto",
+            })}
           >
             View My Membership
 
@@ -116,7 +117,7 @@ export default function ApplicationSubmissionFeedback({
               aria-hidden="true"
             />
           </Link>
-        </div>
+        </ApplicationInformationNotice>
       </div>
     );
   }
@@ -127,27 +128,18 @@ export default function ApplicationSubmissionFeedback({
 
   if (state.status === "retry-ready") {
     return (
-      <div
-        role="status"
-        className="membership-application-submission-feedback membership-application-submission-recovered"
-      >
-        <CircleCheck
-          size={23}
-          aria-hidden="true"
-        />
-
-        <div>
-          <strong>
-            No membership profile found
-          </strong>
-
+      <div role="status">
+        <ApplicationInformationNotice
+          icon={CircleCheck}
+          title="No membership profile found"
+        >
           <p>
             No saved membership profile was found
             during the status check. You may review
             your information and attempt to submit
             your application again.
           </p>
-        </div>
+        </ApplicationInformationNotice>
       </div>
     );
   }
@@ -161,19 +153,21 @@ export default function ApplicationSubmissionFeedback({
   return (
     <div
       role="alert"
-      className="membership-application-submission-feedback membership-application-submission-error"
+      className="flex items-start gap-3 rounded-xl border border-red-500/30 bg-red-500/10 p-4 sm:p-5"
     >
-      <CircleAlert
-        size={23}
-        aria-hidden="true"
-      />
+      <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-red-500/15 text-red-700 dark:text-red-300">
+        <CircleAlert
+          size={23}
+          aria-hidden="true"
+        />
+      </span>
 
-      <div className="membership-application-submission-feedback-content">
-        <strong>
+      <div className="min-w-0 flex-1 space-y-2">
+        <p className="break-words text-sm font-extrabold text-red-800 dark:text-red-200">
           {error.title}
-        </strong>
+        </p>
 
-        <p>
+        <p className="break-words text-sm leading-relaxed text-red-800 dark:text-red-200">
           {error.message}
         </p>
 
@@ -181,7 +175,11 @@ export default function ApplicationSubmissionFeedback({
           <Link
             href={loginHref}
             onClick={onSignIn}
-            className="membership-button membership-button-secondary"
+            className={buttonClasses({
+              variant: "outline",
+              size: "md",
+              className: "mt-2 w-full sm:w-auto",
+            })}
           >
             <LogIn
               size={17}
@@ -195,7 +193,11 @@ export default function ApplicationSubmissionFeedback({
         {error.action === "change-category" && (
           <Link
             href="/membership"
-            className="membership-button membership-button-secondary"
+            className={buttonClasses({
+              variant: "outline",
+              size: "md",
+              className: "mt-2 w-full sm:w-auto",
+            })}
           >
             Choose Another Membership
 
@@ -209,7 +211,11 @@ export default function ApplicationSubmissionFeedback({
         {error.action === "view-membership" && (
           <Link
             href="/membership/profile"
-            className="membership-button membership-button-secondary"
+            className={buttonClasses({
+              variant: "outline",
+              size: "md",
+              className: "mt-2 w-full sm:w-auto",
+            })}
           >
             View My Membership
 
@@ -221,10 +227,11 @@ export default function ApplicationSubmissionFeedback({
         )}
 
         {error.action === "check-status" && (
-          <button
+          <Button
             type="button"
+            variant="outline"
             onClick={onCheckStatus}
-            className="membership-button membership-button-secondary"
+            className="mt-2 w-full sm:w-auto"
           >
             <RefreshCw
               size={17}
@@ -232,7 +239,7 @@ export default function ApplicationSubmissionFeedback({
             />
 
             Check Application Status
-          </button>
+          </Button>
         )}
       </div>
     </div>

@@ -1,10 +1,15 @@
+/* ============================================================================
+ * MORA HIKING CLUB — MEMBERSHIP PLANS ERROR / EMPTY FEEDBACK CARD
+ * ----------------------------------------------------------------------------
+ * Target path in mora-hiking-web: src/components/membership/MembershipPlansFeedback.tsx
+ * Folder: 04-membership-sihari
+ * ============================================================================ */
+
 "use client";
 
-import {
-  WifiOff,
-  MountainSnow,
-  RefreshCw,
-} from "lucide-react";
+import { AlertTriangle, Inbox, RefreshCw } from "lucide-react";
+import Button from "@/components/ui/Button";
+import Card from "@/components/ui/Card";
 
 type MembershipPlansFeedbackProps =
   | {
@@ -20,48 +25,45 @@ export default function MembershipPlansFeedback(
 ) {
   const isError = props.variant === "error";
 
-  const FeedbackIcon = isError
-    ? WifiOff
-    : MountainSnow;
-
   return (
-    <div
+    <Card
+      variant="strong"
       role={isError ? "alert" : "status"}
-      className="membership-feedback membership-surface"
+      className="flex flex-col items-center px-6 py-14 text-center"
     >
       <div
-        className={`membership-feedback-icon ${
-          isError
-            ? "membership-feedback-icon-error"
-            : "membership-feedback-icon-empty"
-        }`}
         aria-hidden="true"
+        className={`flex h-14 w-14 items-center justify-center rounded-2xl ${
+          isError
+            ? "bg-red-500/15 text-red-600 dark:text-red-400"
+            : "bg-[#45AC32]/15 text-[var(--brand-accent-text)]"
+        }`}
       >
-        <FeedbackIcon size={32} />
+        {isError ? (
+          <AlertTriangle className="h-7 w-7" />
+        ) : (
+          <Inbox className="h-7 w-7" />
+        )}
       </div>
 
-      <h3 className="membership-feedback-title">
+      <h3 className="mt-5 text-lg font-extrabold text-[var(--text-primary)]">
         {isError
           ? "Unable to load membership plans"
           : "No membership plans available"}
       </h3>
 
-      <p className="membership-feedback-description">
+      <p className="mt-2 max-w-md text-sm leading-relaxed text-[var(--text-secondary)]">
         {isError
           ? "We couldn't retrieve the membership plans. Please check your connection and try again."
           : "There are currently no available membership plans. Please check back later for new membership opportunities."}
       </p>
 
       {props.variant === "error" && (
-        <button
-          type="button"
-          onClick={props.onRetry}
-          className="membership-button membership-button-primary membership-feedback-action"
-        >
-          <RefreshCw size={18} aria-hidden="true" />
+        <Button onClick={props.onRetry} className="mt-6">
+          <RefreshCw className="h-4 w-4" aria-hidden="true" />
           Try Again
-        </button>
+        </Button>
       )}
-    </div>
+    </Card>
   );
 }

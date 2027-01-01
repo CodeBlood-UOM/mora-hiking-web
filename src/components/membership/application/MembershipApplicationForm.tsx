@@ -10,8 +10,10 @@ import {
   ArrowLeft,
   ArrowRight,
   CircleAlert,
-  LoaderCircle,
 } from "lucide-react";
+
+import Card from "@/components/ui/Card";
+import Button from "@/components/ui/Button";
 
 import type { AuthUser } from "@/types";
 
@@ -477,189 +479,173 @@ export default function MembershipApplicationForm({
   // FORM INTERFACE
   // ----------------------------------------------------------
 
+
   return (
-    <section
-      className="membership-application-form membership-surface"
-      aria-busy={isBusy}
-    >
-      <ApplicationStepIndicator
-        currentStep={currentStep}
-      />
+    <section className="min-w-0" aria-busy={isBusy}>
+      <Card variant="strong" className="overflow-hidden">
+        <ApplicationStepIndicator currentStep={currentStep} />
 
-      <form
-        noValidate
-        onSubmit={handleSubmit}
-        className="membership-application-form-body"
-      >
-        {/* STEP HEADING */}
+        <form
+          noValidate
+          onSubmit={handleSubmit}
+          className="mt-6 space-y-6"
+        >
+          {/* STEP HEADING */}
 
-        <div className="membership-application-step-heading">
-          <p className="membership-kicker">
-            Step {currentStep} of 4
-          </p>
+          <div className="space-y-2">
+            <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-[var(--brand-accent-text)]">
+              Step {currentStep} of 4
+            </p>
 
-          <h2
-            ref={headingRef}
-            tabIndex={-1}
-          >
-            {currentStepInfo.title}
-          </h2>
+            <h2
+              ref={headingRef}
+              tabIndex={-1}
+              className="text-2xl font-black tracking-tight text-[var(--text-primary)] sm:text-3xl"
+            >
+              {currentStepInfo.title}
+            </h2>
 
-          <p>
-            {currentStepInfo.description}
-          </p>
-        </div>
-
-        {/* SUBMISSION FEEDBACK */}
-
-        <ApplicationSubmissionFeedback
-          state={submissionState}
-          loginHref={loginHref}
-          onSignIn={onSignIn}
-          onCheckStatus={() => {
-            void checkApplicationStatus();
-          }}
-        />
-
-        {/* INVALID CATEGORY PROTECTION */}
-
-        {!hasValidCategory && (
-          <div
-            role="alert"
-            className="membership-application-validation-message"
-          >
-            <CircleAlert
-              size={19}
-              aria-hidden="true"
-            />
-
-            <p>
-              Your selected membership option
-              is invalid. Please return to the
-              membership page and select another
-              option.
+            <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
+              {currentStepInfo.description}
             </p>
           </div>
-        )}
 
-        {/* STEP 1 */}
+          {/* SUBMISSION FEEDBACK */}
 
-        {currentStep === 1 && (
-          <PersonalInformationStep
-            {...stepProps}
-            email={user.email}
+          <ApplicationSubmissionFeedback
+            state={submissionState}
+            loginHref={loginHref}
+            onSignIn={onSignIn}
+            onCheckStatus={() => {
+              void checkApplicationStatus();
+            }}
           />
-        )}
 
-        {/* STEP 2 */}
+          {/* INVALID CATEGORY PROTECTION */}
 
-        {currentStep === 2 && (
-          <UniversityInformationStep
-            {...stepProps}
-            categoryName={plan.name}
-          />
-        )}
+          {!hasValidCategory && (
+            <div
+              role="alert"
+              className="flex items-start gap-3 rounded-xl border border-red-500/30 bg-red-500/10 p-4 text-sm leading-relaxed text-red-800 dark:text-red-200"
+            >
+              <CircleAlert
+                size={19}
+                className="mt-0.5 shrink-0"
+                aria-hidden="true"
+              />
 
-        {/* STEP 3 */}
-
-        {currentStep === 3 && (
-          <EmergencyContactStep
-            {...stepProps}
-          />
-        )}
-
-        {/* STEP 4 */}
-
-        {currentStep === 4 && (
-          <ApplicationReviewStep
-            values={values}
-            email={user.email}
-            plan={plan}
-            onEdit={handleEdit}
-            disabled={isFormLocked}
-          />
-        )}
-
-        {/* FIELD VALIDATION FEEDBACK */}
-
-        {currentStepHasErrors && (
-          <div
-            role="alert"
-            className="membership-application-validation-message"
-          >
-            <CircleAlert
-              size={19}
-              aria-hidden="true"
-            />
-
-            <p>
-              Please correct the highlighted
-              fields before continuing.
-            </p>
-          </div>
-        )}
-
-        {/* FORM FOOTER */}
-
-        <div className="membership-application-form-footer">
-          <div className="membership-application-form-footer-left">
-            {currentStep > 1 ? (
-              <button
-                type="button"
-                onClick={handleBack}
-                disabled={isFormLocked}
-                className="membership-button membership-button-secondary"
-              >
-                <ArrowLeft
-                  size={17}
-                  aria-hidden="true"
-                />
-
-                Back
-              </button>
-            ) : (
-              <p className="membership-application-required-note">
-                * Required fields
+              <p>
+                Your selected membership option is invalid.
+                Please return to the membership page and
+                select another option.
               </p>
-            )}
+            </div>
+          )}
+
+          {/* STEP 1 */}
+
+          {currentStep === 1 && (
+            <PersonalInformationStep
+              {...stepProps}
+              email={user.email}
+            />
+          )}
+
+          {/* STEP 2 */}
+
+          {currentStep === 2 && (
+            <UniversityInformationStep
+              {...stepProps}
+              categoryName={plan.name}
+            />
+          )}
+
+          {/* STEP 3 */}
+
+          {currentStep === 3 && (
+            <EmergencyContactStep {...stepProps} />
+          )}
+
+          {/* STEP 4 */}
+
+          {currentStep === 4 && (
+            <ApplicationReviewStep
+              values={values}
+              email={user.email}
+              plan={plan}
+              onEdit={handleEdit}
+              disabled={isFormLocked}
+            />
+          )}
+
+          {/* FIELD VALIDATION FEEDBACK */}
+
+          {currentStepHasErrors && (
+            <div
+              role="alert"
+              className="flex items-start gap-3 rounded-xl border border-red-500/30 bg-red-500/10 p-4 text-sm leading-relaxed text-red-800 dark:text-red-200"
+            >
+              <CircleAlert
+                size={19}
+                className="mt-0.5 shrink-0"
+                aria-hidden="true"
+              />
+
+              <p>
+                Please correct the highlighted fields
+                before continuing.
+              </p>
+            </div>
+          )}
+
+          {/* FORM FOOTER */}
+
+          <div className="flex flex-col gap-4 border-t border-[var(--glass-border)] pt-6 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              {currentStep > 1 ? (
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={handleBack}
+                  disabled={isFormLocked}
+                  className="w-full sm:w-auto"
+                >
+                  <ArrowLeft
+                    size={17}
+                    aria-hidden="true"
+                  />
+
+                  Back
+                </Button>
+              ) : (
+                <p className="text-xs font-medium text-[var(--text-muted)]">
+                  * Required fields
+                </p>
+              )}
+            </div>
+
+            <Button
+              type="submit"
+              variant="primary"
+              disabled={isFormLocked || !hasValidCategory}
+              loading={submissionState.status === "submitting"}
+              loadingText="Submitting..."
+              className="w-full sm:w-auto"
+            >
+              {currentStep === 4
+                ? "Submit Application"
+                : currentStep === 3
+                  ? "Review Application"
+                  : "Continue"}
+
+              <ArrowRight
+                size={17}
+                aria-hidden="true"
+              />
+            </Button>
           </div>
-
-          <button
-            type="submit"
-            disabled={
-              isFormLocked ||
-              !hasValidCategory
-            }
-            className="membership-button membership-button-primary"
-          >
-            {submissionState.status ===
-            "submitting" ? (
-              <>
-                <LoaderCircle
-                  size={18}
-                  className="membership-application-submission-spinner"
-                  aria-hidden="true"
-                />
-
-                Submitting...
-              </>
-            ) : (
-              <>
-                {currentStep === 4
-                  ? "Submit Application"
-                  : currentStep === 3
-                    ? "Review Application"
-                    : "Continue"}
-
-                <ArrowRight
-                  size={17}
-                  aria-hidden="true"
-                />
-              </>
-            )}
-          </button>
-        </div>
-      </form>
+        </form>
+      </Card>
     </section>
   );
 }

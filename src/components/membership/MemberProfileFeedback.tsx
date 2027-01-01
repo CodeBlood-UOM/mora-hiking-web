@@ -1,16 +1,16 @@
+
 "use client";
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  ArrowLeft,
-  ArrowRight,
-  CircleAlert,
+  AlertTriangle,
+  Lock,
   RefreshCw,
-  ShieldCheck,
 } from "lucide-react";
 
-import MembershipHero from "@/components/membership/MembershipHero";
+import Button, { buttonClasses } from "@/components/ui/Button";
+import Card from "@/components/ui/Card";
 
 type MemberProfileFeedbackProps =
   | {
@@ -23,7 +23,7 @@ type MemberProfileFeedbackProps =
     };
 
 export default function MemberProfileFeedback(
-  props: MemberProfileFeedbackProps,
+  props: MemberProfileFeedbackProps
 ) {
   const pathname = usePathname();
   const isError = props.variant === "error";
@@ -31,125 +31,72 @@ export default function MemberProfileFeedback(
   const loginHref =
     `/login?next=${encodeURIComponent(pathname)}`;
 
-  const isEditPage =
-    pathname === "/membership/profile/edit";
-
-  const FeedbackIcon = isError
-    ? CircleAlert
-    : ShieldCheck;
-
   return (
-    <>
-      <MembershipHero
-        compact
-        title={
-          isEditPage
-            ? "Edit Profile"
-            : "My Membership"
-        }
-        description="Manage your membership and prepare for your next adventure."
-        breadcrumbs={[
-          {
-            label: "Membership",
-            href: "/membership",
-          },
-          ...(isEditPage
-            ? [
-                {
-                  label: "My Profile",
-                  href: "/membership/profile",
-                },
-                {
-                  label: "Edit Profile",
-                },
-              ]
-            : [
-                {
-                  label: "My Profile",
-                },
-              ]),
-        ]}
-      />
-
-      <div className="membership-container membership-profile-feedback-content">
-        <section
-          aria-labelledby="member-profile-feedback-title"
-          className="membership-surface membership-profile-feedback-card"
+    <div className="flex min-h-[75vh] items-center justify-center px-4 py-12">
+      <Card
+        variant="strong"
+        role={isError ? "alert" : "status"}
+        className="w-full max-w-lg p-8 text-center"
+      >
+        <div
+          aria-hidden="true"
+          className={`mx-auto flex h-14 w-14 items-center justify-center rounded-2xl ${
+            isError
+              ? "bg-red-500/15 text-red-600 dark:text-red-400"
+              : "bg-[#45AC32]/15 text-[var(--brand-accent-text)]"
+          }`}
         >
-          <div
-            className={`membership-profile-feedback-icon ${
-              isError
-                ? "membership-profile-feedback-icon-error"
-                : "membership-profile-feedback-icon-auth"
-            }`}
-            aria-hidden="true"
+          {isError ? (
+            <AlertTriangle className="h-7 w-7" />
+          ) : (
+            <Lock className="h-7 w-7" />
+          )}
+        </div>
+
+        <h1 className="mt-5 text-2xl font-black text-[var(--text-primary)]">
+          {isError
+            ? "Unable to load your profile"
+            : "Sign In Required"}
+        </h1>
+
+        <p className="mt-2.5 text-sm leading-relaxed text-[var(--text-secondary)]">
+          {props.variant === "error"
+            ? props.message
+            : "Please sign in to access your digital member ID and personal profile information."}
+        </p>
+
+        <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:justify-center">
+          <Link
+            href="/membership"
+            className={buttonClasses({
+              variant: "outline",
+              size: "md",
+            })}
           >
-            <FeedbackIcon size={32} />
-          </div>
+            Back to Membership
+          </Link>
 
-          <p className="membership-kicker">
-            {isError
-              ? "Something went wrong"
-              : "Member access"}
-          </p>
-
-          <h2 id="member-profile-feedback-title">
-            {isError
-              ? "Unable to load your profile"
-              : "Sign in required"}
-          </h2>
-
-          <p
-            role={isError ? "alert" : "status"}
-            className="membership-profile-feedback-message"
-          >
-            {props.variant === "error"
-              ? props.message
-              : "Please sign in to access your membership profile and personal information."}
-          </p>
-
-          <div className="membership-profile-feedback-actions">
-            <Link
-              href="/membership"
-              className="membership-button membership-button-outline"
-            >
-              <ArrowLeft
-                size={17}
+          {props.variant === "error" ? (
+            <Button onClick={props.onRetry}>
+              <RefreshCw
+                className="h-4 w-4"
                 aria-hidden="true"
               />
-
-              Back to Membership
+              Try Again
+            </Button>
+          ) : (
+            <Link
+              href={loginHref}
+              className={buttonClasses({
+                variant: "primary",
+                size: "md",
+              })}
+            >
+              Sign In
             </Link>
-
-            {props.variant === "error" ? (
-              <button
-                type="button"
-                onClick={props.onRetry}
-                className="membership-button membership-button-primary"
-              >
-                <RefreshCw
-                  size={17}
-                  aria-hidden="true"
-                />
-
-                Try Again
-              </button>
-            ) : (
-              <Link
-                href={loginHref}
-                className="membership-button membership-button-primary"
-              >
-                Sign In
-
-                <ArrowRight
-                  size={17}
-                  aria-hidden="true"
-                />
-              </Link>
-            )}
-          </div>
-        </section>
-      </div>
-    </>
+          )}
+        </div>
+      </Card>
+    </div>
   );
 }

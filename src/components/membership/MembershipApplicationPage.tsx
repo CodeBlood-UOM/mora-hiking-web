@@ -19,6 +19,8 @@ import {
 } from "lucide-react";
 
 import type { ReactNode } from "react";
+import Card from "@/components/ui/Card";
+import Button, { buttonClasses } from "@/components/ui/Button";
 
 import MembershipHero from "./MembershipHero";
 
@@ -62,16 +64,13 @@ function ApplicationShell({
         description="Take the next step towards becoming a member of the Mora Hiking Club."
         breadcrumbs={[
           { label: "Home", href: "/" },
-          {
-            label: "Membership",
-            href: "/membership",
-          },
+          { label: "Membership", href: "/membership" },
           { label: "Apply" },
         ]}
       />
 
-      <section className="membership-application-section">
-        <div className="membership-container">
+      <section className="py-10 sm:py-14">
+        <div className="mx-auto max-w-7xl px-6 lg:px-8">
           {children}
         </div>
       </section>
@@ -99,33 +98,45 @@ function ApplicationFeedback({
   isError = false,
 }: ApplicationFeedbackProps) {
   return (
-    <div
-      className="membership-application-feedback membership-surface"
+    <Card
+      variant="strong"
       role={isError ? "alert" : undefined}
+      className="flex min-w-0 flex-col items-center justify-center py-12 text-center sm:p-10"
     >
       <div
-        className="membership-application-feedback-icon"
+        className={`flex h-16 w-16 items-center justify-center rounded-2xl ${
+          isError
+            ? "bg-red-500/15 text-red-600 dark:text-red-400"
+            : "bg-[#45AC32]/15 text-[var(--brand-accent-text)]"
+        }`}
         aria-hidden="true"
       >
         {icon}
       </div>
 
-      <h2>{title}</h2>
+      <h2 className="mt-6 text-2xl font-black text-[var(--text-primary)]">
+        {title}
+      </h2>
 
-      <p>{description}</p>
+      <p className="mt-3 max-w-lg text-sm leading-relaxed text-[var(--text-secondary)]">
+        {description}
+      </p>
 
-      <div className="membership-application-feedback-actions">
+      <div className="mt-7 flex flex-wrap justify-center gap-3">
         {children}
 
         <Link
           href="/membership"
-          className="membership-button membership-button-secondary"
+          className={buttonClasses({
+            variant: "outline",
+            size: "md",
+          })}
         >
           <ArrowLeft size={17} aria-hidden="true" />
           Back to Membership
         </Link>
       </div>
-    </div>
+    </Card>
   );
 }
 
@@ -136,24 +147,27 @@ function ApplicationFeedback({
 export function MembershipApplicationLoading() {
   return (
     <ApplicationShell>
-      <div
-        className="membership-application-feedback membership-surface"
+      <Card
+        variant="strong"
+        className="mx-auto max-w-xl py-14 text-center"
         role="status"
         aria-busy="true"
       >
         <LoaderCircle
           size={36}
-          className="membership-application-spinner"
+          className="mx-auto animate-spin text-[var(--brand-accent-text)] motion-reduce:animate-none"
           aria-hidden="true"
         />
 
-        <h2>Preparing your application</h2>
+        <h2 className="mt-5 text-xl font-black text-[var(--text-primary)]">
+          Preparing your application
+        </h2>
 
-        <p>
+        <p className="mt-2 text-sm text-[var(--text-secondary)]">
           Please wait while we retrieve your membership
           information.
         </p>
-      </div>
+      </Card>
     </ApplicationShell>
   );
 }
@@ -162,6 +176,7 @@ export function MembershipApplicationLoading() {
 // SELECTED MEMBERSHIP SUMMARY
 // ============================================================
 
+
 function SelectedMembershipSummary({
   category,
 }: {
@@ -169,86 +184,103 @@ function SelectedMembershipSummary({
 }) {
   return (
     <aside
-      className="membership-application-summary membership-surface"
+      className="min-w-0 self-start"
       aria-label="Selected membership"
     >
-      <div
-        className="membership-application-summary-icon"
-        aria-hidden="true"
-      >
-        <IdCard size={28} />
-      </div>
+      <Card variant="glass" className="space-y-6">
+        <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#45AC32]/15 text-[var(--brand-accent-text)]">
+          <IdCard size={26} aria-hidden="true" />
+        </div>
 
-      <p className="membership-kicker">
-        Selected membership
-      </p>
+        <div>
+          <p className="text-[11px] font-extrabold uppercase tracking-[0.18em] text-[var(--brand-accent-text)]">
+            Selected membership
+          </p>
 
-      <h2>{category.category_name}</h2>
+          <h2 className="mt-2 break-words text-xl font-black text-[var(--text-primary)]">
+            {category.category_name}
+          </h2>
 
-      {category.description && (
-        <p className="membership-application-summary-description">
-          {category.description}
-        </p>
-      )}
-
-      <div className="membership-application-summary-fee">
-        <span>Membership fee</span>
-
-        <strong>
-          {formatMembershipFee(
-            category.membership_fee
+          {category.description && (
+            <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
+              {category.description}
+            </p>
           )}
-        </strong>
-      </div>
+        </div>
 
-      <div className="membership-application-summary-detail">
-        <CalendarDays size={20} aria-hidden="true" />
+        <div className="rounded-xl border border-[var(--glass-border)] bg-[var(--bg-subtle)] p-4">
+          <p className="text-xs font-bold text-[var(--text-muted)]">
+            Membership fee
+          </p>
 
-        <div>
-          <span>Membership period</span>
-
-          <strong>
-            {formatMembershipDuration(
-              category.duration_months
+          <p className="mt-1.5 text-2xl font-black text-[var(--text-primary)]">
+            {formatMembershipFee(
+              category.membership_fee
             )}
-          </strong>
+          </p>
         </div>
-      </div>
 
-      <div className="membership-application-summary-notes">
-        <div>
-          <ShieldCheck
-            size={19}
+        <div className="flex items-center gap-3">
+          <CalendarDays
+            size={21}
+            className="shrink-0 text-[var(--brand-accent-text)]"
             aria-hidden="true"
           />
 
-          <span>
-            Committee approval required
-          </span>
+          <div>
+            <p className="text-xs text-[var(--text-muted)]">
+              Membership period
+            </p>
+
+            <p className="mt-0.5 text-sm font-bold text-[var(--text-primary)]">
+              {formatMembershipDuration(
+                category.duration_months
+              )}
+            </p>
+          </div>
         </div>
 
-        <div>
-          <CreditCard
-            size={19}
-            aria-hidden="true"
-          />
+        <div className="space-y-3 border-t border-[var(--glass-border)] pt-5">
+          <div className="flex items-center gap-3">
+            <ShieldCheck
+              size={19}
+              className="shrink-0 text-[var(--brand-accent-text)]"
+              aria-hidden="true"
+            />
 
-          <span>
-            Payment required before approval
-          </span>
+            <span className="text-sm text-[var(--text-secondary)]">
+              Committee approval required
+            </span>
+          </div>
+
+          <div className="flex items-center gap-3">
+            <CreditCard
+              size={19}
+              className="shrink-0 text-[var(--brand-accent-text)]"
+              aria-hidden="true"
+            />
+
+            <span className="text-sm text-[var(--text-secondary)]">
+              Payment required before approval
+            </span>
+          </div>
         </div>
-      </div>
 
-      <Link
-        href="/membership"
-        className="membership-application-change-plan"
-      >
-        <ArrowLeft size={16} aria-hidden="true" />
-        Change membership option
-      </Link>
+        <Link
+          href="/membership"
+          className={`${buttonClasses({
+            variant: "outline",
+            size: "md",
+          })} w-full`}
+        >
+          <ArrowLeft size={16} aria-hidden="true" />
+          Change membership option
+        </Link>
+      </Card>
     </aside>
   );
 }
+
 
 // ============================================================
 // APPLICATION PAGE
@@ -318,7 +350,7 @@ export default function MembershipApplicationPage() {
 
     case "unauthenticated":
       content = (
-        <div className="membership-application-grid">
+        <div className="grid min-w-0 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
           <ApplicationFeedback
             title="Your adventure starts here"
             description="Sign in or create an account to continue with your selected membership application."
@@ -327,7 +359,10 @@ export default function MembershipApplicationPage() {
             {loginHref && (
               <Link
                 href={loginHref}
-                className="membership-button membership-button-primary"
+                className={buttonClasses({
+                  variant: "primary",
+                  size: "md",
+                })}
               >
                 Sign In to Continue
                 <ArrowRight
@@ -358,7 +393,10 @@ export default function MembershipApplicationPage() {
             <Link
               href={loginHref}
               onClick={logout}
-              className="membership-button membership-button-primary"
+              className={buttonClasses({
+                variant: "primary",
+                size: "md",
+              })}
             >
               Sign In Again
               <ArrowRight
@@ -393,7 +431,10 @@ export default function MembershipApplicationPage() {
         >
           <Link
             href="/membership/profile"
-            className="membership-button membership-button-primary"
+            className={buttonClasses({
+              variant: "primary",
+              size: "md",
+            })}
           >
             View My Membership
             <ArrowRight
@@ -414,17 +455,20 @@ export default function MembershipApplicationPage() {
           icon={<AlertCircle size={30} />}
           isError
         >
-          <button
+          <Button
             type="button"
             onClick={retry}
-            className="membership-button membership-button-primary"
+            className={buttonClasses({
+              variant: "primary",
+              size: "md",
+            })}
           >
             <RefreshCw
               size={17}
               aria-hidden="true"
             />
             Try Again
-          </button>
+          </Button>
         </ApplicationFeedback>
       );
 
@@ -443,10 +487,13 @@ export default function MembershipApplicationPage() {
             icon={<AlertCircle size={30} />}
             isError
         >
-            <button
+            <Button
             type="button"
             onClick={retry}
-            className="membership-button membership-button-primary"
+            className={buttonClasses({
+              variant: "primary",
+              size: "md",
+            })}
             >
             <RefreshCw
                 size={17}
@@ -454,7 +501,7 @@ export default function MembershipApplicationPage() {
             />
 
             Try Again
-            </button>
+            </Button>
         </ApplicationFeedback>
         );
 
@@ -462,7 +509,7 @@ export default function MembershipApplicationPage() {
     }
 
     content = (
-        <div className="membership-application-grid">
+        <div className="grid min-w-0 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
         <MembershipApplicationForm
             key={`${user.user_id}:${state.category.category_id}`}
             user={user}

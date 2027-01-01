@@ -1,6 +1,9 @@
+
 "use client";
 
-import { CircleAlert, LockKeyhole } from "lucide-react";
+import { LockKeyhole } from "lucide-react";
+
+import Input from "@/components/ui/Input";
 
 import type {
   MembershipApplicationField,
@@ -42,107 +45,55 @@ export default function ApplicationFormField({
   error,
 }: ApplicationFormFieldProps) {
   const inputId = `application-${name}`;
-  const helpId = `${inputId}-help`;
-  const errorId = `${inputId}-error`;
-
-  const describedBy = [
-    help ? helpId : null,
-    error ? errorId : null,
-  ]
-    .filter(Boolean)
-    .join(" ");
 
   const maxLength =
     name !== "email" && name !== "date_of_birth"
       ? MEMBERSHIP_APPLICATION_FIELD_LIMITS[name]
       : undefined;
 
+  const fieldLabel =
+    required || readOnly
+      ? label
+      : `${label} (optional)`;
+
   return (
-    <div className="membership-application-field">
-      <label
-        htmlFor={inputId}
-        className="membership-application-label"
-      >
-        {label}
+    <div className="min-w-0 space-y-1.5">
+      <Input
+        id={inputId}
+        name={name}
+        label={fieldLabel}
+        type={type}
+        value={value}
+        onChange={
+          readOnly
+            ? undefined
+            : (event) =>
+                onChange?.(event.target.value)
+        }
+        onBlur={onBlur}
+        required={required}
+        readOnly={readOnly}
+        disabled={disabled}
+        maxLength={maxLength}
+        autoComplete={autoComplete}
+        placeholder={placeholder}
+        error={error}
+        helperText={help}
+        className="min-w-0"
+        rightSlot={
+          readOnly ? (
+            <LockKeyhole
+              size={17}
+              className="pointer-events-none text-[var(--text-muted)]"
+              aria-hidden="true"
+            />
+          ) : undefined
+        }
+      />
 
-        {required ? (
-          <span
-            className="membership-application-required"
-            aria-hidden="true"
-          >
-            {" "}*
-          </span>
-        ) : !readOnly ? (
-          <span className="membership-application-optional">
-            {" "}(optional)
-          </span>
-        ) : null}
-      </label>
-
-      <div className="membership-application-input-wrapper">
-        <input
-          id={inputId}
-          name={name}
-          type={type}
-          value={value}
-          onChange={
-            readOnly
-              ? undefined
-              : (event) =>
-                  onChange?.(event.target.value)
-          }
-          onBlur={onBlur}
-          required={required}
-          readOnly={readOnly}
-          disabled={disabled}
-          maxLength={maxLength}
-          autoComplete={autoComplete}
-          placeholder={placeholder}
-          aria-invalid={Boolean(error)}
-          aria-describedby={describedBy || undefined}
-          className={[
-            "membership-application-input",
-            readOnly
-              ? "membership-application-input-readonly"
-              : "",
-            error
-              ? "membership-application-input-invalid"
-              : "",
-          ]
-            .filter(Boolean)
-            .join(" ")}
-        />
-
-        {readOnly && (
-          <LockKeyhole
-            size={17}
-            className="membership-application-lock"
-            aria-hidden="true"
-          />
-        )}
-      </div>
-
-      {help && (
-        <p
-          id={helpId}
-          className="membership-application-field-help"
-        >
+      {help && error && (
+        <p className="text-xs leading-relaxed text-[var(--text-muted)]">
           {help}
-        </p>
-      )}
-
-      {error && (
-        <p
-          id={errorId}
-          role="alert"
-          className="membership-application-field-error"
-        >
-          <CircleAlert
-            size={15}
-            aria-hidden="true"
-          />
-
-          <span>{error}</span>
         </p>
       )}
     </div>

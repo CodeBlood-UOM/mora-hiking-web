@@ -1,8 +1,10 @@
+
 "use client";
 
 import { GraduationCap } from "lucide-react";
 
 import ApplicationFormField from "./ApplicationFormField";
+import ApplicationInformationNotice from "./ApplicationInformationNotice";
 
 import type {
   MembershipApplicationStepProps,
@@ -22,24 +24,18 @@ export default function UniversityInformationStep({
   disabled = false,
 }: UniversityInformationStepProps) {
   return (
-    <div className="membership-application-step-content">
-      <div className="membership-application-account-notice">
-        <GraduationCap
-          size={23}
-          aria-hidden="true"
-        />
+    <div className="space-y-6">
+      <ApplicationInformationNotice
+        icon={GraduationCap}
+        title={categoryName}
+      >
+        <p>
+          Provide your academic details where
+          applicable to your selected membership.
+        </p>
+      </ApplicationInformationNotice>
 
-        <div>
-          <strong>{categoryName}</strong>
-
-          <p>
-            Provide your academic details where
-            applicable to your selected membership.
-          </p>
-        </div>
-      </div>
-
-      <div className="membership-application-fields">
+      <div className="grid min-w-0 grid-cols-1 gap-5 sm:grid-cols-2">
         <ApplicationFormField
           name="university_id"
           label="University ID"

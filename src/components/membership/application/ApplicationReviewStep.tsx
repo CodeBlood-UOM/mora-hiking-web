@@ -1,3 +1,4 @@
+
 "use client";
 
 import {
@@ -10,6 +11,11 @@ import {
 } from "lucide-react";
 
 import type { LucideIcon } from "lucide-react";
+
+import Card from "@/components/ui/Card";
+import Button from "@/components/ui/Button";
+
+import ApplicationInformationNotice from "./ApplicationInformationNotice";
 
 import type {
   MembershipApplicationFormValues,
@@ -82,36 +88,53 @@ function ReviewSection({
   disabled,
 }: ReviewSectionProps) {
   return (
-    <section className="membership-application-review-section">
-      <div className="membership-application-review-header">
-        <h3>
-          <Icon size={21} aria-hidden="true" />
-          {title}
-        </h3>
+    <section className="min-w-0">
+      <Card variant="glass" className="space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--glass-border)] pb-4">
+          <h3 className="flex min-w-0 items-center gap-2.5 text-sm font-extrabold text-[var(--text-primary)] sm:text-base">
+            <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-[#45AC32]/15 text-[var(--brand-accent-text)]">
+              <Icon size={19} aria-hidden="true" />
+            </span>
 
-        <button
-          type="button"
-          onClick={onEdit}
-          disabled={disabled}
-          className="membership-application-review-edit"
-          aria-label={`Edit ${title.toLowerCase()}`}
-        >
-          <Pencil size={15} aria-hidden="true" />
-          Edit
-        </button>
-      </div>
+            {title}
+          </h3>
 
-      <dl className="membership-application-review-details">
-        {items.map((item) => (
-          <div
-            key={item.label}
-            className="membership-application-review-item"
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={onEdit}
+            disabled={disabled}
+            aria-label={`Edit ${title.toLowerCase()}`}
           >
-            <dt>{item.label}</dt>
-            <dd>{displayValue(item.value)}</dd>
-          </div>
-        ))}
-      </dl>
+            <Pencil size={14} aria-hidden="true" />
+            Edit
+          </Button>
+        </div>
+
+        <dl className="divide-y divide-[var(--glass-border)]">
+          {items.map((item) => (
+            <div
+              key={item.label}
+              className="grid min-w-0 grid-cols-1 gap-1 py-3 first:pt-0 last:pb-0 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] sm:gap-4"
+            >
+              <dt className="text-sm text-[var(--text-muted)]">
+                {item.label}
+              </dt>
+
+              <dd
+                className={`min-w-0 break-words text-sm font-semibold sm:text-right ${
+                  item.value.trim()
+                    ? "text-[var(--text-primary)]"
+                    : "text-[var(--text-muted)]"
+                }`}
+              >
+                {displayValue(item.value)}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </Card>
     </section>
   );
 }
@@ -128,8 +151,10 @@ export default function ApplicationReviewStep({
   disabled = false,
 }: ApplicationReviewStepProps) {
   return (
-    <div className="membership-application-step-content">
-      <div className="membership-application-review-sections">
+    <div className="space-y-6">
+      {/* Personal, university and emergency details */}
+
+      <div className="space-y-4">
         <ReviewSection
           title="Personal information"
           icon={UserRound}
@@ -198,51 +223,68 @@ export default function ApplicationReviewStep({
         />
       </div>
 
-      <section className="membership-application-review-plan">
-        <div className="membership-application-review-plan-heading">
-          <IdCard size={24} aria-hidden="true" />
+      {/* Selected membership summary */}
 
-          <div>
-            <p>Selected membership</p>
-            <h3>{plan.name}</h3>
+      <section className="min-w-0">
+        <Card
+          variant="glass"
+          className="space-y-5 border-[#45AC32]/30"
+        >
+          <div className="flex items-center gap-3">
+            <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-[#45AC32]/15 text-[var(--brand-accent-text)]">
+              <IdCard size={24} aria-hidden="true" />
+            </span>
+
+            <div className="min-w-0 space-y-1">
+              <p className="text-xs font-semibold text-[var(--text-muted)]">
+                Selected membership
+              </p>
+
+              <h3 className="break-words text-lg font-black text-[var(--text-primary)]">
+                {plan.name}
+              </h3>
+            </div>
           </div>
-        </div>
 
-        <dl className="membership-application-review-details">
-          <div className="membership-application-review-item">
-            <dt>Membership fee</dt>
+          <dl className="space-y-4">
+            <div className="space-y-2 rounded-xl border border-[var(--glass-border)] bg-[var(--bg-subtle)] p-4">
+              <dt className="text-sm font-medium text-[var(--text-secondary)]">
+                Membership fee
+              </dt>
 
-            <dd>
-              {formatMembershipFee(plan.fee)}
-            </dd>
-          </div>
+              <dd className="break-words text-2xl font-black tracking-tight text-[var(--brand-accent-text)]">
+                {formatMembershipFee(plan.fee)}
+              </dd>
+            </div>
 
-          <div className="membership-application-review-item">
-            <dt>Membership period</dt>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <dt className="text-sm text-[var(--text-muted)]">
+                Membership period
+              </dt>
 
-            <dd>
-              {formatMembershipDuration(
-                plan.durationMonths
-              )}
-            </dd>
-          </div>
-        </dl>
+              <dd className="text-sm font-bold text-[var(--text-primary)]">
+                {formatMembershipDuration(
+                  plan.durationMonths
+                )}
+              </dd>
+            </div>
+          </dl>
+        </Card>
       </section>
 
-      <div className="membership-application-account-notice">
-        <Info size={23} aria-hidden="true" />
+      {/* Payment and approval information */}
 
-        <div>
-          <strong>What happens after submission?</strong>
-
-          <p>
-            You will need to complete your membership
-            payment before committee review. Your
-            membership will only become active after
-            approval.
-          </p>
-        </div>
-      </div>
+      <ApplicationInformationNotice
+        icon={Info}
+        title="What happens after submission?"
+      >
+        <p>
+          You will need to complete your membership
+          payment before committee review. Your
+          membership will only become active after
+          approval.
+        </p>
+      </ApplicationInformationNotice>
     </div>
   );
 }

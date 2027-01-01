@@ -1,7 +1,17 @@
-import Albums from "@/components/media/Albums";
+/* ============================================================================
+ * MORA HIKING CLUB — PHOTO GALLERY ROUTE (/gallery)
+ * ----------------------------------------------------------------------------
+ * Target path in mora-hiking-web: src/app/gallery/page.tsx
+ * Folder: 02-landing-and-media-kavindu
+ * ============================================================================ */
 
-export const metadata = { title: "Photo gallery | Mora Hiking Club" };
+import MediaPage from "@/components/media/MediaPage";
 
-export default function Page() {
-  return <Albums />;
+export const metadata = {
+  title: "Photo Gallery | Mora Hiking Club",
+  description: "Explore trail photography from Mora Hiking Club expeditions.",
+};
+
+export default function GalleryPage() {
+  return <MediaPage section="gallery" />;
 }

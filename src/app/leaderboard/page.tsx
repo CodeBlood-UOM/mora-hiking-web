@@ -1,11 +1,26 @@
+/* ============================================================================
+ * MORA HIKING CLUB — ACHIEVEMENT LEADERBOARD PAGE (/leaderboard)
+ * ----------------------------------------------------------------------------
+ * Target path in mora-hiking-web: src/app/leaderboard/page.tsx
+ * Folder: 06-achievements-leaderboard-admin-tharini
+ * ============================================================================ */
 
 "use client";
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import {
+  Award,
+  Medal,
+  Plus,
+  RefreshCw,
+  Search,
+  Trophy,
+} from "lucide-react";
 import { api } from "@/lib/api";
 import AchievementHero from "@/components/achievements/AchievementHero";
-import Button from "@/components/ui/Button";
+import Badge from "@/components/ui/Badge";
+import Button, { buttonClasses } from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
 import Input from "@/components/ui/Input";
 
@@ -16,13 +31,7 @@ type LeaderboardMember = {
   rank: number;
 };
 
-const medals: Record<number, string> = {
-  1: "\u{1F947}",
-  2: "\u{1F948}",
-  3: "\u{1F949}",
-};
-
-const rankLabels: Record<number, string> = {
+const RANK_LABELS: Record<number, string> = {
   1: "Summit Champion",
   2: "Trail Explorer",
   3: "Mountain Adventurer",
@@ -35,16 +44,14 @@ export default function LeaderboardPage() {
   const [error, setError] = useState("");
   const [retryCount, setRetryCount] = useState(0);
 
-  // Retrieve live rankings from the backend.
   useEffect(() => {
     let active = true;
 
     async function loadLeaderboard() {
       try {
-        const data = await api<LeaderboardMember[]>(
-          "/leaderboard",
-          { cache: "no-store" }
-        );
+        const data = await api<LeaderboardMember[]>("/leaderboard", {
+          cache: "no-store",
+        });
 
         if (active) {
           setMembers(data);
@@ -64,7 +71,6 @@ export default function LeaderboardPage() {
     }
 
     void loadLeaderboard();
-
     return () => {
       active = false;
     };
@@ -73,16 +79,9 @@ export default function LeaderboardPage() {
   const leaderboard = [...members].sort(
     (a, b) => a.rank - b.rank || a.user_id - b.user_id
   );
-
-  const topMembers = leaderboard.filter(
-    (member) => member.rank <= 3
-  );
-
-  const filteredMembers = leaderboard.filter(
-    (member) =>
-      member.full_name
-        .toLowerCase()
-        .includes(search.trim().toLowerCase())
+  const topMembers = leaderboard.filter((member) => member.rank <= 3);
+  const filteredMembers = leaderboard.filter((member) =>
+    member.full_name.toLowerCase().includes(search.trim().toLowerCase())
   );
 
   const totalPoints = leaderboard.reduce(
@@ -91,18 +90,9 @@ export default function LeaderboardPage() {
   );
 
   const statistics = [
-    {
-      label: "Ranked Members",
-      value: leaderboard.length,
-    },
-    {
-      label: "Total Points",
-      value: totalPoints,
-    },
-    {
-      label: "Highest Score",
-      value: leaderboard[0]?.total_points ?? 0,
-    },
+    { label: "Ranked Members", value: leaderboard.length },
+    { label: "Community Points", value: totalPoints },
+    { label: "Highest Score", value: leaderboard[0]?.total_points ?? 0 },
   ];
 
   function retryLeaderboard() {
@@ -112,65 +102,67 @@ export default function LeaderboardPage() {
   }
 
   return (
-    <div className="min-h-screen bg-cream text-deep">
-
+    <div className="min-h-screen">
       <AchievementHero
+        eyebrow="Hall of Fame"
         title="Achievement Leaderboard"
-        description="Celebrating the milestones, dedication and adventurous spirit of our hiking community."
-        variant="dark"
+        description="Celebrating the milestones, dedication, and adventurous spirit of our Mora Hiking Club community."
       >
         <Link
           href="/achievements"
-          className="inline-flex min-h-11 items-center rounded-xl bg-white px-5 py-3 text-sm font-semibold text-forest transition-colors hover:bg-cream"
+          className={buttonClasses({ variant: "primary", size: "md" })}
         >
-          My Achievements
+          <Award className="h-4 w-4" aria-hidden="true" />
+          <span>My Achievements</span>
         </Link>
 
         <Link
           href="/achievements/submit"
-          className="inline-flex min-h-11 items-center rounded-xl border border-white/50 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-white/10"
+          className={buttonClasses({
+            variant: "outline",
+            size: "md",
+            className:
+              "!border-white/30 !bg-white/10 !text-white hover:!border-[#7CE869] hover:!bg-white/18",
+          })}
         >
-          Submit Achievement
+          <Plus className="h-4 w-4" aria-hidden="true" />
+          <span>Submit Achievement</span>
         </Link>
       </AchievementHero>
 
-      <div className="relative mx-auto max-w-7xl px-5 pb-16 md:px-8">
-
-        {/* Leaderboard statistics */}
-        <section className="relative -mt-5 mb-12 grid gap-4 sm:grid-cols-3">
+      <div className="relative z-10 mx-auto -mt-8 max-w-7xl space-y-12 px-4 pb-16 sm:px-6 lg:px-8">
+        {/* Top KPI Strip */}
+        <section className="grid gap-4 sm:grid-cols-3">
           {statistics.map((item) => (
-            <Card key={item.label}>
-              <p className="text-sm font-medium text-deep/70">
+            <Card key={item.label} variant="strong">
+              <p className="text-xs font-extrabold uppercase tracking-wider text-[var(--text-muted)]">
                 {item.label}
               </p>
-
-              <p className="mt-3 text-3xl font-bold text-forest sm:text-4xl">
-                {loading || error
-                  ? "\u2014"
-                  : item.value.toLocaleString()}
+              <p className="mt-2.5 text-3xl font-black text-[var(--brand-accent-text)] sm:text-4xl">
+                {loading || error ? "\u2014" : item.value.toLocaleString()}
               </p>
             </Card>
           ))}
         </section>
 
         {loading && (
-          <Card className="py-12 text-center">
-            <p role="status" className="text-sm text-deep/70">
-              Loading leaderboard...
+          <Card variant="strong" className="py-14 text-center">
+            <p role="status" className="text-sm text-[var(--text-secondary)]">
+              Loading leaderboard rankings...
             </p>
           </Card>
         )}
 
         {error && (
-          <Card className="py-12 text-center">
-            <p role="alert" className="text-sm text-red-700">
+          <Card variant="strong" className="flex flex-col items-center py-14 text-center">
+            <p
+              role="alert"
+              className="text-sm font-semibold text-red-600 dark:text-red-400"
+            >
               {error}
             </p>
-
-            <Button
-              onClick={retryLeaderboard}
-              className="mt-5"
-            >
+            <Button onClick={retryLeaderboard} className="mt-5">
+              <RefreshCw className="h-4 w-4" aria-hidden="true" />
               Try Again
             </Button>
           </Card>
@@ -178,226 +170,209 @@ export default function LeaderboardPage() {
 
         {!loading && !error && (
           <>
-            {/* Highest-ranked members */}
-            <section className="mb-12">
-
-              <p className="text-xs font-semibold uppercase tracking-widest text-earth">
-                Hall of Fame
-              </p>
-
-              <h2 className="mt-2 text-2xl font-bold sm:text-3xl">
-                Top Adventurers
-              </h2>
-
-              <p className="mb-8 mt-2 text-sm text-deep/70">
-                Recognising the outstanding achievements
-                of our highest-ranked members.
-              </p>
+            {/* Top 3 Podium Cards */}
+            <section className="space-y-6">
+              <div>
+                <p className="text-xs font-extrabold uppercase tracking-[0.22em] text-[var(--brand-earth-text)]">
+                  Top Adventurers
+                </p>
+                <h2 className="mt-1 text-2xl font-black tracking-tight text-[var(--text-primary)] sm:text-3xl">
+                  Summit Podium
+                </h2>
+              </div>
 
               {topMembers.length === 0 ? (
-                <Card className="py-12 text-center">
-                  <h3 className="font-semibold">
+                <Card variant="glass" className="py-12 text-center">
+                  <Trophy
+                    className="mx-auto h-10 w-10 text-[#45AC32]"
+                    aria-hidden="true"
+                  />
+                  <h3 className="mt-3 text-lg font-bold text-[var(--text-primary)]">
                     No ranked members yet
                   </h3>
-
-                  <p className="mt-2 text-sm text-deep/70">
-                    Approved achievements will appear
-                    on the leaderboard.
+                  <p className="mt-1 text-sm text-[var(--text-secondary)]">
+                    Approved achievements will appear here once verified.
                   </p>
                 </Card>
               ) : (
                 <div className="grid items-stretch gap-5 md:grid-cols-3">
-
-                  {topMembers.map((member) => (
-                    <article
-                      key={member.user_id}
-                      className={`relative overflow-hidden rounded-2xl border p-8 text-center shadow-sm ${
-                        member.rank === 1
-                          ? "border-forest bg-forest text-white"
-                          : "border-forest/10 bg-white text-deep"
-                      }`}
-                    >
-
-                      <p
-                        aria-hidden="true"
-                        className="text-5xl"
+                  {topMembers.map((member) => {
+                    const isFirst = member.rank === 1;
+                    return (
+                      <Card
+                        key={member.user_id}
+                        variant={isFirst ? "forest" : "glass"}
+                        interactive
+                        className="flex flex-col items-center p-8 text-center"
                       >
-                        {medals[member.rank]}
-                      </p>
+                        <span
+                          className={`relative z-10 flex h-14 w-14 items-center justify-center rounded-2xl ${
+                            isFirst
+                              ? "bg-[#45AC32]/25 text-[#8CE67C]"
+                              : "bg-[#06382D]/10 text-[#06382D] dark:bg-[#45AC32]/15 dark:text-[#7CE869]"
+                          }`}
+                        >
+                          {isFirst ? (
+                            <Trophy className="h-7 w-7" aria-hidden="true" />
+                          ) : (
+                            <Medal className="h-7 w-7" aria-hidden="true" />
+                          )}
+                        </span>
 
-                      <p
-                        className={`mt-5 text-xs font-semibold uppercase tracking-widest ${
-                          member.rank === 1
-                            ? "text-white/80"
-                            : "text-earth"
-                        }`}
-                      >
-                        Rank {member.rank}
-                      </p>
+                        <p
+                          className={`relative z-10 mt-4 text-xs font-extrabold uppercase tracking-[0.22em] ${
+                            isFirst
+                              ? "text-[#8CE67C]"
+                              : "text-[var(--brand-earth-text)]"
+                          }`}
+                        >
+                          Rank #{member.rank}
+                        </p>
 
-                      <p className="mt-2 text-sm font-medium">
-                        {rankLabels[member.rank]}
-                      </p>
+                        <p
+                          className={`relative z-10 mt-1 text-xs font-semibold ${
+                            isFirst
+                              ? "text-[#C5DCD2]"
+                              : "text-[var(--text-muted)]"
+                          }`}
+                        >
+                          {RANK_LABELS[member.rank] || "Club Achiever"}
+                        </p>
 
-                      <h3 className="mt-4 break-words text-xl font-bold">
-                        {member.full_name}
-                      </h3>
+                        <h3
+                          className={`relative z-10 mt-4 break-words text-xl font-black ${
+                            isFirst
+                              ? "text-white"
+                              : "text-[var(--text-primary)]"
+                          }`}
+                        >
+                          {member.full_name}
+                        </h3>
 
-                      <p
-                        className={`mt-5 text-4xl font-bold ${
-                          member.rank === 1
-                            ? "text-white"
-                            : "text-forest"
-                        }`}
-                      >
-                        {member.total_points.toLocaleString()}
-                      </p>
+                        <p
+                          className={`relative z-10 mt-5 text-4xl font-black tabular-nums ${
+                            isFirst
+                              ? "text-[#7CE869]"
+                              : "text-[var(--brand-accent-text)]"
+                          }`}
+                        >
+                          {member.total_points.toLocaleString()}
+                        </p>
 
-                      <p
-                        className={`mt-1 text-sm ${
-                          member.rank === 1
-                            ? "text-white/80"
-                            : "text-deep/60"
-                        }`}
-                      >
-                        Achievement Points
-                      </p>
-
-                    </article>
-                  ))}
-
+                        <p
+                          className={`relative z-10 mt-1 text-xs font-semibold ${
+                            isFirst
+                              ? "text-[#B6CFC4]"
+                              : "text-[var(--text-muted)]"
+                          }`}
+                        >
+                          Verified Achievement Points
+                        </p>
+                      </Card>
+                    );
+                  })}
                 </div>
               )}
-
             </section>
 
-            {/* Full member rankings */}
-            <section>
-
-              <div className="mb-6 flex flex-wrap items-end justify-between gap-5">
-
+            {/* Full Rankings Table */}
+            <section className="space-y-5">
+              <div className="flex flex-wrap items-end justify-between gap-4">
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-widest text-earth">
+                  <p className="text-xs font-extrabold uppercase tracking-[0.22em] text-[var(--brand-accent-text)]">
                     Community Rankings
                   </p>
-
-                  <h2 className="mt-2 text-2xl font-bold">
-                    Overall Rankings
+                  <h2 className="mt-1 text-2xl font-black text-[var(--text-primary)]">
+                    Overall Standings
                   </h2>
-
-                  <p className="mt-2 text-sm text-deep/70">
-                    Explore achievement points across
-                    our hiking community.
-                  </p>
                 </div>
 
-                <div className="w-full sm:w-72">
+                <div className="w-full sm:w-80">
                   <Input
                     id="leaderboard-search"
-                    label="Search members"
+                    label="Search Members"
                     type="search"
+                    icon={<Search className="h-4 w-4" />}
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
-                    placeholder="Search by member name..."
+                    placeholder="Filter by member name..."
                   />
                 </div>
-
               </div>
 
-              <div className="overflow-x-auto rounded-2xl border border-forest/10 bg-white shadow-sm">
-
-                <table className="w-full min-w-[320px] text-left text-sm">
-
-                  <thead className="border-b border-forest/10 bg-forest/5">
-                    <tr>
-                      <th scope="col" className="p-4">
-                        Rank
-                      </th>
-
-                      <th scope="col" className="p-4">
-                        Member
-                      </th>
-
-                      <th
-                        scope="col"
-                        className="p-4 text-right"
-                      >
-                        Total Points
-                      </th>
-                    </tr>
-                  </thead>
-
-                  <tbody>
-
-                    {filteredMembers.map((member) => (
-                      <tr
-                        key={member.user_id}
-                        className="border-b border-forest/10 transition-colors last:border-0 hover:bg-forest/5"
-                      >
-
-                        <td className="whitespace-nowrap p-4 font-bold text-forest">
-                          <span aria-hidden="true">
-                            {medals[member.rank] || ""}
-                          </span>{" "}
-                          #{member.rank}
-                        </td>
-
-                        <td className="p-4 font-semibold">
-                          {member.full_name}
-                        </td>
-
-                        <td className="p-4 text-right font-bold text-forest">
-                          {member.total_points.toLocaleString()}
-                        </td>
-
-                      </tr>
-                    ))}
-
-                    {filteredMembers.length === 0 && (
+              <Card variant="strong" className="overflow-hidden p-0">
+                <div className="overflow-x-auto">
+                  <table className="w-full min-w-[340px] text-left text-sm">
+                    <thead className="border-b border-[var(--glass-border)] bg-[var(--bg-subtle)]/75 text-xs font-extrabold uppercase tracking-wider text-[var(--text-muted)]">
                       <tr>
-                        <td
-                          colSpan={3}
-                          className="p-10 text-center text-deep/70"
-                        >
-                          {search.trim()
-                            ? "No matching members found."
-                            : "No ranked members yet."}
-                        </td>
+                        <th scope="col" className="px-6 py-4">
+                          Rank
+                        </th>
+                        <th scope="col" className="px-6 py-4">
+                          Member
+                        </th>
+                        <th scope="col" className="px-6 py-4 text-right">
+                          Total Points
+                        </th>
                       </tr>
-                    )}
+                    </thead>
 
-                  </tbody>
+                    <tbody className="divide-y divide-[var(--glass-border)]">
+                      {filteredMembers.map((member) => (
+                        <tr
+                          key={member.user_id}
+                          className="transition-colors hover:bg-[var(--bg-subtle)]/50"
+                        >
+                          <td className="whitespace-nowrap px-6 py-4">
+                            <Badge tone={member.rank <= 3 ? "brand" : "neutral"}>
+                              #{member.rank}
+                            </Badge>
+                          </td>
+                          <td className="px-6 py-4 font-bold text-[var(--text-primary)]">
+                            {member.full_name}
+                          </td>
+                          <td className="px-6 py-4 text-right font-black tabular-nums text-[var(--brand-accent-text)]">
+                            {member.total_points.toLocaleString()}
+                          </td>
+                        </tr>
+                      ))}
 
-                </table>
-
-              </div>
-
+                      {filteredMembers.length === 0 && (
+                        <tr>
+                          <td
+                            colSpan={3}
+                            className="px-6 py-12 text-center text-[var(--text-muted)]"
+                          >
+                            {search.trim()
+                              ? "No matching members found."
+                              : "No ranked members yet."}
+                          </td>
+                        </tr>
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              </Card>
             </section>
 
-            {/* Ranking information */}
-            <Card className="mt-8">
-
-              <h3 className="font-semibold text-forest">
-                How are rankings calculated?
+            {/* Ranking Info Footer Card */}
+            <Card variant="glass">
+              <h3 className="text-base font-black text-[var(--text-primary)]">
+                How Are Rankings Calculated?
               </h3>
-
-              <p className="mt-2 text-sm leading-relaxed text-deep/70">
-                Rankings are based on points awarded for
-                approved achievements. Pending and rejected
-                achievements do not contribute to leaderboard
-                points. Members with equal points share the
+              <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
+                Rankings reflect points awarded for administrator-approved
+                achievements only. Pending and rejected submissions do not count
+                toward leaderboard totals. Members with equal points share the
                 same rank.
               </p>
-
             </Card>
-
           </>
         )}
 
-        <footer className="mt-12 text-center text-sm italic text-deep/60">
-          The Trail Never Ends
-        </footer>
-
+        <p className="text-center text-sm italic text-[var(--text-muted)]">
+          &ldquo;The Trail Never Ends&rdquo;
+        </p>
       </div>
     </div>
   );

@@ -1,17 +1,35 @@
+/* ============================================================================
+ * MORA HIKING CLUB — SUBMIT ACHIEVEMENT PAGE (/achievements/submit)
+ * ----------------------------------------------------------------------------
+ * Target path in mora-hiking-web: src/app/achievements/submit/page.tsx
+ * Folder: 06-achievements-leaderboard-admin-tharini
+ *
+ * Uses standardized <Input />, <Select />, <Textarea />, <Button />, and
+ * <Card /> components for Light & Dark theme consistency.
+ * ============================================================================ */
 
 "use client";
 
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
+import {
+  ArrowLeft,
+  CheckCircle2,
+  Send,
+  ShieldCheck,
+  Trophy,
+} from "lucide-react";
 import { api } from "@/lib/api";
 import { useAuth } from "@/hooks/useAuth";
 import AchievementHero from "@/components/achievements/AchievementHero";
 import ProtectedRoute from "@/components/auth/ProtectedRoute";
-import Button from "@/components/ui/Button";
+import Button, { buttonClasses } from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
 import Input from "@/components/ui/Input";
+import Select from "@/components/ui/Select";
+import Textarea from "@/components/ui/Textarea";
 
-const initialForm = {
+const INITIAL_FORM = {
   title: "",
   achievement_type: "",
   description: "",
@@ -19,10 +37,7 @@ const initialForm = {
   certificate_url: "",
 };
 
-const inputStyle =
-  "min-h-11 w-full rounded-xl border border-forest/30 bg-white px-4 py-3 text-base text-deep outline-none transition-colors focus:border-forest focus:ring-2 focus:ring-forest/20 disabled:opacity-50";
-
-const achievementTypes = [
+const ACHIEVEMENT_TYPES = [
   { value: "HIKING", label: "Hiking" },
   { value: "TRAINING", label: "Training" },
   { value: "VOLUNTEERING", label: "Volunteering" },
@@ -40,38 +55,26 @@ export default function SubmitAchievementPage() {
 
 function SubmitAchievementForm() {
   const { token, loading } = useAuth();
-
-  const [form, setForm] = useState(initialForm);
+  const [form, setForm] = useState(INITIAL_FORM);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
-  function updateField(
-    field: keyof typeof initialForm,
-    value: string
-  ) {
-    setForm((current) => ({
-      ...current,
-      [field]: value,
-    }));
-
+  function updateField(field: keyof typeof INITIAL_FORM, value: string) {
+    setForm((current) => ({ ...current, [field]: value }));
     setError("");
     setSuccess(false);
   }
 
-  // Validate and submit achievement details to the API.
-  async function handleSubmit(
-    event: FormEvent<HTMLFormElement>
-  ) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-
     if (submitting || loading) return;
 
     setError("");
     setSuccess(false);
 
     if (!token) {
-      setError("Please log in before submitting an achievement.");
+      setError("Please sign in before submitting an achievement.");
       return;
     }
 
@@ -86,20 +89,15 @@ function SubmitAchievementForm() {
 
     try {
       const url = new URL(form.certificate_url.trim());
-
-      if (
-        url.protocol !== "https:" &&
-        url.protocol !== "http:"
-      ) {
+      if (url.protocol !== "https:" && url.protocol !== "http:") {
         throw new Error("Invalid URL");
       }
     } catch {
-      setError("Please enter a valid certificate URL.");
+      setError("Please enter a valid http:// or https:// certificate URL.");
       return;
     }
 
     setSubmitting(true);
-
     try {
       await api(
         "/achievements",
@@ -110,9 +108,7 @@ function SubmitAchievementForm() {
             achievement_type: form.achievement_type,
             description: form.description.trim() || null,
             achieved_at: form.achieved_at
-              ? new Date(
-                  `${form.achieved_at}T00:00:00`
-                ).toISOString()
+              ? new Date(`${form.achieved_at}T00:00:00`).toISOString()
               : null,
             certificate_url: form.certificate_url.trim(),
           }),
@@ -121,12 +117,10 @@ function SubmitAchievementForm() {
       );
 
       setSuccess(true);
-      setForm(initialForm);
+      setForm(INITIAL_FORM);
     } catch (err) {
       setError(
-        err instanceof Error
-          ? err.message
-          : "Failed to submit achievement."
+        err instanceof Error ? err.message : "Failed to submit achievement."
       );
     } finally {
       setSubmitting(false);
@@ -134,186 +128,128 @@ function SubmitAchievementForm() {
   }
 
   return (
-    <div className="min-h-screen bg-cream text-deep">
-
+    <div className="min-h-screen">
       <AchievementHero
+        eyebrow="Share Your Milestone"
         title="Submit Achievement"
-        description="Every milestone matters. Share your accomplishments and celebrate your journey with Mora Hiking Club."
-        variant="light"
+        description="Every milestone matters. Submit your hike or training certificate for verification and earn leaderboard points."
       >
         <Link
           href="/achievements"
-          className="inline-flex min-h-11 items-center rounded-xl border border-forest bg-white px-5 py-3 text-sm font-semibold text-forest transition-colors hover:bg-forest hover:text-white"
+          className={buttonClasses({
+            variant: "outline",
+            size: "md",
+            className:
+              "!border-white/30 !bg-white/10 !text-white hover:!border-[#7CE869] hover:!bg-white/18",
+          })}
         >
-          &larr; Back to My Achievements
+          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+          <span>Back to My Achievements</span>
         </Link>
       </AchievementHero>
 
-      <div className="mx-auto max-w-7xl px-5 py-10 md:px-8">
-
-        <div className="grid items-start gap-8 lg:grid-cols-[2fr_1fr]">
-
-          {/* Achievement submission form */}
-          <Card className="space-y-6">
-
+      <div className="relative z-10 mx-auto -mt-8 max-w-7xl px-4 pb-16 sm:px-6 lg:px-8">
+        <div className="grid items-start gap-7 lg:grid-cols-[2fr_1fr]">
+          {/* Standardized Achievement Form Card */}
+          <Card variant="strong" className="space-y-6 p-6 sm:p-8">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-widest text-earth">
+              <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-[var(--brand-accent-text)]">
                 Your Milestone
               </p>
-
-              <h2 className="mt-2 text-2xl font-bold">
+              <h2 className="mt-1.5 text-2xl font-black text-[var(--text-primary)]">
                 Achievement Details
               </h2>
-
-              <p className="mt-2 text-sm text-deep/70">
-                Complete the information below to submit
-                your achievement for review.
-              </p>
-
-              <p className="mt-3 text-xs text-deep/60">
-                Fields marked with * are required.
+              <p className="mt-1 text-sm text-[var(--text-secondary)]">
+                Fill in your accomplishment details below. Fields marked with *
+                are required.
               </p>
             </div>
 
-            <form
-              onSubmit={handleSubmit}
-              className="space-y-6"
-            >
+            <form onSubmit={handleSubmit} className="space-y-5">
               <Input
                 id="title"
-                label="Achievement Title *"
+                label="Achievement Title"
                 type="text"
                 required
                 maxLength={200}
                 value={form.title}
-                onChange={(e) =>
-                  updateField("title", e.target.value)
-                }
-                placeholder="e.g. Completed Knuckles Mountain Hike"
+                onChange={(e) => updateField("title", e.target.value)}
+                placeholder="e.g. Completed Knuckles Mountain Expedition"
                 disabled={submitting}
               />
 
               <div className="grid gap-5 sm:grid-cols-2">
-
-                <div className="space-y-2">
-                  <label
-                    htmlFor="achievement_type"
-                    className="block text-sm font-medium"
-                  >
-                    Achievement Type *
-                  </label>
-
-                  <select
-                    id="achievement_type"
-                    required
-                    value={form.achievement_type}
-                    onChange={(e) =>
-                      updateField(
-                        "achievement_type",
-                        e.target.value
-                      )
-                    }
-                    disabled={submitting}
-                    className={inputStyle}
-                  >
-                    <option value="">
-                      Select achievement type
+                <Select
+                  id="achievement_type"
+                  label="Achievement Type"
+                  required
+                  value={form.achievement_type}
+                  onChange={(e) =>
+                    updateField("achievement_type", e.target.value)
+                  }
+                  disabled={submitting}
+                >
+                  <option value="">Select achievement type</option>
+                  {ACHIEVEMENT_TYPES.map((type) => (
+                    <option key={type.value} value={type.value}>
+                      {type.label}
                     </option>
-
-                    {achievementTypes.map((type) => (
-                      <option
-                        key={type.value}
-                        value={type.value}
-                      >
-                        {type.label}
-                      </option>
-                    ))}
-                  </select>
-                </div>
+                  ))}
+                </Select>
 
                 <Input
                   id="achieved_at"
                   label="Achievement Date"
                   type="date"
                   value={form.achieved_at}
-                  onChange={(e) =>
-                    updateField(
-                      "achieved_at",
-                      e.target.value
-                    )
-                  }
+                  onChange={(e) => updateField("achieved_at", e.target.value)}
                   disabled={submitting}
-                />
-
-              </div>
-
-              <div className="space-y-2">
-                <label
-                  htmlFor="description"
-                  className="block text-sm font-medium"
-                >
-                  Description
-                </label>
-
-                <textarea
-                  id="description"
-                  rows={5}
-                  value={form.description}
-                  onChange={(e) =>
-                    updateField(
-                      "description",
-                      e.target.value
-                    )
-                  }
-                  placeholder="Tell us about your achievement..."
-                  disabled={submitting}
-                  className={`${inputStyle} resize-y`}
                 />
               </div>
 
-              <div className="space-y-2">
-                <Input
-                  id="certificate_url"
-                  label="Certificate URL *"
-                  type="url"
-                  required
-                  maxLength={500}
-                  value={form.certificate_url}
-                  onChange={(e) =>
-                    updateField(
-                      "certificate_url",
-                      e.target.value
-                    )
-                  }
-                  placeholder="https://example.com/certificate.pdf"
-                  disabled={submitting}
-                  aria-describedby="certificate-help"
+              <Textarea
+                id="description"
+                label="Description (Optional)"
+                rows={5}
+                value={form.description}
+                onChange={(e) => updateField("description", e.target.value)}
+                placeholder="Share route distance, role played, or key memories from this milestone..."
+                disabled={submitting}
+              />
+
+              <Input
+                id="certificate_url"
+                label="Certificate URL"
+                type="url"
+                required
+                maxLength={500}
+                value={form.certificate_url}
+                onChange={(e) => updateField("certificate_url", e.target.value)}
+                placeholder="https://example.com/certificate.pdf"
+                helperText="Provide a publicly viewable link accessible to club reviewers."
+                disabled={submitting}
+              />
+
+              <div className="flex items-start gap-3 rounded-xl border border-[#45AC32]/25 bg-[#45AC32]/10 p-4">
+                <ShieldCheck
+                  className="mt-0.5 h-5 w-5 shrink-0 text-[#45AC32]"
+                  aria-hidden="true"
                 />
-
-                <p
-                  id="certificate-help"
-                  className="text-xs text-deep/60"
-                >
-                  Provide a valid certificate link
-                  accessible to the reviewer.
-                </p>
-              </div>
-
-              <div className="rounded-xl border border-forest/20 bg-forest/5 p-4">
-                <p className="text-sm font-semibold text-forest">
-                  Administrator Review
-                </p>
-
-                <p className="mt-1 text-sm text-deep/70">
-                  Your achievement will be reviewed before
-                  approval and points are awarded.
-                </p>
+                <div>
+                  <p className="text-sm font-bold text-[var(--text-primary)]">
+                    Administrator Review
+                  </p>
+                  <p className="mt-0.5 text-xs leading-relaxed text-[var(--text-secondary)]">
+                    Club administrators verify your certificate before awarding
+                    leaderboard points.
+                  </p>
+                </div>
               </div>
 
               {error && (
                 <div
                   role="alert"
-                  className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800"
+                  className="rounded-xl border border-red-500/30 bg-red-500/12 p-4 text-sm font-medium text-red-700 dark:text-red-300"
                 >
                   {error}
                 </div>
@@ -322,148 +258,125 @@ function SubmitAchievementForm() {
               {success && (
                 <div
                   role="status"
-                  className="rounded-xl border border-forest/30 bg-forest/10 p-4 text-sm text-forest"
+                  className="flex items-start gap-3 rounded-xl border border-emerald-500/30 bg-emerald-500/12 p-4 text-sm text-emerald-900 dark:text-emerald-200"
                 >
-                  <p className="font-semibold">
-                    Achievement submitted successfully!
-                  </p>
-
-                  <p className="mt-1">
-                    Your submission is pending administrator
-                    approval.
-                  </p>
-
-                  <Link
-                    href="/achievements"
-                    className="mt-3 inline-block font-semibold underline"
-                  >
-                    View My Achievements
-                  </Link>
+                  <CheckCircle2
+                    className="mt-0.5 h-5 w-5 shrink-0 text-[#45AC32]"
+                    aria-hidden="true"
+                  />
+                  <div>
+                    <p className="font-bold">
+                      Achievement submitted successfully!
+                    </p>
+                    <p className="mt-0.5">
+                      Your submission is now pending administrator approval.
+                    </p>
+                    <Link
+                      href="/achievements"
+                      className="mt-2 inline-block font-bold text-[var(--brand-accent-text)] underline"
+                    >
+                      View My Achievements &rarr;
+                    </Link>
+                  </div>
                 </div>
               )}
 
-              <div className="flex flex-wrap gap-3">
-
+              <div className="flex flex-wrap gap-3 pt-2">
                 <Button
                   type="submit"
                   loading={submitting}
+                  loadingText="Submitting..."
                   disabled={loading}
                 >
-                  Submit Achievement
+                  <Send className="h-4 w-4" aria-hidden="true" />
+                  <span>Submit Achievement</span>
                 </Button>
 
                 <Link
                   href="/achievements"
-                  className="inline-flex min-h-11 items-center justify-center rounded-xl border border-forest px-5 py-3 text-sm font-semibold text-forest transition-colors hover:bg-forest hover:text-white"
+                  className={buttonClasses({ variant: "outline" })}
                 >
                   Cancel
                 </Link>
-
               </div>
-
             </form>
           </Card>
 
-          {/* Submission guidance */}
+          {/* Guidance Sidebar */}
           <aside className="space-y-5">
-
-            <Card>
-              <p className="text-xs font-semibold uppercase tracking-widest text-earth">
-                Your Journey
-              </p>
-
-              <h2 className="mt-2 text-xl font-bold">
+            <Card variant="glass" className="p-6">
+              <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-[var(--brand-earth-text)]">
                 How It Works
+              </p>
+              <h2 className="mt-1.5 text-xl font-black text-[var(--text-primary)]">
+                Verification Process
               </h2>
 
-              <div className="mt-6 space-y-6">
-
-                <div className="flex gap-4">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-forest text-sm font-bold text-white">
-                    1
-                  </span>
-
-                  <div>
-                    <h3 className="font-semibold">
-                      Submit Achievement
-                    </h3>
-
-                    <p className="mt-1 text-sm leading-relaxed text-deep/70">
-                      Enter your achievement details and
-                      provide certificate evidence.
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex gap-4">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-forest text-sm font-bold text-white">
-                    2
-                  </span>
-
-                  <div>
-                    <h3 className="font-semibold">
-                      Administrator Review
-                    </h3>
-
-                    <p className="mt-1 text-sm leading-relaxed text-deep/70">
-                      A club administrator verifies your
-                      submission and certificate.
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex gap-4">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-forest text-sm font-bold text-white">
-                    3
-                  </span>
-
-                  <div>
-                    <h3 className="font-semibold">
-                      Earn Points
-                    </h3>
-
-                    <p className="mt-1 text-sm leading-relaxed text-deep/70">
-                      Approved achievements earn points
-                      that contribute to your leaderboard ranking.
-                    </p>
-                  </div>
-                </div>
-
-              </div>
+              <ol className="mt-5 space-y-5">
+                {[
+                  {
+                    step: "1",
+                    title: "Submit Milestone",
+                    desc: "Enter your achievement details and attach a valid certificate URL.",
+                  },
+                  {
+                    step: "2",
+                    title: "Committee Review",
+                    desc: "An administrator verifies your evidence and selects the matching point rule.",
+                  },
+                  {
+                    step: "3",
+                    title: "Climb the Leaderboard",
+                    desc: "Approved points immediately boost your standing among fellow hikers.",
+                  },
+                ].map((item) => (
+                  <li key={item.step} className="flex gap-3.5">
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#06382D] text-xs font-black text-white dark:bg-[#2E641B]">
+                      {item.step}
+                    </span>
+                    <div>
+                      <h3 className="text-sm font-extrabold text-[var(--text-primary)]">
+                        {item.title}
+                      </h3>
+                      <p className="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
+                        {item.desc}
+                      </p>
+                    </div>
+                  </li>
+                ))}
+              </ol>
             </Card>
 
-            <div className="rounded-2xl bg-forest p-6 text-white">
-
-              <p className="text-xs font-semibold uppercase tracking-widest text-white/70">
-                Keep Exploring
-              </p>
-
-              <h2 className="mt-3 text-xl font-bold">
-                Every Step Counts
-              </h2>
-
-              <p className="mt-3 text-sm leading-relaxed text-white/80">
-                Celebrate your progress, discover new
-                challenges and inspire fellow adventurers.
-              </p>
-
-              <Link
-                href="/leaderboard"
-                className="mt-5 inline-flex min-h-11 items-center rounded-xl bg-white px-5 py-3 text-sm font-semibold text-forest hover:bg-cream"
-              >
-                View Leaderboard
-              </Link>
-
-            </div>
-
+            <Card variant="forest" className="p-6">
+              <div className="relative z-10 space-y-3">
+                <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-[#8CE67C]">
+                  Keep Exploring
+                </p>
+                <h2 className="text-xl font-black text-white">
+                  Every Step Counts
+                </h2>
+                <p className="text-sm leading-relaxed text-[#D0E2DA]">
+                  Celebrate your progress, discover new mountain challenges, and
+                  inspire fellow adventurers.
+                </p>
+                <Link
+                  href="/leaderboard"
+                  className={`mt-2 ${buttonClasses({
+                    variant: "primary",
+                    size: "sm",
+                  })}`}
+                >
+                  <Trophy className="h-4 w-4" aria-hidden="true" />
+                  <span>View Leaderboard</span>
+                </Link>
+              </div>
+            </Card>
           </aside>
-
         </div>
 
-        <footer className="mt-12 text-center text-sm italic text-deep/60">
-          The Trail Never Ends
-        </footer>
-
+        <p className="mt-12 text-center text-sm italic text-[var(--text-muted)]">
+          &ldquo;The Trail Never Ends&rdquo;
+        </p>
       </div>
     </div>
   );

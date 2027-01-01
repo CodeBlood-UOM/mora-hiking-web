@@ -1,13 +1,27 @@
 # Mora Hiking Web
 
-Website for the **Mora Hiking Club** at the University of Moratuwa. Members can register, manage their profile, join hikes, submit achievements and browse the gallery. Admins manage members, events and approvals.
+Web application for the **Mora Hiking Club** at the **University of Moratuwa**, developed by **Team CodeBlood (CodeBlood-UOM)**. Members can register, apply for club membership, manage their profile, join hiking events, submit achievements, explore the leaderboard, and browse the photo gallery. Admins manage members, events, media albums, and achievement approvals.
 
 | | |
 | --- | --- |
-| Framework | Next.js 16 (App Router) |
-| UI | React 19, Tailwind CSS 4, TypeScript |
-| Icons and fonts | lucide-react, Lato |
-| Data | REST API from [mora-hiking-server](https://github.com/DuminduYasith/mora-hiking-server) |
+| Organization | [CodeBlood-UOM](https://github.com/CodeBlood-UOM) |
+| Framework | Next.js 16 (App Router, Turbopack) |
+| UI & Language | React 19, Tailwind CSS 4, TypeScript |
+| Icons & Fonts | `lucide-react`, `@fontsource/lato` |
+| Backend API | REST API from [CodeBlood-UOM/mora-hiking-server](https://github.com/CodeBlood-UOM/mora-hiking-server) |
+| Containers | Multi-stage standalone Docker & Docker Compose |
+
+---
+
+## Team & Member Contributions
+
+| Member | Module | Frontend Responsibilities & Contributions |
+| --- | --- | --- |
+| **A. L. S. T. Liyanaarachchi** (Sandun) | Events & Outings | Events calendar & past-events preview (`/events`), event details & application flow (`/events/[id]`), my event applications (`/events/applications`), admin event creation (`/events/new`), destination photos, and events review guide |
+| **D. Y. Samararathna** (Dumindu) | Registration, Auth, Shared UI & DevOps | Global `AuthProvider` & `useAuth` hook, `/login` and `/register` pages with client validation, `ProtectedRoute` role guard, safe internal `?next=` redirect validation (`src/lib/auth-redirect.ts`), Navbar auth state, landing `JoinSection`, shared Light/Dark glass theme foundation & reusable UI kit, Docker setup, and documentation |
+| **S. N. Sathyawardhana** (Sihari) | Membership & Profiles | Membership plans (`/membership`), multi-step membership application flow (`/membership/apply`), member profile & digital membership card (`/membership/profile`, `/membership/profile/edit`), membership applications view, and membership glass UI redesign |
+| **K. K. Jayasinghe** (Kavindu) | Media, Gallery, Announcements & Landing | Photo gallery & albums (`/gallery`), club announcements (`/announcements`), landing page sections (Hero, About, Activities, Memories, Explore), and media management UI |
+| **R. D. T. A. Dayarathna** (Amaya) | Achievements, Leaderboard & Admin | Achievements showcase & submission pages (`/achievements`, `/achievements/submit`), public leaderboard (`/leaderboard`), Admin Dashboard (`/admin`, `/admin/achievements`), admin member activation/rejection panel, and glass theme integration |
 
 ---
 
@@ -18,14 +32,17 @@ Website for the **Mora Hiking Club** at the University of Moratuwa. Members can 
 | Landing page | `/` | Everyone |
 | Log in, register | `/login`, `/register` | Everyone |
 | Membership plans | `/membership` | Everyone |
+| Apply for membership | `/membership/apply` | Signed-in users |
 | My profile, edit profile | `/membership/profile`, `/membership/profile/edit` | Signed-in members |
 | My membership applications | `/membership/applications` | Signed-in members |
-| Events calendar | `/events` | Everyone |
-| Event details and apply | `/events/[id]` | Everyone, apply needs sign-in |
+| Events calendar & past trips | `/events` | Everyone |
+| Event details & apply | `/events/[id]` | Everyone (apply requires sign-in) |
 | My event applications | `/events/applications` | Signed-in members |
 | Schedule an event | `/events/new` | Admins |
-| Gallery | `/gallery` | Everyone |
-| Admin dashboard | `/admin` | Admins |
+| Achievements & submit | `/achievements`, `/achievements/submit` | Signed-in members |
+| Leaderboard | `/leaderboard` | Everyone |
+| Gallery & announcements | `/gallery`, `/announcements` | Everyone |
+| Admin dashboard & approvals | `/admin`, `/admin/achievements` | Admins |
 
 ---
 
@@ -36,11 +53,12 @@ Website for the **Mora Hiking Club** at the University of Moratuwa. Members can 
 | Node.js 20 or newer | `node --version` |
 | npm | `npm --version` |
 | Git | `git --version` |
+| Docker Desktop *(optional, for containerized setup)* | `docker --version` |
 | The server running locally | http://localhost:8000/api/v1/health |
 
 ---
 
-## Quick start
+## Quick start (local)
 
 ### 1. Clone and switch to `dev`
 
@@ -86,6 +104,20 @@ The cards and details use [credited destination photos](docs/past-events.md) whe
 
 ---
 
+## Running with Docker Compose
+
+Make sure `mora-hiking-server` is running on port `8000` (locally or in Docker), then run:
+
+```powershell
+# Build and start the standalone Next.js container on http://localhost:3000
+docker compose up -d --build
+
+# Stop the container
+docker compose down
+```
+
+---
+
 ## Commands
 
 | Command | What it does |
@@ -100,52 +132,59 @@ The cards and details use [credited destination photos](docs/past-events.md) whe
 ## How sign-in works
 
 1. `AuthProvider` wraps the whole site in `src/app/layout.tsx`.
-2. After login the token is saved as `access_token` and `useAuth()` loads the account from `/auth/me`.
-3. `ProtectedRoute` guards a page. It sends guests to `/login` and can limit a page to admins.
-4. The `next` address is kept when moving between login and register, so people return to the page they wanted. `src/lib/auth-redirect.ts` only accepts safe addresses inside the site.
+2. After login the JWT is saved as `access_token` and `useAuth()` loads the account from `GET /api/v1/auth/me`.
+3. `ProtectedRoute` guards member and admin pages. It sends guests to `/login` with the original URL preserved and can restrict routes to admins.
+4. The `next` parameter is preserved when moving between Login and Register, so users return to the page they started from (such as `/membership/apply?category=...`). `src/lib/auth-redirect.ts` strictly validates internal paths and blocks external or backslash-based redirects.
 
 ---
 
-## Theme
+## Brand Theme & Shared UI
 
-| Colour | Hex | Used for |
+The application supports both **Light** and **Dark** modes (persisted with a pre-hydration theme script in `src/app/layout.tsx` to avoid flicker) built around the official Mora Hiking Club brand palette in `src/app/globals.css`:
+
+| Colour | Hex | Role |
 | --- | --- | --- |
-| Forest green | `#1F4D36` | Buttons, headings, links |
-| Dark green | `#12301F` | Text, hover states |
-| Earth brown | `#A9744F` | Accents and labels |
-| Background | `#FAF7F0` | Page background |
+| Deep Forest | `#06382D` | Primary dark surfaces, headings, deep accents |
+| Trail Green | `#2E641B` | Primary actions, buttons, active indicators |
+| Summit Green | `#45AC32` | Interactive highlights, icons, gradients |
+| Neon Accent | `#48FD05` | High-contrast dark-mode accents |
 
-Use the shared `Button`, `Input` and `Card` in `src/components/ui` so every page looks the same. Every page should work on mobile and show loading, error and empty states.
+Shared primitives in `src/components/ui/` (`Button`, `Card`, `Input`, `Select`, `Textarea`, `Badge`, `ThemeToggle`) keep all modules visually consistent across desktop and mobile viewports.
 
 ---
 
 ## Project structure
 
-```
+```text
 mora-hiking-web/
-├── public/               images and brand assets
-├── docs/                 events guide with screenshots
+├── public/               brand logos, event photos, and static assets
+├── docs/                 events guide with screenshots and photo credits
+├── Dockerfile            3-stage standalone production Docker build
+├── compose.yaml          Docker Compose config for local container runs
 └── src/
-    ├── app/              pages and layouts, one folder per route
+    ├── app/              Next.js App Router pages, layouts, and globals.css
     ├── components/
-    │   ├── ui/           Button, Input, Card
+    │   ├── ui/           Button, Card, Input, Select, Textarea, Badge, ThemeToggle
     │   ├── auth/         LoginForm, RegisterForm, ProtectedRoute
-    │   ├── landing/      sections of the landing page
-    │   ├── membership/   plan cards and profile feedback
-    │   └── events/       calendar, details, forms, applications
-    ├── hooks/            useAuth, useMemberProfile, useMembershipPlans
-    ├── lib/              api.ts and small helpers
+    │   ├── admin/        AdminMembersPanel
+    │   ├── achievements/ AchievementHero, AdminAchievementsPanel
+    │   ├── landing/      Hero, About, Activities, Memories, Join, Explore sections
+    │   ├── membership/   plan cards, application steps, profile & digital card
+    │   ├── media/        gallery albums & announcements UI
+    │   └── events/       calendar, details, forms, applications, sample trips
+    ├── hooks/            useAuth, useTheme, useMemberProfile, useMembershipPlans
+    ├── lib/              api.ts, auth-redirect.ts, and formatting helpers
     ├── styles/           theme and event styles
-    └── types/            shared TypeScript types
+    └── types/            shared TypeScript interfaces
 ```
 
-Pages stay thin and use components. Components get data through hooks, and every request to the server goes through `src/lib/api.ts`.
+Pages stay thin and compose reusable components. Components fetch data through hooks, and API calls go through `src/lib/api.ts`.
 
 ---
 
 ## Team workflow
 
-- Branch from `dev` and name it `feature/<name>`.
+- Branch from `dev` and name it `feature/<name>`, `fix/<name>`, or `docs/<name>`.
 - Open a pull request into `dev`. A teammate reviews it before it is merged.
 - Nobody pushes directly to `dev` or `main`, and nobody force pushes.
 - `main` only receives `dev` when the system is stable.

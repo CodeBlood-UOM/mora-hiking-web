@@ -2,7 +2,9 @@
 
 import { Badge, Button, Card, EmptyState, Input, SectionHeading, Select, buttonClasses } from "./TrailUI";
 import { PageHero } from "./EventShell";
+import Image from "next/image";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import {
   ArrowUpRight,
@@ -18,6 +20,7 @@ import {
 import type { HikeEvent } from "@/types";
 import { Account, Request } from "./Request";
 import { Landscape } from "./TrailArt";
+import { destinationPhoto } from "./destinationPhotos";
 import { isOpen, when } from "./time";
 
 const SHORT_DATE = new Intl.DateTimeFormat("en-GB", {
@@ -30,11 +33,14 @@ const SHORT_DATE = new Intl.DateTimeFormat("en-GB", {
 export function EventRow({
   event,
   status,
+  eager = false,
 }: {
   event: HikeEvent;
+  eager?: boolean;
   // Only My Applications adds the member's status to the shared card.
   status?: string;
 }) {
+  const photo = destinationPhoto(event);
   const [dayNumber, monthLabel] = SHORT_DATE.format(
     new Date(event.event_date)
   ).split(" ");
@@ -46,11 +52,27 @@ export function EventRow({
         interactive
         className="flex h-full flex-col overflow-hidden p-0"
       >
-        {/* Illustrated Nature Cover + Floating Frosted Date Badge */}
         <div className="relative aspect-[16/7] w-full overflow-hidden bg-[#0C4F40]">
-          <div className="h-full w-full transition-transform duration-500 motion-safe:group-hover:scale-105">
-            <Landscape eventId={event.id} />
+          <div className="relative h-full w-full transition-transform duration-500 motion-safe:group-hover:scale-105">
+            {photo ? (
+              <Image
+                src={photo.src}
+                alt={photo.alt}
+                fill
+                loading={eager ? "eager" : "lazy"}
+                sizes="(min-width: 1024px) 400px, (min-width: 768px) 50vw, 100vw"
+                className="object-cover"
+                style={{ objectPosition: photo.position }}
+              />
+            ) : (
+              <Landscape eventId={event.id} />
+            )}
           </div>
+          {photo && (
+            <span className="absolute right-2 bottom-2 rounded-md bg-black/65 px-2 py-1 text-[10px] text-white">
+              {photo.author} · CC BY-SA 4.0
+            </span>
+          )}
 
           <time
             dateTime={event.event_date}
@@ -118,8 +140,15 @@ export function useNow() {
 function Results({ events }: { events: HikeEvent[] }) {
   const now = useNow();
   const [query, setQuery] = useState("");
-  const [past, setPast] = useState(false);
+  const past = useSearchParams().get("tab") === "past";
   const [category, setCategory] = useState("");
+
+  function setPast(showPast: boolean) {
+    const url = new URL(window.location.href);
+    if (showPast) url.searchParams.set("tab", "past");
+    else url.searchParams.delete("tab");
+    window.history.replaceState(null, "", url);
+  }
 
   // Build the menu from all events so filtering never hides a category.
   const categories = [
@@ -231,8 +260,8 @@ function Results({ events }: { events: HikeEvent[] }) {
       {/* Event Cards Grid */}
       {matches.length > 0 ? (
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {matches.map((event) => (
-            <EventRow key={event.id} event={event} />
+          {matches.map((event, index) => (
+            <EventRow key={event.id} event={event} eager={index < 3} />
           ))}
         </div>
       ) : (

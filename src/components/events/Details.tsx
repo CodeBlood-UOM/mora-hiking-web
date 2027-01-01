@@ -23,6 +23,7 @@ import {
 } from "@/types";
 import { useNow } from "./Calendar";
 import { destinationPhoto } from "./destinationPhotos";
+import { sampleTrips, type SampleTrip } from "./sampleTrips";
 import { AddContact, AddSession } from "./Forms";
 import { Account, Login, message, Request, textLink } from "./Request";
 import { isOpen, when } from "./time";
@@ -309,13 +310,13 @@ function Details({
   token,
   admin = false,
 }: {
-  event: HikeEvent;
+  event: HikeEvent | SampleTrip;
   token?: string;
   admin?: boolean;
 }) {
   const now = useNow();
   // Only request personal application history for a signed-in user on an open trip.
-  const open = isOpen(event, now);
+  const open = !("stops" in event) && isOpen(event, now);
   const photo = destinationPhoto(event);
 
   return (
@@ -413,7 +414,7 @@ function Details({
 
         {/* Application Action Footer */}
         <div className="border-t border-[var(--glass-border)] pt-6">
-          {!open ? (
+          {"stops" in event || !open ? (
             <p className="text-sm font-semibold text-[var(--text-muted)]">
               Applications are closed for this event.
             </p>
@@ -433,38 +434,55 @@ function Details({
         </div>
       </Card>
 
-      {/* Itinerary & Emergency Contacts Split Row */}
-      <div className="grid items-start gap-6 md:grid-cols-2">
-        <Itinerary event={event} adminToken={admin && open ? token : undefined} />
-
-        <Card variant="glass" className="p-6 sm:p-7">
-          {token ? (
-            <Contacts id={event.id} token={token} admin={admin} />
-          ) : (
-            <div className="space-y-4">
-              <div className="flex items-center gap-2.5">
-                <PhoneCall
-                  className="h-5 w-5 text-[#45AC32]"
-                  aria-hidden="true"
-                />
-                <h2 className="text-xl font-black text-[var(--text-primary)]">
-                  Emergency Contacts
-                </h2>
-              </div>
-              <p className="text-sm text-[var(--text-secondary)]">
-                For member privacy, sign in to view trail leader and hospital
-                contact numbers.
+      {"stops" in event ? (
+        <Card variant="glass" className="space-y-4 p-6">
+          <h2 className="text-xl font-black">Sample itinerary</h2>
+          {event.stops.map((stop, index) => (
+            <div key={stop} className="border-l-2 border-[#45AC32] pl-4">
+              <h3 className="font-bold">{stop}</h3>
+              <p className="text-sm text-[var(--text-muted)]">
+                {when(index === 0 ? event.event_date : event.midpoint)}
               </p>
-              <Login>Sign in to view contacts</Login>
             </div>
-          )}
+          ))}
+          <Link href="/events?tab=past" className={textLink}>Back to Past Events</Link>
         </Card>
-      </div>
+      ) : (
+        <div className="grid items-start gap-6 md:grid-cols-2">
+          <Itinerary event={event} adminToken={admin && open ? token : undefined} />
+
+          <Card variant="glass" className="p-6 sm:p-7">
+            {token ? (
+              <Contacts id={event.id} token={token} admin={admin} />
+            ) : (
+              <div className="space-y-4">
+                <div className="flex items-center gap-2.5">
+                  <PhoneCall
+                    className="h-5 w-5 text-[#45AC32]"
+                    aria-hidden="true"
+                  />
+                  <h2 className="text-xl font-black text-[var(--text-primary)]">
+                    Emergency Contacts
+                  </h2>
+                </div>
+                <p className="text-sm text-[var(--text-secondary)]">
+                  For member privacy, sign in to view trail leader and hospital
+                  contact numbers.
+                </p>
+                <Login>Sign in to view contacts</Login>
+              </div>
+            )}
+          </Card>
+        </div>
+      )}
     </article>
   );
 }
 
 export default function EventDetails({ id }: { id: string }) {
+  const sample = sampleTrips.find((trip) => trip.id === id);
+  if (sample) return <Details event={sample} />;
+
   // A valid event link ends in a positive whole number.
   if (!/^[1-9]\d*$/.test(id)) {
     return (

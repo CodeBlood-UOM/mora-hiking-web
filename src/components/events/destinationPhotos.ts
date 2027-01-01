@@ -26,7 +26,7 @@ const photos = new Map([
   }],
 ]);
 
-export function destinationPhoto(event: HikeEvent) {
+export function destinationPhoto(event: Pick<HikeEvent, "location" | "event_status">) {
   if (event.event_status === "COMPLETED" && event.location) {
     return photos.get(event.location.trim());
   }

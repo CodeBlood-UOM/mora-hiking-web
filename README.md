@@ -78,6 +78,12 @@ npm run dev
 
 Open http://localhost:3000.
 
+### Preview past events
+
+Run `python -m scripts.seed --past-events-only` in the server repository with a migrated local database. Then open [Past Events](http://localhost:3000/events?tab=past). The three fictional outings include public itineraries and closed applications.
+
+The cards and details use [credited destination photos](docs/past-events.md) when a completed event matches one of the three locations. Other cards keep the existing illustrations.
+
 ---
 
 ## Commands

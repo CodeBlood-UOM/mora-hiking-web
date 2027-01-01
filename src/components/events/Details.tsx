@@ -1,6 +1,7 @@
 "use client";
 
 import { Badge, Button, Card } from "./TrailUI";
+import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import {
@@ -21,6 +22,7 @@ import {
   type MyApplication,
 } from "@/types";
 import { useNow } from "./Calendar";
+import { destinationPhoto } from "./destinationPhotos";
 import { AddContact, AddSession } from "./Forms";
 import { Account, Login, message, Request, textLink } from "./Request";
 import { isOpen, when } from "./time";
@@ -314,6 +316,7 @@ function Details({
   const now = useNow();
   // Only request personal application history for a signed-in user on an open trip.
   const open = isOpen(event, now);
+  const photo = destinationPhoto(event);
 
   return (
     <article className="space-y-6">
@@ -325,6 +328,31 @@ function Details({
             {event.title}
           </h2>
         </div>
+
+        {photo && (
+          <figure className="space-y-2">
+            <div className="relative aspect-[3/2] overflow-hidden rounded-xl sm:aspect-[5/2]">
+              <Image
+                src={photo.src}
+                alt={photo.alt}
+                fill
+                loading="eager"
+                sizes="(min-width: 1280px) 1120px, 94vw"
+                className="object-cover"
+                style={{ objectPosition: photo.position }}
+              />
+            </div>
+            <figcaption className="text-xs leading-relaxed text-[var(--text-muted)]">
+              Destination photo by{" "}
+              <a className="underline" href={photo.source}>{photo.author}</a>
+              {" · Wikimedia Commons · "}
+              <a className="underline" href="https://creativecommons.org/licenses/by-sa/4.0/">
+                CC BY-SA 4.0
+              </a>
+              {" · Cropped to fit"}
+            </figcaption>
+          </figure>
+        )}
 
         {/* Key Logistics Grid */}
         <div className={event.max_participants ? "grid gap-4 sm:grid-cols-3" : "grid gap-4 sm:grid-cols-2"}>

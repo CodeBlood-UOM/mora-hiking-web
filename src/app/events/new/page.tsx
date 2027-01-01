@@ -1,12 +1,15 @@
-import { ScheduleEvent } from "@/components/events/Forms";
 import EventShell from "@/components/events/EventShell";
+import { ScheduleEvent } from "@/components/events/Forms";
+
+export const metadata = {
+  title: "Schedule Event | Mora Hiking Club",
+};
 
 export default function NewEventPage() {
   // ScheduleEvent checks admin access even when someone opens this URL directly.
   return (
-    <EventShell>
-      <div className="mx-auto max-w-2xl">
-        <h1 className="mb-6 text-4xl font-bold">Schedule event</h1>
+    <EventShell title="Schedule Event">
+      <div className="mx-auto max-w-3xl">
         <ScheduleEvent />
       </div>
     </EventShell>

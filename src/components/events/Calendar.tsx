@@ -1,40 +1,112 @@
 "use client";
 
+import { Badge, Button, Card, EmptyState, Input, SectionHeading, Select, buttonClasses } from "./TrailUI";
+import { PageHero } from "./EventShell";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import Button from "@/components/ui/Button";
-import Input from "@/components/ui/Input";
-import Card from "@/components/ui/Card";
+import {
+  ArrowUpRight,
+  CalendarDays,
+  Clock3,
+  History,
+  ListFilter,
+  MapPin,
+  Plus,
+  Search,
+  Tickets,
+} from "lucide-react";
 import type { HikeEvent } from "@/types";
-import { Account, Request, action, textLink } from "./Request";
+import { Account, Request } from "./Request";
+import { Landscape } from "./TrailArt";
 import { isOpen, when } from "./time";
 
-const date = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Colombo", day: "2-digit", month: "short" });
+const SHORT_DATE = new Intl.DateTimeFormat("en-GB", {
+  timeZone: "Asia/Colombo",
+  day: "2-digit",
+  month: "short",
+});
 
-// The My applications page adds the member's status to the usual event card.
-export function EventRow({ event, status }: { event: HikeEvent; status?: string }) {
-  const [number, month] = date.format(new Date(event.event_date)).split(" ");
+/** Single event card used across Calendar, Applications, and Landing Activities. */
+export function EventRow({
+  event,
+  status,
+}: {
+  event: HikeEvent;
+  // Only My Applications adds the member's status to the shared card.
+  status?: string;
+}) {
+  const [dayNumber, monthLabel] = SHORT_DATE.format(
+    new Date(event.event_date)
+  ).split(" ");
+
   return (
-    <Link href={`/events/${event.id}`} className="group block rounded-2xl focus-visible:outline-forest">
-      <Card className="flex items-center gap-4 transition hover:border-forest/60 sm:gap-7">
-        <time dateTime={event.event_date} className="flex w-16 shrink-0 flex-col items-center rounded-xl bg-cream py-3 text-xs font-bold uppercase tracking-wider text-forest sm:w-20">
-          {month}<strong className="text-3xl tracking-tight">{number}</strong>
-        </time>
-        <div className="min-w-0 flex-1 wrap-anywhere">
-          <p className="text-xs font-semibold uppercase tracking-wider text-forest">
-            {event.category || "Club event"}{status && " · " + status}
-          </p>
-          <h3 className="my-1 text-xl font-bold tracking-tight group-hover:underline">{event.title}</h3>
-          <p className="text-sm leading-6 text-deep/80">{event.location || "To be confirmed"} · {when(event.event_date)}</p>
+    <Link href={`/events/${event.id}`} className="group block h-full">
+      <Card
+        variant="glass"
+        interactive
+        className="flex h-full flex-col overflow-hidden p-0"
+      >
+        {/* Illustrated Nature Cover + Floating Frosted Date Badge */}
+        <div className="relative aspect-[16/7] w-full overflow-hidden bg-[#0C4F40]">
+          <div className="h-full w-full transition-transform duration-500 motion-safe:group-hover:scale-105">
+            <Landscape eventId={event.id} />
+          </div>
+
+          <time
+            dateTime={event.event_date}
+            className="absolute top-3.5 left-3.5 flex min-w-14 flex-col items-center rounded-xl border border-white/25 bg-[#031511]/75 px-3 py-1.5 text-center backdrop-blur-md"
+          >
+            <strong className="text-xl leading-none font-black text-white">
+              {dayNumber}
+            </strong>
+            <span className="mt-0.5 text-[10px] font-extrabold uppercase tracking-widest text-[#8CE67C]">
+              {monthLabel}
+            </span>
+          </time>
         </div>
-        <span aria-hidden className="hidden text-2xl text-earth sm:block">→</span>
+
+        {/* Event Details Summary */}
+        <div className="flex flex-1 flex-col p-5 sm:p-6">
+          <div className="flex flex-wrap items-center gap-2">
+            <Badge tone="brand">{event.category || "Club Event"}</Badge>
+            {status && <Badge tone="earth">{status}</Badge>}
+          </div>
+
+          <h3 className="mt-3 text-xl font-black leading-snug text-[var(--text-primary)]">
+            {event.title}
+          </h3>
+
+          <div className="mt-3 mb-5 space-y-1.5 text-sm text-[var(--text-secondary)]">
+            <p className="flex items-center gap-2">
+              <MapPin
+                className="h-4 w-4 shrink-0 text-[#45AC32]"
+                aria-hidden="true"
+              />
+              <span className="truncate">
+                {event.location || "Location to be confirmed"}
+              </span>
+            </p>
+            <p className="flex items-center gap-2">
+              <Clock3
+                className="h-4 w-4 shrink-0 text-[#45AC32]"
+                aria-hidden="true"
+              />
+              <span>{when(event.event_date)}</span>
+            </p>
+          </div>
+
+          <span className="mt-auto inline-flex items-center gap-1.5 border-t border-[var(--glass-border)] pt-4 text-sm font-bold text-[var(--brand-accent-text)] transition group-hover:gap-2">
+            <span>View Event Details</span>
+            <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+          </span>
+        </div>
       </Card>
     </Link>
   );
 }
 
+/** Check the time every 30 seconds so trips can move to Past Events without a reload. */
 export function useNow() {
-  // Check the time every 30 seconds so a trip can move to Past events without a page reload.
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     const timer = setInterval(() => setNow(Date.now()), 30000);
@@ -48,72 +120,198 @@ function Results({ events }: { events: HikeEvent[] }) {
   const [query, setQuery] = useState("");
   const [past, setPast] = useState(false);
   const [category, setCategory] = useState("");
-  // Build the menu from the event list so each category appears once.
-  const choices = [...new Set(events.map(event => event.category).filter(Boolean))].sort();
+
+  // Build the menu from all events so filtering never hides a category.
+  const categories = [
+    ...new Set(events.map((event) => event.category).filter(Boolean)),
+  ].sort();
+
   // Apply the selected tab, category and search text to the list we already loaded.
-  const matches = events.filter(event =>
-    isOpen(event, now) !== past &&
-    (!category || event.category === category) &&
-    [event.title, event.location].some(text => text?.toLowerCase().includes(query.trim().toLowerCase()))
+  const matches = events.filter(
+    (event) =>
+      isOpen(event, now) !== past &&
+      (!category || event.category === category) &&
+      [event.title, event.location].some((text) =>
+        text?.toLowerCase().includes(query.trim().toLowerCase())
+      )
   );
+
   // The API sends the earliest trip first. For past trips, show the most recent first.
   if (past) matches.reverse();
+
   return (
-    <>
-      <div className="grid items-end gap-4 md:grid-cols-[auto_1fr_13rem]">
-        <div className="flex gap-2">
-          <Button variant={past ? "outline" : "primary"} aria-pressed={!past} onClick={() => setPast(false)}>Upcoming</Button>
-          <Button variant={past ? "primary" : "outline"} aria-pressed={past} onClick={() => setPast(true)}>Past events</Button>
+    <div className="space-y-8">
+      {/* Frosted Glass Filter Toolbar */}
+      <Card
+        variant="strong"
+        className="grid items-end gap-4 p-5 sm:p-6 md:grid-cols-[auto_minmax(0,1fr)_190px] lg:grid-cols-[auto_minmax(0,1fr)_220px]"
+      >
+        {/* Upcoming / Past Segmented Pill Switch */}
+        <div className="flex flex-col gap-1.5">
+          <span className="text-sm font-semibold text-[var(--text-primary)]">
+            Timeline
+          </span>
+          <div
+            role="group"
+            aria-label="Event dates"
+            className="grid grid-cols-2 gap-1 rounded-xl border border-[var(--glass-border)] bg-[var(--bg-subtle)] p-1"
+          >
+            <button
+              type="button"
+              aria-pressed={!past}
+              onClick={() => setPast(false)}
+              className={`inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg px-2 text-xs sm:px-3.5 font-bold transition cursor-pointer ${
+                !past
+                  ? "bg-[var(--event-active)] text-white shadow-sm"
+                  : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+              }`}
+            >
+              <CalendarDays className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Upcoming</span>
+            </button>
+
+            <button
+              type="button"
+              aria-pressed={past}
+              onClick={() => setPast(true)}
+              className={`inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg px-2 text-xs sm:px-3.5 font-bold transition cursor-pointer ${
+                past
+                  ? "bg-[var(--event-active)] text-white shadow-sm"
+                  : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+              }`}
+            >
+              <History className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Past Events</span>
+            </button>
+          </div>
         </div>
-        <Input id="search" type="search" label="Search by name or place" placeholder="Try Kandy"
-          value={query} onChange={e => setQuery(e.target.value)} />
-        <label className="grid gap-2 text-sm font-medium">Category
-          <select className="h-[50px] min-w-0 rounded-xl border border-forest/30 bg-white px-4 text-base font-normal"
-            value={category} onChange={e => setCategory(e.target.value)}>
-            <option value="">All categories</option>
-            {choices.map(value => <option key={value}>{value}</option>)}
-          </select>
-        </label>
-      </div>
-      <div className="mt-8 mb-4 flex justify-between gap-2 text-sm">
-        <span aria-live="polite">{matches.length} {matches.length === 1 ? "event" : "events"}</span>
-        <span>All times in Sri Lanka</span>
-      </div>
-      <div className="grid gap-3">
-        {matches.map(event => <EventRow key={event.id} event={event} />)}
-        {!matches.length && <Card>
+
+        {/* Standardized Search Field */}
+        <Input
+          id="events-search"
+          label="Search Events"
+          type="search"
+          placeholder="Hike name or location"
+          icon={<Search className="h-4 w-4" />}
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+        />
+
+        {/* Standardized Category Dropdown */}
+        <Select
+          id="events-category"
+          label="Category"
+          icon={<ListFilter className="h-4 w-4" />}
+          value={category}
+          onChange={(event) => setCategory(event.target.value)}
+        >
+          <option value="">All categories</option>
+          {categories.map((value) => (
+            <option key={value} value={value ?? ""}>
+              {value}
+            </option>
+          ))}
+        </Select>
+      </Card>
+
+      {/* Results Header */}
+      <SectionHeading
+        eyebrow="Club Schedule"
+        title={past ? "Past Events" : "Upcoming Events"}
+      >
+        <Badge tone="brand" aria-live="polite">
+          {matches.length} {matches.length === 1 ? "Event" : "Events"}
+        </Badge>
+        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--text-muted)]">
+          <Clock3 className="h-3.5 w-3.5 text-[#45AC32]" aria-hidden="true" />
+          Sri Lanka Time (UTC+5:30)
+        </span>
+      </SectionHeading>
+
+      {/* Event Cards Grid */}
+      {matches.length > 0 ? (
+        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          {matches.map((event) => (
+            <EventRow key={event.id} event={event} />
+          ))}
+        </div>
+      ) : (
+        <EmptyState>
           {category || query ? (
-            <div className="flex flex-wrap items-center justify-between gap-3">No matching events.
-              <Button variant="outline" onClick={() => { setQuery(""); setCategory(""); }}>Clear filters</Button>
-            </div>
-          ) : past ? "No past events yet." : "No upcoming events yet."}
-        </Card>}
-      </div>
-    </>
+            <>
+              <p className="font-semibold text-[var(--text-primary)]">
+                No matching events found.
+              </p>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  setQuery("");
+                  setCategory("");
+                }}
+              >
+                Clear Filters
+              </Button>
+            </>
+          ) : (
+            <p className="font-semibold text-[var(--text-primary)]">
+              {past ? "No past events recorded yet." : "No upcoming events yet."}
+            </p>
+          )}
+        </EmptyState>
+      )}
+    </div>
   );
 }
 
+/** Main component rendered by /events. */
 export default function Calendar() {
+  const applicationsButton = (
+    <Link
+      href="/events/applications"
+      className={buttonClasses({ variant: "hero" })}
+    >
+      <Tickets className="h-4 w-4" aria-hidden="true" />
+      <span>My Applications</span>
+    </Link>
+  );
+
   return (
-    <>
-      <header className="bg-[#edf3e8] bg-[url('/event-ridges.svg')] bg-size-[108%_auto] bg-bottom-right bg-no-repeat px-5 pt-9 pb-[34vw] md:bg-size-[60%_auto] md:py-14">
-        <div className="mx-auto max-w-5xl">
-          <Link className={textLink} href="/">Mora Hiking Club</Link>
-          <h1 className="my-4 text-5xl font-bold tracking-tight md:text-6xl">Club events</h1>
-          <p className="max-w-sm md:max-w-[42%]">Discover hikes, camps and training sessions across Sri Lanka.</p>
-          <div className="mt-6 flex flex-wrap items-center gap-4">
-            <Account guest={<Link href="/events/applications" className={textLink}>My applications</Link>}>
-              {(_, admin) => <>
-                {admin && <Link className={action} href="/events/new">+ Schedule event</Link>}
-                <Link href="/events/applications" className={textLink}>My applications</Link>
-              </>}
-            </Account>
-          </div>
+    <div className="min-h-screen">
+      <PageHero title="Club Events">
+        <p className="text-sm leading-relaxed text-balance text-[#D0E2DA] sm:text-base">
+          Discover guided hikes, overnight camps, and outdoor training sessions
+          across Sri Lanka.
+        </p>
+
+        <div className="mt-6 flex flex-wrap items-center gap-3">
+          <Account guest={applicationsButton}>
+            {(_, admin) => (
+              <>
+                {admin && (
+                  <Link
+                    href="/events/new"
+                    className={buttonClasses()}
+                  >
+                    <Plus className="h-4 w-4" aria-hidden="true" />
+                    <span>Schedule Event</span>
+                  </Link>
+                )}
+                {applicationsButton}
+              </>
+            )}
+          </Account>
         </div>
-      </header>
-      <section className="mx-auto max-w-5xl px-5 py-10 lg:px-0">
-        <Request<HikeEvent[]> path="/events">{rows => <Results events={rows} />}</Request>
+      </PageHero>
+
+      <section
+        aria-label="Event calendar"
+        className="relative z-10 mx-auto -mt-8 max-w-7xl px-4 pb-16 sm:px-6 lg:px-8"
+      >
+        <Request<HikeEvent[]> path="/events">
+          {(rows) => <Results events={rows} />}
+        </Request>
       </section>
-    </>
+    </div>
   );
 }

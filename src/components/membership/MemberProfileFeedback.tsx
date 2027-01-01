@@ -1,6 +1,16 @@
+
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
+import {
+  AlertTriangle,
+  Lock,
+  RefreshCw,
+} from "lucide-react";
+
+import Button, { buttonClasses } from "@/components/ui/Button";
+import Card from "@/components/ui/Card";
 
 type MemberProfileFeedbackProps =
   | {
@@ -15,63 +25,78 @@ type MemberProfileFeedbackProps =
 export default function MemberProfileFeedback(
   props: MemberProfileFeedbackProps
 ) {
+  const pathname = usePathname();
   const isError = props.variant === "error";
 
+  const loginHref =
+    `/login?next=${encodeURIComponent(pathname)}`;
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[#F7F8F6] px-5 py-10 text-[#24382E]">
-      <div
+    <div className="flex min-h-[75vh] items-center justify-center px-4 py-12">
+      <Card
+        variant="strong"
         role={isError ? "alert" : "status"}
-        className="w-full max-w-lg rounded-2xl border border-[#E1E8E1] bg-white p-8 text-center shadow-sm"
+        className="w-full max-w-lg p-8 text-center"
       >
         <div
           aria-hidden="true"
-          className={`mx-auto flex h-14 w-14 items-center justify-center rounded-full text-2xl font-bold ${
+          className={`mx-auto flex h-14 w-14 items-center justify-center rounded-2xl ${
             isError
-              ? "bg-red-50 text-red-600"
-              : "bg-[#EAF3EB] text-[#1F4D36]"
+              ? "bg-red-500/15 text-red-600 dark:text-red-400"
+              : "bg-[#45AC32]/15 text-[var(--brand-accent-text)]"
           }`}
         >
-          {isError ? "!" : "i"}
+          {isError ? (
+            <AlertTriangle className="h-7 w-7" />
+          ) : (
+            <Lock className="h-7 w-7" />
+          )}
         </div>
 
-        <h1 className="mt-5 text-xl font-bold">
+        <h1 className="mt-5 text-2xl font-black text-[var(--text-primary)]">
           {isError
             ? "Unable to load your profile"
-            : "Sign in required"}
+            : "Sign In Required"}
         </h1>
 
-        <p className="mt-3 text-sm leading-6 text-gray-500">
+        <p className="mt-2.5 text-sm leading-relaxed text-[var(--text-secondary)]">
           {props.variant === "error"
             ? props.message
-            : "Please sign in to access your membership profile and personal information."}
+            : "Please sign in to access your digital member ID and personal profile information."}
         </p>
 
-        <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-center">
+        <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:justify-center">
           <Link
             href="/membership"
-            className="rounded-lg border border-gray-300 px-5 py-3 text-sm font-semibold transition hover:bg-gray-50"
+            className={buttonClasses({
+              variant: "outline",
+              size: "md",
+            })}
           >
             Back to Membership
           </Link>
 
           {props.variant === "error" ? (
-            <button
-              type="button"
-              onClick={props.onRetry}
-              className="rounded-lg bg-[#1F4D36] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#12301F]"
-            >
+            <Button onClick={props.onRetry}>
+              <RefreshCw
+                className="h-4 w-4"
+                aria-hidden="true"
+              />
               Try Again
-            </button>
+            </Button>
           ) : (
             <Link
-              href="/login"
-              className="rounded-lg bg-[#1F4D36] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#12301F]"
+              href={loginHref}
+              className={buttonClasses({
+                variant: "primary",
+                size: "md",
+              })}
             >
               Sign In
             </Link>
           )}
         </div>
-      </div>
+      </Card>
     </div>
   );
 }

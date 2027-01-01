@@ -1,20 +1,36 @@
+import { EmptyState, SectionHeading, buttonClasses } from "@/components/events/TrailUI";
+import { ThemeToggle } from "@/components/events/EventShell";
 import Link from "next/link";
-import type { HikeEvent } from "@/types";
+import { ArrowRight } from "lucide-react";
 import { EventRow } from "@/components/events/Calendar";
-import { textLink } from "@/components/events/Request";
+import type { HikeEvent } from "@/types";
 
 export default function ActivitiesSection({ events }: { events: HikeEvent[] }) {
   // The list is already in date order, so the first three trips are the next to start.
   return (
-    <section id="activities">
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-3xl font-bold tracking-tight">Upcoming activities</h2>
-        <Link href="/events" className={textLink}>All events →</Link>
-      </div>
-      <div className="grid gap-3">
-        {events.length ? events.slice(0, 3).map(event => <EventRow key={event.id} event={event} />)
-          : <p>No upcoming activities yet. Check back for new dates.</p>}
-      </div>
+    <section id="activities" aria-label="Upcoming activities">
+      <SectionHeading eyebrow="On The Calendar" title="Upcoming Activities">
+        <ThemeToggle />
+        <Link
+          href="/events"
+          className={buttonClasses({ variant: "outline", size: "sm" })}
+        >
+          <span>All Events</span>
+          <ArrowRight className="h-4 w-4" aria-hidden="true" />
+        </Link>
+      </SectionHeading>
+
+      {events.length > 0 ? (
+        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          {events.slice(0, 3).map((event) => (
+            <EventRow key={event.id} event={event} />
+          ))}
+        </div>
+      ) : (
+        <EmptyState>
+          <p>No upcoming activities yet. Check back soon for new trail dates.</p>
+        </EmptyState>
+      )}
     </section>
   );
 }

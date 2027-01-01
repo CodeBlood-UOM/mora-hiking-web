@@ -1,239 +1,323 @@
+/* ============================================================================
+ * MORA HIKING CLUB — ADMIN DASHBOARD PAGE (/admin)
+ * ----------------------------------------------------------------------------
+ * Target path in mora-hiking-web: src/app/admin/page.tsx
+ * Folder: 06-achievements-leaderboard-admin-tharini
+ *
+ * Features three frosted glass sections:
+ * 1. Overview     — Live achievement totals, awarded points banner, quick actions
+ * 2. Members      — Live membership list (GET /admin/members) with Approve /
+ *                   Reject controls (PATCH /admin/members/{id}/status)
+ * 3. Achievements — Embedded AdminAchievementsPanel
+ * ============================================================================ */
 
 "use client";
 
-import { useState } from "react";
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import {
+  Award,
+  CalendarPlus,
+  LayoutDashboard,
+  Trophy,
+  Users,
+} from "lucide-react";
+import { api } from "@/lib/api";
+import { useAuth } from "@/hooks/useAuth";
+import AchievementHero from "@/components/achievements/AchievementHero";
+import AdminAchievementsPanel from "@/components/achievements/AdminAchievementsPanel";
+import AdminMembersPanel from "@/components/admin/AdminMembersPanel";
+import Button, { buttonClasses } from "@/components/ui/Button";
+import Card from "@/components/ui/Card";
 
-type Member = {
-  id: number;
-  name: string;
-  email: string;
-  indexNo: string;
-  status: "Active" | "Pending";
+type DashboardTab = "overview" | "members" | "achievements";
+
+type AchievementSummary = {
+  achievement_id: number;
+  achievement_status: "PENDING" | "APPROVED" | "REJECTED";
+  points_awarded: number;
 };
 
-type Application = {
-  id: number;
-  name: string;
-  event: string;
-  date: string;
-  status: "Pending" | "Approved" | "Rejected";
-};
 
-const initialMembers: Member[] = [
-  { id: 1, name: "Kamal Perera", email: "kamal@example.com", indexNo: "240001", status: "Active" },
-  { id: 2, name: "Nimal Silva", email: "nimal@example.com", indexNo: "240002", status: "Pending" },
-  { id: 3, name: "Amaya Fernando", email: "amaya@example.com", indexNo: "240003", status: "Active" },
-  { id: 4, name: "Sahan Jayawardena", email: "sahan@example.com", indexNo: "240004", status: "Pending" },
-];
 
-const initialApplications: Application[] = [
-  { id: 1, name: "Kamal Perera", event: "Knuckles Hiking", date: "Dec 12, 2026", status: "Pending" },
-  { id: 2, name: "Amaya Fernando", event: "Nature Trail", date: "Dec 19, 2026", status: "Approved" },
-  { id: 3, name: "Nimal Silva", event: "Sunrise Adventure", date: "Dec 26, 2026", status: "Pending" },
-];
+const TABS: { id: DashboardTab; label: string; icon: typeof LayoutDashboard }[] =
+  [
+    { id: "overview", label: "Overview", icon: LayoutDashboard },
+    { id: "members", label: "Members", icon: Users },
+    { id: "achievements", label: "Achievements", icon: Award },
+  ];
 
-function StatusBadge({ status }: { status: string }) {
-  const styles: Record<string, string> = {
-    Active: "bg-emerald-100 text-emerald-800",
-    Pending: "bg-amber-100 text-amber-800",
-    Approved: "bg-green-100 text-green-800",
-    Rejected: "bg-red-100 text-red-700",
-  };
+
+
+export default function AdminDashboard() {
+  const { token, user, isAdmin } = useAuth();
+
+  const [activeTab, setActiveTab] = useState<DashboardTab>("overview");
+
+  // Overview state
+  const [achievements, setAchievements] = useState<AchievementSummary[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  // Load overview achievement metrics.
+  useEffect(() => {
+    if (!token || !isAdmin || activeTab !== "overview") return;
+
+    const authToken = token;
+    let cancelled = false;
+
+    async function loadStatistics() {
+      try {
+        const data = await api<AchievementSummary[]>(
+          "/admin/achievements",
+          { cache: "no-store" },
+          authToken
+        );
+        if (!cancelled) {
+          setAchievements(data);
+          setError("");
+        }
+      } catch (err) {
+        if (!cancelled) {
+          setError(
+            err instanceof Error
+              ? err.message
+              : "Failed to load dashboard statistics."
+          );
+        }
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    }
+
+    void loadStatistics();
+    return () => {
+      cancelled = true;
+    };
+  }, [token, isAdmin, activeTab]);
+
+  const pendingCount = achievements.filter(
+    (item) => item.achievement_status === "PENDING"
+  ).length;
+  const approvedCount = achievements.filter(
+    (item) => item.achievement_status === "APPROVED"
+  ).length;
+  const rejectedCount = achievements.filter(
+    (item) => item.achievement_status === "REJECTED"
+  ).length;
+  const totalPoints = achievements
+    .filter((item) => item.achievement_status === "APPROVED")
+    .reduce((total, item) => total + item.points_awarded, 0);
+
+  const statistics = [
+    { label: "Total Achievements", value: achievements.length },
+    { label: "Pending Reviews", value: pendingCount },
+    { label: "Approved", value: approvedCount },
+    { label: "Rejected", value: rejectedCount },
+  ];
+
+  function changeTab(tab: DashboardTab) {
+    if (tab === activeTab) return;
+    if (tab === "overview") {
+      setLoading(true);
+      setError("");
+    }
+
+    setActiveTab(tab);
+  }
 
   return (
-    <span className={`rounded-full px-3 py-1 text-xs font-semibold ${styles[status] || ""}`}>
-      {status}
-    </span>
-  );
-}
+    <div className="min-h-screen">
+      <AchievementHero
+        eyebrow="Executive Committee Portal"
+        title="Admin Dashboard"
+        description={`Welcome back, ${user?.full_name || "Administrator"}. Oversee club memberships, events, and achievement reviews.`}
+      >
+        <Button onClick={() => changeTab("achievements")}>
+          <Award className="h-4 w-4" aria-hidden="true" />
+          <span>Review Achievements</span>
+        </Button>
 
-export default function AdminPage() {
-  const [members, setMembers] = useState(initialMembers);
-  const [applications, setApplications] = useState(initialApplications);
-  const [activeTab, setActiveTab] = useState("Overview");
+        <Link
+          href="/events/new"
+          className={buttonClasses({
+            variant: "outline",
+            size: "md",
+            className:
+              "!border-white/30 !bg-white/10 !text-white hover:!border-[#7CE869] hover:!bg-white/18",
+          })}
+        >
+          <CalendarPlus className="h-4 w-4" aria-hidden="true" />
+          <span>Schedule Event</span>
+        </Link>
+      </AchievementHero>
 
-  const updateMember = (id: number, status: Member["status"]) => {
-    setMembers((current) =>
-      current.map((member) => member.id === id ? { ...member, status } : member)
-    );
-  };
+      <div className="relative z-10 mx-auto -mt-8 max-w-7xl space-y-8 px-4 pb-16 sm:px-6 lg:px-8">
+        {/* Frosted Glass Dashboard Tabs */}
+        <Card
+          variant="strong"
+          className="flex flex-wrap gap-2 p-2.5"
+        >
+          <nav
+            aria-label="Admin dashboard tabs"
+            className="flex flex-wrap gap-2"
+          >
+            {TABS.map((tab) => {
+              const Icon = tab.icon;
+              const active = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => changeTab(tab.id)}
+                  className={`inline-flex min-h-10 items-center gap-2 rounded-xl px-4 text-sm font-bold transition cursor-pointer ${
+                    active
+                      ? "bg-[#06382D] text-white shadow-sm dark:bg-[#2E641B]"
+                      : "text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]"
+                  }`}
+                >
+                  <Icon className="h-4 w-4" aria-hidden="true" />
+                  <span>{tab.label}</span>
+                </button>
+              );
+            })}
+          </nav>
+        </Card>
 
-  const updateApplication = (id: number, status: Application["status"]) => {
-    setApplications((current) =>
-      current.map((app) => app.id === id ? { ...app, status } : app)
-    );
-  };
+        {/* TAB 1: OVERVIEW */}
+        {activeTab === "overview" && (
+          <section className="space-y-8">
+            {loading && (
+              <Card variant="glass" className="py-10 text-center">
+                <p role="status" className="text-sm text-[var(--text-secondary)]">
+                  Loading dashboard overview...
+                </p>
+              </Card>
+            )}
 
-  const pendingMembers = members.filter((m) => m.status === "Pending").length;
-  const pendingApplications = applications.filter((a) => a.status === "Pending").length;
+            {error && (
+              <div
+                role="alert"
+                className="rounded-xl border border-red-500/30 bg-red-500/12 p-4 text-sm font-medium text-red-700 dark:text-red-300"
+              >
+                {error}
+              </div>
+            )}
 
-  return (
-    <main className="min-h-screen bg-white text-gray-800">
-      <div className="mx-auto max-w-7xl px-5 py-8 md:px-8">
-
-        <header className="mb-10 flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <p className="text-sm font-bold uppercase tracking-[0.3em] text-emerald-700">
-              Mora Hiking Club
-            </p>
-            <h1 className="mt-2 text-3xl font-bold text-gray-900 md:text-4xl">
-              Admin Dashboard
-            </h1>
-            <p className="mt-2 text-sm text-gray-500">
-              Manage members and event applications
-            </p>
-          </div>
-
-          <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-5 py-3">
-            <p className="text-xs text-gray-500">Administrator</p>
-            <p className="font-semibold text-emerald-800">Admin Panel</p>
-          </div>
-        </header>
-
-        <nav className="mb-8 flex flex-wrap gap-2">
-          {["Overview", "Members", "Applications"].map((tab) => (
-            <button
-              key={tab}
-              onClick={() => setActiveTab(tab)}
-              className={`rounded-lg px-5 py-3 text-sm font-semibold transition ${
-                activeTab === tab
-                  ? "bg-emerald-700 text-white shadow-md"
-                  : "border border-gray-200 bg-white text-gray-600 hover:border-emerald-500 hover:text-emerald-700"
-              }`}
-            >
-              {tab}
-            </button>
-          ))}
-        </nav>
-
-        {(activeTab === "Overview" || activeTab === "Members") && (
-          <section className="mb-10">
-            {activeTab === "Overview" && (
+            {!loading && !error && (
               <>
-                <h2 className="mb-5 text-xl font-bold text-gray-900">Overview</h2>
-                <div className="mb-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                  {[
-                    { label: "Total Members", value: members.length, icon: "👥" },
-                    { label: "Pending Members", value: pendingMembers, icon: "⏳" },
-                    { label: "Pending Applications", value: pendingApplications, icon: "📋" },
-                  ].map((item) => (
-                    <div
-                      key={item.label}
-                      className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-md"
-                    >
-                      <p className="text-2xl">{item.icon}</p>
-                      <p className="mt-4 text-sm text-gray-500">{item.label}</p>
-                      <p className="mt-1 text-3xl font-bold text-emerald-700">
-                        {item.value}
+                <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+                  {statistics.map((item) => (
+                    <Card key={item.label} variant="glass">
+                      <p className="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">
+                        {item.label}
                       </p>
-                    </div>
+                      <p className="mt-2.5 text-3xl font-black text-[var(--brand-accent-text)] sm:text-4xl">
+                        {item.value.toLocaleString()}
+                      </p>
+                    </Card>
                   ))}
                 </div>
+
+                <Card variant="forest" className="p-7 sm:p-9">
+                  <div className="relative z-10">
+                    <p className="text-xs font-extrabold uppercase tracking-[0.22em] text-[#8CE67C]">
+                      Club Milestone Progress
+                    </p>
+                    <p className="mt-2 text-sm text-[#CBE0D6]">
+                      Total Verified Points Awarded
+                    </p>
+                    <p className="mt-2 text-4xl font-black text-white sm:text-5xl">
+                      {totalPoints.toLocaleString()}
+                    </p>
+                    <p className="mt-2 text-sm text-[#B7D0C5]">
+                      Recognising every summit, training session, and
+                      conservation milestone across Mora Hiking Club.
+                    </p>
+                  </div>
+                </Card>
               </>
             )}
 
-            <h2 className="mb-5 text-xl font-bold text-gray-900">
-              Members Management
-            </h2>
-            <div className="overflow-x-auto rounded-2xl border border-gray-200 bg-white shadow-sm">
-              <table className="w-full text-left text-sm">
-                <thead className="border-b border-gray-200 bg-emerald-50 text-gray-700">
-                  <tr>
-                    <th className="p-4">Member</th>
-                    <th className="p-4">Index Number</th>
-                    <th className="p-4">Status</th>
-                    <th className="p-4">Action</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {members.map((member) => (
-                    <tr key={member.id} className="border-b border-gray-100 last:border-0 hover:bg-gray-50">
-                      <td className="p-4">
-                        <p className="font-semibold text-gray-800">{member.name}</p>
-                        <p className="text-xs text-gray-500">{member.email}</p>
-                      </td>
-                      <td className="p-4 text-gray-600">{member.indexNo}</td>
-                      <td className="p-4">
-                        <StatusBadge status={member.status} />
-                      </td>
-                      <td className="p-4">
-                        <button
-                          onClick={() =>
-                            updateMember(
-                              member.id,
-                              member.status === "Active" ? "Pending" : "Active"
-                            )
-                          }
-                          className="rounded-lg border border-emerald-600 px-3 py-2 text-xs font-semibold text-emerald-700 transition hover:bg-emerald-700 hover:text-white"
-                        >
-                          {member.status === "Active" ? "Set Pending" : "Activate"}
-                        </button>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+            {/* Quick Actions */}
+            <div className="space-y-4">
+              <h2 className="text-2xl font-black text-[var(--text-primary)]">
+                Quick Actions
+              </h2>
+
+              <div className="grid gap-5 md:grid-cols-3">
+                <Card variant="glass" interactive className="flex flex-col">
+                  <p className="text-xs font-extrabold uppercase tracking-wider text-[var(--brand-earth-text)]">
+                    Achievements
+                  </p>
+                  <h3 className="mt-2 text-lg font-black text-[var(--text-primary)]">
+                    Review Submissions
+                  </h3>
+                  <p className="mt-2 mb-6 flex-1 text-sm text-[var(--text-secondary)]">
+                    Verify member certificates, approve achievements, and award
+                    leaderboard points.
+                  </p>
+                  <Button
+                    onClick={() => changeTab("achievements")}
+                    className="w-full"
+                  >
+                    Open Review Panel
+                  </Button>
+                </Card>
+
+                <Card variant="glass" interactive className="flex flex-col">
+                  <p className="text-xs font-extrabold uppercase tracking-wider text-[var(--brand-earth-text)]">
+                    Membership
+                  </p>
+                  <h3 className="mt-2 text-lg font-black text-[var(--text-primary)]">
+                    Manage Members
+                  </h3>
+                  <p className="mt-2 mb-6 flex-1 text-sm text-[var(--text-secondary)]">
+                    Review pending member applications and activate approved
+                    club memberships.
+                  </p>
+                  <Button
+                    variant="outline"
+                    onClick={() => changeTab("members")}
+                    className="w-full"
+                  >
+                    Manage Members
+                  </Button>
+                </Card>
+
+                <Card variant="glass" interactive className="flex flex-col">
+                  <p className="text-xs font-extrabold uppercase tracking-wider text-[var(--brand-earth-text)]">
+                    Rankings
+                  </p>
+                  <h3 className="mt-2 text-lg font-black text-[var(--text-primary)]">
+                    Public Leaderboard
+                  </h3>
+                  <p className="mt-2 mb-6 flex-1 text-sm text-[var(--text-secondary)]">
+                    Inspect live club standings and top-ranked student hikers.
+                  </p>
+                  <Link
+                    href="/leaderboard"
+                    className={`w-full ${buttonClasses({ variant: "outline" })}`}
+                  >
+                    <Trophy className="h-4 w-4" aria-hidden="true" />
+                    <span>View Leaderboard</span>
+                  </Link>
+                </Card>
+              </div>
             </div>
           </section>
         )}
 
-        {(activeTab === "Overview" || activeTab === "Applications") && (
-          <section>
-            <h2 className="mb-5 text-xl font-bold text-gray-900">
-              Event Applications
-            </h2>
-            <div className="overflow-x-auto rounded-2xl border border-gray-200 bg-white shadow-sm">
-              <table className="w-full text-left text-sm">
-                <thead className="border-b border-gray-200 bg-emerald-50 text-gray-700">
-                  <tr>
-                    <th className="p-4">Applicant</th>
-                    <th className="p-4">Event</th>
-                    <th className="p-4">Date</th>
-                    <th className="p-4">Status</th>
-                    <th className="p-4">Actions</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {applications.map((app) => (
-                    <tr key={app.id} className="border-b border-gray-100 last:border-0 hover:bg-gray-50">
-                      <td className="p-4 font-semibold text-gray-800">{app.name}</td>
-                      <td className="p-4 text-gray-600">{app.event}</td>
-                      <td className="p-4 text-gray-600">{app.date}</td>
-                      <td className="p-4">
-                        <StatusBadge status={app.status} />
-                      </td>
-                      <td className="p-4">
-                        {app.status === "Pending" ? (
-                          <div className="flex gap-2">
-                            <button
-                              onClick={() => updateApplication(app.id, "Approved")}
-                              className="rounded-lg bg-emerald-100 px-3 py-2 text-xs font-semibold text-emerald-800 transition hover:bg-emerald-200"
-                            >
-                              Approve
-                            </button>
-                            <button
-                              onClick={() => updateApplication(app.id, "Rejected")}
-                              className="rounded-lg bg-red-100 px-3 py-2 text-xs font-semibold text-red-700 transition hover:bg-red-200"
-                            >
-                              Reject
-                            </button>
-                          </div>
-                        ) : (
-                          <span className="text-xs text-gray-400">No action needed</span>
-                        )}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </section>
-        )}
+        {/* TAB 2: LIVE MEMBER MANAGEMENT */} {activeTab === "members" && <AdminMembersPanel />}
 
-        <footer className="mt-12 border-t border-gray-200 pt-6 text-center text-xs text-gray-400">
-          Mora Hiking Club Admin Dashboard · Sample data for development
-        </footer>
+        {/* TAB 3: ACHIEVEMENTS APPROVAL */}
+        {activeTab === "achievements" && <AdminAchievementsPanel embedded />}
+
+        <p className="text-center text-sm italic text-[var(--text-muted)]">
+          &ldquo;The Trail Never Ends&rdquo;
+        </p>
       </div>
-    </main>
+    </div>
   );
 }

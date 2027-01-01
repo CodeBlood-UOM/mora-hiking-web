@@ -9,6 +9,7 @@ import {
   CheckCircle2,
   ClipboardList,
   Edit3,
+  History,
 } from "lucide-react";
 
 import { useAuth } from "@/hooks/useAuth";
@@ -176,19 +177,47 @@ export default function MembershipProfilePage() {
           </div>
 
           <div className="flex flex-wrap gap-3">
+            {!isPreview && (
+              <Link
+                href="/membership/activity"
+                className={buttonClasses({
+                  variant: "outline",
+                  size: "md",
+                })}
+              >
+                <History
+                  className="h-4 w-4"
+                  aria-hidden="true"
+                />
+                <span>My Activity</span>
+              </Link>
+            )}
+
             <Link
               href="/events/applications"
-              className={buttonClasses({ variant: "outline", size: "md" })}
+              className={buttonClasses({
+                variant: "outline",
+                size: "md",
+              })}
             >
-              <ClipboardList className="h-4 w-4" aria-hidden="true" />
+              <ClipboardList
+                className="h-4 w-4"
+                aria-hidden="true"
+              />
               <span>My Applications</span>
             </Link>
 
             <Link
               href="/membership/profile/edit"
-              className={buttonClasses({ variant: "primary", size: "md" })}
+              className={buttonClasses({
+                variant: "primary",
+                size: "md",
+              })}
             >
-              <Edit3 className="h-4 w-4" aria-hidden="true" />
+              <Edit3
+                className="h-4 w-4"
+                aria-hidden="true"
+              />
               <span>Edit Profile</span>
             </Link>
           </div>

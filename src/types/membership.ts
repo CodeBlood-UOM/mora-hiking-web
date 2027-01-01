@@ -210,3 +210,35 @@ export interface MembershipPlan {
   durationMonths: number | null;
   fee: string | null;
 }
+
+// ============================================================
+// MEMBERSHIP ACTIVITY
+// ============================================================
+
+export type MembershipActivityEventType =
+  | "ACCOUNT_CREATED"
+  | "APPLICATION_SUBMITTED"
+  | "FEE_CREATED"
+  | "PAYMENT_RECORDED"
+  | "PAYMENT_VERIFIED"
+  | "STATUS_CHANGED";
+
+export interface MembershipActivitySummary {
+  membership_id: number;
+  membership_status: MembershipStatus;
+  category_name: string;
+}
+
+export interface MembershipActivityEvent {
+  event_id: string;
+  event_type: MembershipActivityEventType;
+  title: string;
+  description: string;
+  occurred_at: string;
+  membership_id: number | null;
+}
+
+export interface MembershipActivityResponse {
+  membership: MembershipActivitySummary | null;
+  events: MembershipActivityEvent[];
+}

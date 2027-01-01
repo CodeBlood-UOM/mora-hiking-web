@@ -1,0 +1,8 @@
+.mc-share.mc-social {display:flex;flex-wrap:wrap;align-items:center;gap:8px;text-decoration:none;padding:12px 0 0;}
+.mc-social button[type="button"] {display:grid;place-items:center;width:44px;height:44px;border-radius:50%;padding:0;background:#edf3eb;color:#1f4d36;cursor:pointer;}
+.mc-social svg {width:23px;height:23px;}
+.mc-social button:focus-visible {outline:3px solid #12301f;outline-offset:2px;}
+.mc-social button[type]:is(:hover,:focus-visible) {color:white;background:#1766d2;}
+.mc-social button[type]:nth-child(2):is(:hover,:focus-visible) {background:#087851;}
+.mc-social button[type]:nth-child(3):is(:hover,:focus-visible) {background:linear-gradient(40deg,#ca4826,#ba216d,#693db7);}
+.mc-social span:not(:empty) {flex-basis:100%;font-size:.875rem;font-weight:500;}

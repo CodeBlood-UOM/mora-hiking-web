@@ -1,33 +1,182 @@
-/* Load Lato from the project so the browser can display it without calling Google Fonts. */
-@import "@fontsource/lato/latin-300.css";
 @import "@fontsource/lato/latin-400.css";
-@import "@fontsource/lato/latin-400-italic.css";
 @import "@fontsource/lato/latin-700.css";
 @import "@fontsource/lato/latin-900.css";
 
-/* Give each club color a name. In events.css, var(--mhc-snow) means white. */
-:root {
-  --mhc-night: #031A15;
-  --mhc-forest: #06382D;
-  --mhc-forest-2: #0B4A3C;
-  --mhc-trail: #2E641B;
-  --mhc-summit: #45AC32;
-  --mhc-neon: #48FD05;
-  --mhc-snow: #FFFFFF;
-  --mhc-mist: #F2F7F3;
-  --mhc-stone: #A9BDB4;
-  --mhc-ink: #0D1F1A;
-  --mhc-warning: #ffd4ca;
-  --mhc-font: "Lato", system-ui, sans-serif;
-  /* The first blend colors the mountain header. The second colors the main buttons. */
-  --mhc-gradient-hero: linear-gradient(160deg, var(--mhc-night), var(--mhc-forest) 55%, var(--mhc-forest-2));
-  --mhc-gradient-cta: linear-gradient(135deg, var(--mhc-summit), var(--mhc-trail));
-  --mhc-glow: 0 0 24px rgb(72 253 5 / 35%);
-  --mhc-radius: 16px;
-  --mhc-radius-sm: 10px;
-  --mhc-shadow: 0 10px 30px rgb(0 0 0 / 35%);
-  --mhc-line: color-mix(in srgb, var(--mhc-summit) 25%, transparent);
-  --mhc-glass: color-mix(in srgb, var(--mhc-snow) 6%, transparent);
-  /* Leave 20 to 40 pixels on each side, depending on the screen width. */
-  --mhc-gutter: clamp(20px, 4vw, 40px);
+/* Keep the shared MHC palette local to Events, Activities and Explore. */
+.mhc-events {
+  color-scheme: light;
+  --event-active: #06382D;
+  --event-icon-bg: rgb(6 56 45 / 12%);
+  --event-danger: #AD2525;
+  --event-success: #064E3B;
+  --bg-canvas: #F2F7F4;
+  --bg-surface: #FFFFFF;
+  --bg-subtle: #E6F0EA;
+  --glass-bg: rgba(255, 255, 255, 0.72);
+  --glass-bg-strong: rgba(255, 255, 255, 0.88);
+  --glass-bg-hover: rgba(255, 255, 255, 0.86);
+  --glass-border: rgba(6, 56, 45, 0.12);
+  --glass-border-hover: rgba(69, 172, 50, 0.42);
+  --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  --glass-shadow: 0 10px 32px rgba(6, 56, 45, 0.08), 0 2px 8px rgba(6, 56, 45, 0.04);
+  --glass-shadow-hover: 0 18px 42px rgba(6, 56, 45, 0.14), 0 0 24px rgba(69, 172, 50, 0.14);
+  --text-primary: #062820;
+  --text-secondary: #2F5046;
+  --text-muted: #557067;
+  --brand-accent: #45AC32;
+  --brand-accent-text: #226B1C;
+  --brand-earth-text: #8A5835;
+  --input-bg: rgba(255, 255, 255, 0.84);
+  --input-border: rgba(6, 56, 45, 0.22);
+  --input-border-focus: #2E641B;
+  --focus-ring: rgba(69, 172, 50, 0.24);
+  --btn-primary-bg: linear-gradient(135deg, #06382D 0%, #175436 52%, #2E641B 100%);
+  --btn-primary-hover: linear-gradient(135deg, #0A4A3B 0%, #1F693E 52%, #397D22 100%);
+  --btn-primary-shadow: 0 8px 22px rgba(6, 56, 45, 0.24);
+  --mesh-1: rgba(69, 172, 50, 0.12);
+  --mesh-2: rgba(6, 56, 45, 0.08);
+  --mesh-3: rgba(169, 116, 79, 0.06);
+}
+
+/* Night Trail Glass */
+.mhc-events[data-theme="dark"] {
+  color-scheme: dark;
+  --event-active: #2E641B;
+  --event-icon-bg: rgb(69 172 50 / 18%);
+  --event-danger: #FFA2A2;
+  --event-success: #A4F4CF;
+  --bg-canvas: #031511;
+  --bg-surface: #07221B;
+  --bg-subtle: #0C3127;
+  --glass-bg: rgba(9, 41, 33, 0.62);
+  --glass-bg-strong: rgba(6, 31, 25, 0.84);
+  --glass-bg-hover: rgba(13, 55, 44, 0.74);
+  --glass-border: rgba(116, 214, 150, 0.16);
+  --glass-border-hover: rgba(72, 253, 5, 0.36);
+  --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.09);
+  --glass-shadow: 0 14px 38px rgba(0, 0, 0, 0.44), 0 2px 10px rgba(0, 0, 0, 0.28);
+  --glass-shadow-hover: 0 20px 48px rgba(0, 0, 0, 0.56), 0 0 28px rgba(69, 172, 50, 0.2);
+  --text-primary: #F1F8F5;
+  --text-secondary: #B7D0C5;
+  --text-muted: #84A396;
+  --brand-accent: #45AC32;
+  --brand-accent-text: #72E45F;
+  --brand-earth-text: #DCA97E;
+  --input-bg: rgba(4, 24, 19, 0.76);
+  --input-border: rgba(138, 196, 168, 0.24);
+  --input-border-focus: #45AC32;
+  --focus-ring: rgba(69, 172, 50, 0.32);
+  --btn-primary-bg: linear-gradient(135deg, #205717 0%, #2E641B 48%, #357D25 100%);
+  --btn-primary-hover: linear-gradient(135deg, #276B1C 0%, #377A20 48%, #367D27 100%);
+  --btn-primary-shadow: 0 8px 24px rgba(69, 172, 50, 0.28);
+  --mesh-1: rgba(6, 56, 45, 0.65);
+  --mesh-2: rgba(46, 100, 27, 0.24);
+  --mesh-3: rgba(69, 172, 50, 0.14);
+}
+
+.mhc-events {
+  background-color: var(--bg-canvas);
+  background-image:
+    radial-gradient(circle at 12% 8%, var(--mesh-1), transparent 42%),
+    radial-gradient(circle at 88% 18%, var(--mesh-2), transparent 40%),
+    radial-gradient(circle at 50% 92%, var(--mesh-3), transparent 46%);
+  color: var(--text-primary);
+  font-family: "Lato", system-ui, sans-serif;
+  overflow-wrap: anywhere;
+  line-height: 1.6;
+  transition: background-color 0.28s ease, color 0.28s ease;
+}
+
+.mhc-events .mhc-glass {
+  background: var(--glass-bg);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-highlight), var(--glass-shadow);
+}
+
+/* Higher-opacity glass for the filters, forms and event overview. */
+.mhc-events .mhc-glass-strong {
+  background: var(--glass-bg-strong);
+  backdrop-filter: blur(22px) saturate(175%);
+  -webkit-backdrop-filter: blur(22px) saturate(175%);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-highlight), var(--glass-shadow);
+}
+
+/* Interactive glass lift effect for clickable cards */
+.mhc-events .mhc-glass-interactive {
+  transition:
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.28s ease,
+    box-shadow 0.28s ease,
+    background-color 0.28s ease;
+}
+
+.mhc-events .mhc-glass-interactive:hover {
+  transform: translateY(-4px);
+  background: var(--glass-bg-hover);
+  border-color: var(--glass-border-hover);
+  box-shadow: var(--glass-highlight), var(--glass-shadow-hover);
+}
+
+/* Subtle dark forest texture inspired by the MHC Brand Guide cover */
+.mhc-events .mhc-forest-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: linear-gradient(155deg, #031511 0%, #06382D 52%, #0D4B3D 100%);
+  color: #FFFFFF;
+}
+
+.mhc-events .mhc-forest-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: url("/brand/grain.svg");
+  opacity: 0.065;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Signature Brand Guide dashed trail divider */
+.mhc-events .mhc-trail-divider {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--brand-accent);
+}
+
+.mhc-events .mhc-trail-divider::before {
+  content: "";
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 9999px;
+  border: 2px solid currentColor;
+  flex-shrink: 0;
+}
+
+.mhc-events .mhc-trail-divider-line {
+  flex: 1;
+  border-top: 2px dashed var(--glass-border);
+}
+
+/* Primary CTA gradient button with subtle hover sheen */
+.mhc-events .mhc-btn-primary {
+  position: relative;
+  overflow: hidden;
+  background: var(--btn-primary-bg);
+  color: #FFFFFF;
+  box-shadow: var(--btn-primary-shadow);
+  transition: transform 0.22s ease, box-shadow 0.22s ease, filter 0.22s ease;
+}
+
+.mhc-events .mhc-btn-primary:hover:not(:disabled) {
+  background: var(--btn-primary-hover);
+  transform: translateY(-1px);
+  box-shadow: 0 12px 28px rgba(69, 172, 50, 0.32);
+}
+
+.mhc-events .mhc-btn-primary:active:not(:disabled) {
+  transform: translateY(0) scale(0.985);
 }

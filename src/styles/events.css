@@ -1,419 +1,90 @@
 @import "./theme.css";
 
-/* Use dark text on a pale background for Events, Activities and Explore. */
-.night-trail {
-  font-family: var(--mhc-font);
-  color: var(--mhc-ink);
-  background: var(--mhc-mist);
-  line-height: 1.7;
-  overflow-wrap: anywhere;
-  isolation: isolate;
+/* The shared navbar provides its own switch when the site theme is active. */
+html[data-theme] .mhc-events .event-theme-toggle {
+  display: none;
 }
-.event-pages { min-height: 80vh; }
-.night-trail :where(.lucide) { flex-shrink: 0; stroke-width: 1.5; }
-/* Show a ring around the control selected with the keyboard. */
-.night-trail :where(a, button, input, textarea, select):focus-visible {
-  outline: 2px solid var(--mhc-trail);
-  outline-offset: 4px;
-  box-shadow: var(--mhc-glow);
-}
-.night-trail a, .night-trail button { transition: color .3s ease-out, background-color .3s ease-out, transform .3s ease-out, box-shadow .3s ease-out; }
-.night-trail button:enabled, .night-trail select { cursor: pointer; }
-.trail-wrap {
-  width: min(1200px, 100% - 2 * var(--mhc-gutter));
-  margin-inline: auto;
-}
-.trail-defs { position: absolute; pointer-events: none; }
-.trail-landscape { width: 100%; height: 100%; display: block; }
-/* Keep the header dark so the white logo and title stand out. */
-.trail-hero {
-  color: var(--mhc-snow);
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  background: var(--mhc-gradient-hero);
-}
-.trail-hero::before, .event-art::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background-image: url(/brand/grain.svg);
-  opacity: .055;
-  pointer-events: none;
-}
-.trail-scenery {
-  position: absolute;
-  z-index: -2;
-  inset: 0 0 0 auto;
-  width: min(80%, 1320px);
-  mask-image: linear-gradient(90deg, transparent, black 39%);
-}
-/* Fade the mountains behind the text so the words stay easy to read. */
-.trail-hero::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: linear-gradient(to top, var(--mhc-night), transparent 28%),
-    linear-gradient(to right, var(--mhc-night), transparent 64%);
-}
-.trail-hero .trail-wrap { padding-block: 40px 80px; }
-.trail-brand { display: block; width: fit-content; margin: 0 0 40px; }
-.trail-logo { width: 200px; height: auto; }
-.trail-kicker {
-  display: inline-flex;
-  gap: 12px;
-  align-items: center;
-  color: var(--mhc-trail);
-  font-weight: 700;
-  font-size: .75rem;
-  letter-spacing: .25em;
-  line-height: 1.5;
-  text-transform: uppercase;
-}
-.trail-kicker svg, .trail-heading svg, .trip-panel svg { color: var(--mhc-summit); }
-.trail-hero h1 {
-  margin: 16px 0;
-  font-size: clamp(2.4rem, 5vw, 4.5rem);
-  font-weight: 900;
-  line-height: 1.08;
-  letter-spacing: -.5px;
-}
-.trail-hero .trail-wrap > p {
-  color: var(--mhc-mist);
-  font-size: clamp(1rem, 1.4vw, 1.125rem);
-  max-width: min(420px, 45%);
-  text-wrap: balance;
-}
-.trail-hero-small .trail-wrap { padding-block: 48px 80px; }
-.trail-hero-small h1 { font-size: clamp(2.4rem, 4vw, 3.5rem); max-width: 68%; }
-.trail-hero-small .trail-scenery { width: min(70%, 900px); }
-.trail-actions { margin-top: 24px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
-.night-trail :is(.trail-button, button) {
-  display: inline-flex;
-  justify-content: center;
-  align-items: center;
-  gap: 10px;
-  min-height: 48px;
-  padding: 14px 28px;
-  border-radius: 999px;
-  /* Shade the brightest part of the gradient so white labels stay clear. */
-  background: linear-gradient(115deg, color-mix(in srgb, var(--mhc-night) 38%, transparent), transparent), var(--mhc-gradient-cta);
-  color: var(--mhc-snow);
-  font-size: 1rem;
-  font-weight: 700;
-  line-height: 1.25;
-  text-decoration: none;
-}
-.night-trail :is(.trail-button, button, .trail-link) svg { width: 20px; height: 20px; color: currentColor; }
-.night-trail .trail-outline {
-  color: var(--mhc-forest);
-  background: var(--mhc-snow);
-  border: 2px solid var(--mhc-snow);
-  padding: 12px 26px;
-}
-.night-trail :is(.trail-button, button:enabled):hover {
-  transform: translateY(-2px);
-  box-shadow: var(--mhc-glow);
-}
-.night-trail .trail-outline:hover { border-color: var(--mhc-summit); background: var(--mhc-mist); }
-.night-trail .trail-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--mhc-trail);
-  font-weight: 700;
-  background: linear-gradient(var(--mhc-summit) 0 0) left bottom / 0% 2px no-repeat;
-  transition: background-size .3s ease-out;
-}
-.night-trail .trail-link:hover { background-size: 100% 2px; }
-.night-trail .trail-hero .trail-link { color: var(--mhc-snow); }
-.night-trail .trail-hero :focus-visible { outline-color: var(--mhc-neon); }
-.night-trail .trail-link svg { color: var(--mhc-summit); }
 
-/* The negative top margin moves the first panel slightly over the mountain scene. */
-.event-calendar, .event-content {
-  position: relative;
-  margin-top: -32px;
-  padding-bottom: 96px;
+.mhc-events :where(a, button):focus-visible {
+  outline: 2px solid var(--brand-accent);
+  outline-offset: 3px;
 }
-.event-content { margin-top: -40px; }
-.event-content > [role="alert"] { color: var(--mhc-snow); }
-/* Keep the date tabs, search box and category menu together on a white panel. */
-.event-toolbar {
-  position: relative;
-  display: grid;
-  align-items: center;
-  grid-template-columns: auto minmax(210px, 1fr) minmax(196px, .5fr);
-  gap: 16px;
-  padding: 16px;
-  background: var(--mhc-snow);
-  border: 1px solid color-mix(in srgb, var(--mhc-stone) 48%, transparent);
-  box-shadow: 0 10px 30px color-mix(in srgb, var(--mhc-ink) 8%, transparent);
-  border-radius: var(--mhc-radius);
-}
-.event-tabs { display: grid; grid-template-columns: 1fr 1fr; padding: 4px; border-radius: 999px; background: var(--mhc-mist); }
-.night-trail .event-tabs button {
-  font-size: .94rem;
-  line-height: 1.25;
-  border: none;
-  min-height: 44px;
-  padding: 10px 20px;
-  white-space: nowrap;
-  gap: 8px;
-}
-/* The selected tab has aria-pressed set to true. Give it a dark green background. */
-.night-trail .event-tabs button[aria-pressed="false"] { color: var(--mhc-ink); background: transparent; }
-.night-trail .event-tabs button:hover { box-shadow: none; transform: none; color: var(--mhc-trail); }
-.night-trail .event-tabs button[aria-pressed="true"] { color: var(--mhc-snow); background: var(--mhc-forest); }
-/* The search box and form fields share the same white background and dark text. */
-.night-trail :is(input, textarea, select) {
+
+.mhc-events :is(input, textarea, select) {
   width: 100%;
-  max-width: 100%;
   min-width: 0;
-  min-height: 48px;
-  background-color: var(--mhc-snow);
-  color: var(--mhc-ink);
-  border: 1px solid color-mix(in srgb, var(--mhc-stone) 68%, var(--mhc-ink));
-  border-radius: var(--mhc-radius-sm);
-  padding: 12px 16px;
-  font: inherit;
-  line-height: 1.5;
-  color-scheme: light;
+  min-height: 2.75rem;
+  padding-block: 0.625rem;
+  border-radius: 0.75rem;
+  border: 1px solid var(--input-border);
+  color: var(--text-primary);
+  background: var(--input-bg);
+  font-size: 0.875rem;
+  transition: border-color 0.2s, box-shadow 0.2s;
 }
-.night-trail option { background-color: var(--mhc-snow); }
-.night-trail input::placeholder { color: color-mix(in srgb, var(--mhc-ink) 54%, var(--mhc-stone)); opacity: 1; }
-.event-search, .event-filter { position: relative; display: block; min-width: 0; }
-.event-search label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-.event-toolbar :is(input, select) { height: 52px; padding-left: 48px; }
-.event-toolbar select { padding-right: 40px; appearance: none; text-overflow: ellipsis; }
-.event-toolbar :is(.event-filter, .event-search) > svg {
-  width: 20px;
+
+.mhc-events option {
+  background: var(--bg-surface);
+}
+
+.mhc-events :is(input, textarea)::placeholder {
+  color: var(--text-muted);
+}
+
+.mhc-events :is(input, textarea, select):focus {
+  outline: 2px solid transparent;
+  border-color: var(--input-border-focus);
+  box-shadow: 0 0 0 4px var(--focus-ring);
+}
+
+.trail-defs {
   position: absolute;
-  top: 50%;
-  translate: 0 -50%;
-  left: 16px;
+  width: 0;
+  height: 0;
   pointer-events: none;
-  color: var(--mhc-forest);
 }
-.event-toolbar .event-filter > svg:last-child { left: auto; right: 16px; width: 16px; }
-.trail-heading {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 16px;
-  margin: 48px 0 24px;
-}
-.trail-heading h2 {
-  color: var(--mhc-forest);
-  font-size: clamp(1.8rem, 2.7vw, 2.5rem);
-  font-weight: 900;
-  line-height: 1.2;
-  letter-spacing: -.5px;
-}
-.event-count {
-  padding: 0 10px;
-  border: 1px solid var(--mhc-line);
-  border-radius: 999px;
-  background: var(--mhc-snow);
-  color: var(--mhc-trail);
-  font-weight: 700;
-  font-size: .9rem;
-}
-.trail-heading > :last-child:not(h2, .event-count) { margin-left: auto; }
-.event-zone, .trip-meta { display: flex; align-items: center; gap: 8px; }
-.event-zone, .event-applied { color: var(--mhc-ink); font-size: .94rem; }
-.event-zone svg { width: 18px; }
-.event-applied { margin-bottom: 8px; }
-/* The first row of dates sits over the dark mountain scene. */
-.trail-grid > :nth-child(-n+3) .event-applied { color: var(--mhc-snow); }
-/* Show three cards per row on wide screens. The rules below reduce this on smaller screens. */
-.trail-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
-.event-card { display: block; min-width: 0; border-radius: var(--mhc-radius); }
-.event-card .event-tile, .night-trail .trip-panel, .trail-empty, .trail-error {
-  border: 1px solid color-mix(in srgb, var(--mhc-stone) 48%, transparent);
-  box-shadow: 0 10px 30px color-mix(in srgb, var(--mhc-ink) 8%, transparent);
-  border-radius: var(--mhc-radius);
-  background: var(--mhc-snow);
-  color: var(--mhc-ink);
-}
-.event-card .event-tile {
+
+.trail-landscape {
+  width: 100%;
   height: 100%;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  background: var(--mhc-snow);
-  color: var(--mhc-ink);
-}
-.event-card > div { transition: border-color .35s ease-out, box-shadow .35s ease-out; }
-.event-card:hover { transform: translateY(-6px); }
-.event-card:hover > div { border-color: var(--mhc-summit); box-shadow: 0 0 24px color-mix(in srgb, var(--mhc-forest) 15%, transparent); }
-.event-art {
-  position: relative;
-  background: var(--mhc-forest-2);
-  aspect-ratio: 2.4;
-  overflow: hidden;
-}
-.event-art svg { transition: transform .6s ease-out; }
-.event-card:hover .event-art svg { transform: scale(1.06); }
-/* Place the date in the top left corner of the picture on each event card. */
-.event-art time {
-  position: absolute;
-  inset: 16px auto auto 16px;
-  display: grid;
-  text-align: center;
-  padding: 8px 16px;
-  background: var(--mhc-mist);
-  color: var(--mhc-trail);
-  font-weight: 900;
-  font-size: .75rem;
-  letter-spacing: .08em;
-  line-height: 1.3;
-  text-transform: uppercase;
-  border-radius: var(--mhc-radius-sm);
-}
-.event-art time strong { color: var(--mhc-forest); font-size: 1.6rem; font-weight: 900; }
-.event-summary {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  flex: 1;
-  padding: 24px;
-}
-.event-summary .trail-kicker { color: var(--mhc-trail); font-size: .72rem; }
-.event-summary h3, .trip-place h3 {
-  font-weight: 900;
-  font-size: clamp(1.25rem, 1.6vw, 1.5rem);
-  line-height: 1.22;
-}
-.event-summary h3 { margin: 8px 0 16px; color: var(--mhc-forest); }
-.event-summary p:not(.trail-kicker), .event-summary span { display: flex; align-items: center; gap: 8px; font-size: .94rem; }
-.event-summary svg { width: 18px; color: var(--mhc-trail); }
-.event-summary span {
-  color: var(--mhc-trail);
-  padding-top: 16px;
-  margin-top: auto;
-  font-weight: 700;
+  display: block;
 }
 
-/* The detail page uses the same panels for the trip, contacts and schedule. */
-.trip-detail, .trip-form { display: grid; gap: 24px; min-width: 0; }
-.night-trail .trip-panel { background: var(--mhc-snow); padding: clamp(24px, 4vw, 40px); min-width: 0; }
-.trip-panel h2 {
-  color: var(--mhc-forest);
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  font-size: clamp(1.35rem, 2.1vw, 1.75rem);
-  font-weight: 900;
-  line-height: 1.25;
+/* Soft horizontal fade so mountain artwork blends cleanly behind hero text */
+.trail-scenery-mask {
+  mask-image: linear-gradient(90deg, transparent 4%, black 42%);
+  -webkit-mask-image: linear-gradient(90deg, transparent 4%, black 42%);
 }
-.trip-panel h2.trip-name { display: block; font-size: clamp(1.8rem, 3.5vw, 3rem); margin-block: 8px 24px; }
-.trip-panel .trip-meta svg { width: 18px; }
-.trip-note, .trip-label { font-size: .94rem; color: var(--mhc-forest-2); }
-.trip-facts { display: flex; flex-wrap: wrap; gap: 24px 48px; }
-.trip-facts > div { display: flex; gap: 12px; font-weight: 700; }
-.trip-facts span { color: var(--mhc-forest-2); display: block; font-size: .875rem; font-weight: 400; }
-.trip-facts svg { margin-top: 4px; }
-.trip-apply { border-top: 1px solid var(--mhc-line); margin-top: 24px; padding-top: 24px; }
-.trip-stop { border-left: 2px solid var(--mhc-summit); padding-left: 16px; }
-.trip-stop h3 { font-size: 1.2rem; }
-.trip-form label { color: var(--mhc-ink); font-weight: 700; font-size: 1rem; min-width: 0; }
-.trip-form textarea { resize: vertical; }
-.trip-form > button { justify-self: start; }
-.event-schedule { max-width: 800px; margin-inline: auto; }
-/* Keep the message in the middle of the page while loading or when there are no results. */
-.trail-error, .trail-empty, .trail-loader {
-  padding: 48px 24px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-direction: column;
-  gap: 16px;
-  text-align: center;
-  grid-column: 1 / -1;
-}
-.trail-error svg, .trail-empty svg { color: var(--mhc-summit); }
-.trail-error [role="alert"], .trip-warning, .trip-form [role="alert"] { background-color: color-mix(in srgb, var(--mhc-warning) 55%, var(--mhc-snow)); color: var(--mhc-ink); }
-.trail-loader img { background-color: var(--mhc-forest); width: 100px; height: 100px; animation: trail-pulse 1.5s ease-in-out infinite; }
-.trail-actions .trail-loader { padding: 0; }
-.trail-actions .trail-loader img { display: none; }
-.trail-home { padding-block: clamp(56px, 7vw, 96px); }
-.trail-home .trail-heading { margin-top: 0; }
-.trail-divider { margin: 48px 0; display: flex; align-items: center; gap: 8px; color: var(--mhc-summit); }
-.trail-divider::before { content: ""; width: 10px; height: 10px; border: 2px solid currentColor; border-radius: 50%; }
-.trail-divider span { flex: 1; border-top: 2px dashed var(--mhc-line); transform-origin: left; }
-.night-trail .trip-place { height: 100%; display: flex; align-items: center; gap: 16px; padding: 24px; }
-.trip-place h3 { color: var(--mhc-forest); }
-.trip-place p { color: var(--mhc-ink); margin-top: 8px; }
-.trip-place svg:last-child { margin-left: auto; }
 
-@keyframes trail-pulse { 50% { transform: translateY(-6px); } }
-@keyframes trail-reveal { from { opacity: 0; transform: translateY(24px); } }
-@keyframes trail-draw { from { transform: scaleX(0); } }
-@keyframes trail-drift { to { transform: translateY(24px); } }
-@media (prefers-reduced-motion: no-preference) {
-  .trail-hero .trail-wrap, .trail-grid > * { animation: trail-reveal .45s ease-out backwards; }
-  .trail-grid > :nth-child(3n+2) { animation-delay: .08s; }
-  .trail-grid > :nth-child(3n) { animation-delay: .16s; }
-  @supports (animation-timeline: view()) {
-    .trail-divider span { animation: trail-draw linear both; animation-timeline: view(); animation-range: entry 0% cover 45%; }
-    .trail-scenery { animation: trail-drift linear both; animation-timeline: view(); animation-range: exit 0% exit 100%; }
-  }
-}
-/* Respect the visitor's device setting if they prefer less movement. */
-@media (prefers-reduced-motion: reduce) {
-  .night-trail *, .night-trail *::before, .night-trail *::after {
-    transition: none !important;
-    animation: none !important;
-  }
-  .event-card:hover, .event-card:hover .event-art svg, .night-trail :is(button, .trail-button):hover { transform: none; }
-}
-/* On tablets, use two columns and give the date tabs their own row. */
-@media (max-width: 1023px) {
-  .trail-grid > :nth-child(3) .event-applied { color: var(--mhc-ink); }
-  .trail-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .event-toolbar { grid-template-columns: 1fr 1fr; }
-  .event-tabs { grid-column: 1 / -1; }
-  .trail-hero .trail-wrap { padding-block: 48px 80px; }
-  .trail-scenery { width: 90%; right: -10%; }
-  .trail-hero-small .trail-scenery { width: 85%; }
-  .trail-hero::after { background: linear-gradient(to top, var(--mhc-night), transparent 32%), linear-gradient(90deg, var(--mhc-night) 5%, transparent 75%); }
-}
-/* On phones, stack the cards and filters so the page fits without sideways scrolling. */
 @media (max-width: 767px) {
-  .trail-grid > :nth-child(2) .event-applied { color: var(--mhc-ink); }
-  .trail-grid { grid-template-columns: minmax(0, 1fr); }
-  .trail-wrap { max-width: 560px; }
-  .trail-hero .trail-wrap { padding-block: 40px clamp(168px, 40vw, 260px); }
-  .trail-brand { margin-left: max(0px, 40px - var(--mhc-gutter)); }
-  .trail-hero-small .trail-wrap { padding-block: 32px 152px; }
-  .trail-hero-small h1 { max-width: 100%; }
-  .trail-hero .trail-scenery {
-    inset: auto 0 0 auto;
-    width: 110%;
-    height: auto;
-    aspect-ratio: 1000 / 440;
-    mask-image: linear-gradient(transparent, black 32%);
+  .trail-scenery-mask {
+    mask-image: linear-gradient(to bottom, transparent 5%, black 38%);
+    -webkit-mask-image: linear-gradient(to bottom, transparent 5%, black 38%);
   }
-  .trail-hero-small .trail-scenery { width: min(110%, 522px); }
-  .trail-hero::after { background: linear-gradient(to top, var(--mhc-night), transparent 17%); }
-  .trail-hero .trail-wrap > p { max-width: 390px; }
-  .trail-actions { margin-top: 24px; }
-  .trail-heading { gap: 8px 16px; margin: 32px 0 24px; }
-  .trail-heading h2 { font-size: 1.7rem; }
-  .trail-heading .event-zone { width: 100%; font-size: .875rem; }
-  .event-calendar, .event-content { padding-bottom: 56px; }
-  .event-toolbar { grid-template-columns: minmax(0,1fr); gap: 12px; }
-  .night-trail .event-tabs button { padding-inline: 8px; gap: 6px; font-size: .875rem; }
-  .event-tabs button svg { width: 16px; }
-  .event-art { aspect-ratio: 2.2; }
-  .trip-form { gap: 16px; }
 }
-@media (max-width: 479px) {
-  .night-trail .trail-button { padding-inline: 20px; font-size: .94rem; }
-  .event-toolbar { padding: 12px; }
-  .trail-heading > .trail-link:last-child { margin-left: 0; }
-  .event-content :is(.trip-panel, .trail-error) { padding: 20px; }
+
+@keyframes trailFloat {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+.trail-loader-icon {
+  animation: trailFloat 1.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mhc-events,
+  .mhc-events * {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .mhc-events .mhc-glass-interactive:hover,
+  .mhc-events .mhc-btn-primary:hover:not(:disabled) {
+    transform: none;
+  }
 }
